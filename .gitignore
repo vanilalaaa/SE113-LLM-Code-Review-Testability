@@ -1,0 +1,34 @@
+# --- Maven / build ---
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# --- IDE: IntelliJ ---
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# --- IDE: VS Code / Eclipse ---
+.vscode/
+.project
+.classpath
+.settings/
+bin/
+
+# --- Reports / logs ---
+*.log
+target/site/
+target/pit-reports/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Secrets (nếu có module LLM) ---
+local.properties
+.env
+*.key
+secrets.properties
