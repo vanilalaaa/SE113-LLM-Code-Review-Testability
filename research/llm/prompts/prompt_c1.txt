@@ -1,0 +1,4 @@
+You are an expert Java developer. 
+Please review the following Java class to improve its code quality, readability, and maintainability, then refactor it.
+
+Provide the refactored Java code and briefly list the changes made.
