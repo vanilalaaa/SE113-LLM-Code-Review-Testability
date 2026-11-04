@@ -1,34 +1,48 @@
-# --- Maven / build ---
-target/
-*.class
-*.jar
-!.mvn/wrapper/maven-wrapper.jar
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.jks
+*.p12
+google-services.json
+GoogleService-Info.plist
 
-# --- IDE: IntelliJ ---
-.idea/
-*.iml
-*.ipr
-*.iws
-out/
-
-# --- IDE: VS Code / Eclipse ---
-.vscode/
-.project
-.classpath
-.settings/
-bin/
-
-# --- Reports / logs ---
-*.log
-target/site/
-target/pit-reports/
-
-# --- OS ---
+# OS / IDE
 .DS_Store
 Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
 
-# --- Secrets (nếu có module LLM) ---
-local.properties
-.env
-*.key
-secrets.properties
+# Backend (Gradle / Java)
+backend/.gradle/
+backend/build/
+backend/bin/
+backend/out/
+*.class
+hs_err_pid*
+replay_pid*
+
+# Frontend (Node / pnpm)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.pnpm-store/
+npm-debug.log*
+pnpm-debug.log*
+
+# Expo / React Native
+.expo/
+web-build/
+frontend/apps/mobile/android/
+frontend/apps/mobile/ios/
+*.apk
+*.aab
+*.ipa
+
+# Claude Code — chỉ file cá nhân (AGENTS.md, CLAUDE.md, .claude/settings.json được commit)
+.claude/settings.local.json
+CLAUDE.local.md

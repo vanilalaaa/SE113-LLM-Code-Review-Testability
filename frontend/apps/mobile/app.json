@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "PELA",
+    "slug": "pela",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "pela",
+    "plugins": [
+      "expo-localization",
+      "./plugins/withWatermelonDB",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Nunito-SemiBold.ttf",
+            "./assets/fonts/Nunito-Bold.ttf",
+            "./assets/fonts/Nunito-ExtraBold.ttf",
+            "./assets/fonts/Baloo2-Bold.ttf",
+            "./assets/fonts/Baloo2-ExtraBold.ttf"
+          ]
+        }
+      ]
+    ]
+  }
+}
