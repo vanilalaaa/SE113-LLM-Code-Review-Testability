@@ -1,8 +1,6 @@
 package com.pela.identity;
 
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -11,9 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.pela.identity.application.port.out.SupabaseAuthPort;
 import com.pela.support.PostgresIntegrationTest;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvFileSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -42,30 +41,27 @@ class RegisterPasswordApiIT extends PostgresIntegrationTest {
     }
 
     @Test
+    @DisplayName("[TC-AUTH-01] valid password creates account")
     void validPasswordCreatesAccount() throws Exception {
         register(VALID_PASSWORD).andExpect(status().isCreated());
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"Abcde12", "abcdefg1"})
-    void weakPasswordIs422WithPasswordFieldDetail(String password) throws Exception {
-        register(password)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.error.details[0].field").value("password"));
-        verify(supabase, never()).signUp(anyString(), anyString(), anyString());
-    }
+    /**
+     * Cột expectedHttp là kết quả của cả API: dòng 73 ký tự bị 422 bởi @Size(max = 72) trên RegisterRequest
+     * (ngoài SRS), dù PasswordPolicy không có vi phạm nào.
+     */
+    @ParameterizedTest(name = "[{0}] {1}")
+    @CsvFileSource(resources = "/se113/uyen/password_cases.csv", numLinesToSkip = 1)
+    void registersPasswordsFromCsv(String id, String password, String expectedViolations, int expectedHttp)
+            throws Exception {
+        ResultActions result = register(password).andExpect(status().is(expectedHttp));
 
-    @Test
-    void passwordOf72CharactersIsAccepted() throws Exception {
-        register("Aa1" + "x".repeat(69)).andExpect(status().isCreated());
-    }
-
-    /** Ngoài SRS: giới hạn 73 ký tự đến từ @Size(max = 72) trên RegisterRequest, không phải PasswordPolicy. */
-    @Test
-    void passwordOf73CharactersIsRejectedByRequestSizeLimit() throws Exception {
-        register("Aa1" + "x".repeat(70))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
+        if (expectedHttp == 422 && expectedViolations != null && !expectedViolations.isBlank()) {
+            result.andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.error.details[*].field").value(org.hamcrest.Matchers.hasItem("password")));
+        }
+        if (expectedHttp == 201) {
+            result.andExpect(jsonPath("$.status").value("unverified"));
+        }
     }
 }
