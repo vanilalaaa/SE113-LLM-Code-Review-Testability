@@ -1,10 +1,10 @@
 package com.pela.identity.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.Arrays;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -36,50 +36,50 @@ class PasswordPolicyBvaTest {
     }
 
     @Test
+    @DisplayName("[TC-AUTH-02] null")
     void reportsAllViolationsForNull() {
         assertThat(PasswordPolicy.violations(null)).containsExactly(LENGTH, UPPER, LOWER, DIGIT);
     }
 
     @Test
+    @DisplayName("[TC-AUTH-02] empty")
     void reportsAllViolationsForEmpty() {
         assertThat(PasswordPolicy.violations("")).containsExactly(LENGTH, UPPER, LOWER, DIGIT);
     }
 
-    @ParameterizedTest(name = "[{0}]")
+    @ParameterizedTest(name = "[{0}] {1}")
     @CsvSource({
-            "L1-PWD-3, Abcde12",
-            "L1-PWD-6, Ab1"
+            "TC-AUTH-02, Abcde12",
+            "TC-AUTH-02, Ab1"
     })
     void rejectsPasswordsShorterThanMinLength(String id, String password) {
         assertThat(PasswordPolicy.violations(password)).containsExactly(LENGTH);
     }
 
-    @ParameterizedTest(name = "[{0}]")
+    @ParameterizedTest(name = "[{0}] {1}")
     @CsvSource({
-            "L1-PWD-4, Abcdef12",
-            "L1-PWD-5, Abcdefg12"
+            "TC-AUTH-02, Abcdef12",
+            "TC-AUTH-02, Abcdefg12"
     })
     void acceptsPasswordsAtAndAboveMinLength(String id, String password) {
         assertThat(PasswordPolicy.violations(password)).isEmpty();
     }
 
-    @ParameterizedTest(name = "[{0}]")
+    @ParameterizedTest(name = "[{0}] {1}")
     @CsvSource({
-            "L1-PWD-7, abcdefg1, UPPER",
-            "L1-PWD-8, ABCDEFG1, LOWER",
-            "L1-PWD-9, Abcdefgh, DIGIT",
-            "L1-PWD-10, abcdefgh, UPPER|DIGIT"
+            "TC-AUTH-03, abcdefg1, UPPER",
+            "TC-AUTH-03, ABCDEFG1, LOWER",
+            "TC-AUTH-03, Abcdefgh, DIGIT",
+            "TC-AUTH-03, abcdefgh, UPPER|DIGIT"
     })
     void reportsOnlyTheMissingCharacterClass(String id, String password, String missing) {
         assertThat(PasswordPolicy.violations(password)).containsExactlyElementsOf(messages(missing));
     }
 
-    /** Dòng L3-API-* thuộc test API (RegisterPasswordApiIT), bị bỏ qua ở đây. */
-    @ParameterizedTest(name = "[{0}]")
+    /** Cả dòng 72 và 73 ký tự: PasswordPolicy không có giới hạn trên nên không có vi phạm. */
+    @ParameterizedTest(name = "[{0}] {1}")
     @CsvFileSource(resources = "/se113/uyen/password_cases.csv", numLinesToSkip = 1)
     void violationsMatchCsv(String id, String password, String expectedViolations, int expectedHttp) {
-        assumeFalse(id.startsWith("L3-API-"), "covered by RegisterPasswordApiIT");
-
         assertThat(PasswordPolicy.violations(password)).containsExactlyElementsOf(messages(expectedViolations));
     }
 }

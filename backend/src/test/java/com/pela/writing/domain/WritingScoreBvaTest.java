@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pela.writing.domain.WritingGrading.CriterionScores;
 import com.pela.writing.domain.WritingGrading.StarBand;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -17,55 +18,57 @@ class WritingScoreBvaTest {
     private static final List<StarBand> DEFAULT_BANDS = List.of(
             new StarBand(90, 5), new StarBand(75, 4), new StarBand(60, 3), new StarBand(40, 2), new StarBand(20, 1));
 
-    @ParameterizedTest(name = "[{0}]")
+    @ParameterizedTest(name = "[{0}] criteria {1}/{2}/{3}/{4} -> {5}")
     @CsvSource({
-            "total-all-zero, 0, 0, 0, 0, 0",
-            "total-all-max, 25, 25, 25, 25, 100",
-            "total-below-min, -1, 0, 0, 0, 0",
-            "total-just-above-min, 1, 0, 0, 0, 1",
-            "total-just-below-max, 24, 25, 25, 25, 99",
-            "total-above-max, 26, 25, 25, 25, 100",
-            "total-mixed-out-of-range, 10, 20, 30, -5, 55"
+            "TC-GM-13, 0, 0, 0, 0, 0",
+            "TC-GM-13, 25, 25, 25, 25, 100",
+            "TC-GM-13, -1, 0, 0, 0, 0",
+            "TC-GM-13, 1, 0, 0, 0, 1",
+            "TC-GM-13, 24, 25, 25, 25, 99",
+            "TC-GM-13, 26, 25, 25, 25, 100",
+            "TC-GM-13, 10, 20, 30, -5, 55"
     })
     void totalClampsEachCriterionToZeroTo25(
             String id, int task, int coherence, int vocabulary, int grammar, int expected) {
         assertThat(new CriterionScores(task, coherence, vocabulary, grammar).total()).isEqualTo(expected);
     }
 
-    @ParameterizedTest(name = "[{0}]")
+    @ParameterizedTest(name = "[{0}] score {1}")
     @CsvSource({
-            "stars-19, 19, 0",
-            "stars-20, 20, 1",
-            "stars-39, 39, 1",
-            "stars-40, 40, 2",
-            "stars-59, 59, 2",
-            "stars-60, 60, 3",
-            "stars-74, 74, 3",
-            "stars-75, 75, 4",
-            "stars-89, 89, 4",
-            "stars-90, 90, 5",
-            "stars-100, 100, 5"
+            "TC-GM-12, 19, 0",
+            "TC-GM-12, 20, 1",
+            "TC-GM-12, 39, 1",
+            "TC-GM-12, 40, 2",
+            "TC-GM-12, 59, 2",
+            "TC-GM-12, 60, 3",
+            "TC-GM-12, 74, 3",
+            "TC-GM-12, 75, 4",
+            "TC-GM-12, 89, 4",
+            "TC-GM-12, 90, 5",
+            "TC-GM-12, 100, 5"
     })
     void starsAtDefaultBandBoundaries(String id, int score, int expected) {
         assertThat(WritingGrading.stars(score, DEFAULT_BANDS)).isEqualTo(expected);
     }
 
     /** Hành vi hiện tại: stars() không kiểm tra thang điểm, nên -1 → 0 và 101 → mốc cao nhất. */
-    @ParameterizedTest(name = "[{0}]")
+    @ParameterizedTest(name = "[{0}] score {1}")
     @CsvSource({
-            "stars-below-scale, -1, 0",
-            "stars-above-scale, 101, 5"
+            "TC-GM-14, -1, 0",
+            "TC-GM-14, 101, 5"
     })
     void starsOutsideScoreScale(String id, int score, int expected) {
         assertThat(WritingGrading.stars(score, DEFAULT_BANDS)).isEqualTo(expected);
     }
 
     @Test
+    @DisplayName("[TC-GM-15] empty band list gives 0 stars")
     void starsWithEmptyBands() {
         assertThat(WritingGrading.stars(50, List.of())).isZero();
     }
 
     @Test
+    @DisplayName("[TC-GM-15] duplicate minScore takes the first band")
     void starsWithDuplicateMinScore() {
         List<StarBand> bands = List.of(new StarBand(60, 3), new StarBand(60, 2));
 
@@ -73,6 +76,7 @@ class WritingScoreBvaTest {
     }
 
     @Test
+    @DisplayName("[TC-GM-15] result does not depend on band order")
     void starsIsIndependentOfBandOrder() {
         List<StarBand> shuffled = List.of(new StarBand(20, 1), new StarBand(90, 5), new StarBand(60, 3));
 
@@ -80,7 +84,7 @@ class WritingScoreBvaTest {
         assertThat(WritingGrading.stars(75, shuffled.reversed())).isEqualTo(3);
     }
 
-    @ParameterizedTest(name = "[{0}]")
+    @ParameterizedTest(name = "[{0}] score {1}")
     @CsvFileSource(resources = "/se113/uyen/stars_cases.csv", numLinesToSkip = 1)
     void starsMatchCsv(String id, int score, int expectedStars) {
         assertThat(WritingGrading.stars(score, DEFAULT_BANDS)).isEqualTo(expectedStars);
