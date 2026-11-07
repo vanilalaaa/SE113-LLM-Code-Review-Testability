@@ -76,7 +76,8 @@ class WritingGradingServiceBranchTest {
     void setUp() {
         service = new WritingGradingService(submissions, prompts, llm, filter, users, vocabulary, reviewQueue, settings,
                 () -> NOW, UUID::randomUUID, events);
-        when(users.currentUser(USER)).thenReturn(learner("B1"));
+        UserAccount learnerB1 = learner("B1");
+        when(users.currentUser(USER)).thenReturn(learnerB1);
         when(vocabulary.findCurated(any())).thenReturn(Map.of());
         when(reviewQueue.wordsInReviewPool(eq(USER), any())).thenReturn(java.util.Set.of());
         when(submissions.saveGraded(any())).thenReturn(true);
@@ -120,7 +121,8 @@ class WritingGradingServiceBranchTest {
 
     @Test
     void freeWritingWithoutLearnerLevelUsesDefaultPromptVariables() {
-        when(users.currentUser(USER)).thenReturn(learner(null));
+        UserAccount learnerNoLevel = learner(null);
+        when(users.currentUser(USER)).thenReturn(learnerNoLevel);
         claimed(TEXT, null, null);
         llmReturns(response(List.of(), List.of(), List.of(), "ok"));
 
