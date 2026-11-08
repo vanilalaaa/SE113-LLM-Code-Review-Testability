@@ -3,6 +3,7 @@ plugins {
     jacoco
     id("org.springframework.boot") version "3.5.16"
     id("io.spring.dependency-management") version "1.1.7"
+    id("info.solidsoft.pitest") version "1.19.0"
 }
 
 group = "com.pela"
@@ -74,4 +75,20 @@ tasks.register<Test>("externalTest") {
 // bootRun là lệnh chạy local: mặc định profile dev, đổi bằng biến SPRING_PROFILES_ACTIVE
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
     systemProperty("spring.profiles.active", System.getenv("SPRING_PROFILES_ACTIVE") ?: "dev")
+}
+pitest {
+    junit5PluginVersion.set("1.2.1")
+    targetClasses.set(listOf(
+        "com.pela.writing.domain.*",
+        "com.pela.identity.domain.*",
+        "com.pela.identity.application.usecase.*"
+    ))
+    targetTests.set(listOf(
+        "com.pela.writing.domain.*",
+        "com.pela.identity.domain.*",
+        "com.pela.identity.application.usecase.*"
+    ))
+    threads.set(4)
+    outputFormats.set(listOf("XML", "HTML"))
+    timestampedReports.set(false)
 }

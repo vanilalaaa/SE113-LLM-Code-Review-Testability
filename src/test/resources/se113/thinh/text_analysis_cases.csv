@@ -1,0 +1,7 @@
+﻿rawInput,expectedCount,expectedFirstSentence
+"PELA makes English learning simple. Start today!",2,"PELA makes English learning simple."
+"Dr. Smith arrived at 9 AM. He started the workshop.",2,"Dr. Smith arrived at 9 AM."
+"Single sentence without period",1,"Single sentence without period"
+"Question sentence? Exclamation sentence! Regular sentence.",3,"Question sentence?"
+"   Padded input text.   Trimmed properly.   ",2,"Padded input text."
+"",0,""
