@@ -26,6 +26,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -68,6 +69,24 @@ class IdentityIT extends PostgresIntegrationTest {
     private ResultActions login(UUID id, String password) throws Exception {
         return mvc.perform(post("/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email(id) + "\",\"password\":\"" + password + "\"}"));
+    }
+
+    @Test
+    @DisplayName("AT-AUTH-24")
+    void failureAfterWindowStartsNewCountThroughApi() throws Exception {
+        UUID id = createUser("learner", "active");
+        jdbc.update("UPDATE users SET failed_login_count = 4, "
+                + "failed_login_window_started_at = now() - interval '15 minutes 2 seconds' WHERE user_id = ?", id);
+        when(supabase.signInWithPassword(email(id), "wrong"))
+                .thenThrow(new SupabaseAuthException(Reason.INVALID_CREDENTIALS, "invalid"));
+
+        login(id, "wrong").andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.code").value("INVALID_CREDENTIALS"));
+
+        assertThat(jdbc.queryForObject("SELECT failed_login_count FROM users WHERE user_id = ?", Integer.class, id))
+                .isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT locked_until FROM users WHERE user_id = ?", Timestamp.class, id))
+                .isNull();
     }
 
     private SupabaseSession session(UUID id, boolean emailConfirmed) {
