@@ -1,0 +1,11 @@
+tc_id,br,nhanh,current_streak,last_active_date,today,expected_streak,ghi_chu
+TC-M2-001,BR-11,B1-T,0,NONE,2026-11-10,1,Hoc buoi dau tien
+TC-M2-002,BR-11,B2-T,3,2026-11-10,2026-11-10,3,Hoc lan hai cung ngay khong cong trung
+TC-M2-003,BR-11,B3-T,3,2026-11-10,2026-11-11,4,Hoc dung ngay ke tiep
+TC-M2-004,BR-11,B3-F,7,2026-11-10,2026-11-12,1,Lo dung 1 ngay khong khoi phuc
+TC-M2-005,BR-11,B3-F,7,2026-11-10,2026-11-19,1,Lo nhieu ngay
+TC-M2-008,BR-11,B3-T,0,2026-11-09,2026-11-10,1,Streak dang 0 va hoc tiep ngay ke
+TC-M2-009,BR-11,B3-T,29,2026-11-10,2026-11-11,30,Chuoi dai qua moc 30 ngay
+TC-M2-040,BR-11,B3-T,1,2026-11-30,2026-12-01,2,Qua thang van tinh lien tiep
+TC-M2-041,BR-11,B3-T,5,2026-12-31,2027-01-01,6,Qua nam van tinh lien tiep
+TC-M2-042,BR-11,B3-T,2,2028-02-28,2028-02-29,3,Nam nhuan ngay 29 thang 2
