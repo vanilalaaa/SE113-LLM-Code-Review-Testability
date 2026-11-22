@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -103,6 +104,74 @@ class GeminiEmbeddingAndTtsAdapterTest {
 
         assertThatThrownBy(() -> embedding.embed("x", TaskType.RETRIEVAL_QUERY))
                 .satisfies(e -> assertThat(((AiCallException) e).kind()).isEqualTo(Kind.RATE_LIMITED));
+    }
+
+    // ─── UT-AI-22 / UT-AI-23 ─────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("UT-AI-22: text null → IllegalArgumentException; server không nhận request")
+    void embedNullText_illegalArgument_noRequest() {
+        assertThatThrownBy(() -> embedding.embed(null, TaskType.RETRIEVAL_DOCUMENT))
+                .isInstanceOf(IllegalArgumentException.class);
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("UT-AI-23: text blank (\"   \") → IllegalArgumentException; server không nhận request")
+    void embedBlankText_illegalArgument_noRequest() {
+        assertThatThrownBy(() -> embedding.embed("   ", TaskType.RETRIEVAL_DOCUMENT))
+                .isInstanceOf(IllegalArgumentException.class);
+        server.verify();
+    }
+
+    // ─── UT-AI-25 / UT-AI-26 ─────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("UT-AI-25: server trả 767 giá trị (thiếu 1) → UPSTREAM_ERROR")
+    void embed767Values_upstreamError() {
+        server.expect(requestTo(BASE + "/models/gemini-embedding-001:embedContent"))
+                .andRespond(withSuccess(embeddingResponse(767, 0.5), MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> embedding.embed("x", TaskType.RETRIEVAL_QUERY))
+                .isInstanceOf(AiCallException.class)
+                .satisfies(e -> assertThat(((AiCallException) e).kind()).isEqualTo(Kind.UPSTREAM_ERROR));
+    }
+
+    @Test
+    @DisplayName("UT-AI-26: server trả 769 giá trị (thừa 1) → UPSTREAM_ERROR")
+    void embed769Values_upstreamError() {
+        server.expect(requestTo(BASE + "/models/gemini-embedding-001:embedContent"))
+                .andRespond(withSuccess(embeddingResponse(769, 0.5), MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> embedding.embed("x", TaskType.RETRIEVAL_QUERY))
+                .isInstanceOf(AiCallException.class)
+                .satisfies(e -> assertThat(((AiCallException) e).kind()).isEqualTo(Kind.UPSTREAM_ERROR));
+    }
+
+    // ─── UT-AI-28 ────────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("UT-AI-28: response thiếu embedding.values (field không tồn tại) → UPSTREAM_ERROR")
+    void embedMissingValuesField_upstreamError() {
+        server.expect(requestTo(BASE + "/models/gemini-embedding-001:embedContent"))
+                .andRespond(withSuccess("{\"embedding\":{}}", MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> embedding.embed("x", TaskType.RETRIEVAL_QUERY))
+                .isInstanceOf(AiCallException.class)
+                .satisfies(e -> assertThat(((AiCallException) e).kind()).isEqualTo(Kind.UPSTREAM_ERROR));
+    }
+
+    // ─── UT-AI-29 ────────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("UT-AI-29: 768 số 0 → UPSTREAM_ERROR (không chuẩn hoá được vector 0)")
+    void embedAllZeroVector_upstreamError() {
+        server.expect(requestTo(BASE + "/models/gemini-embedding-001:embedContent"))
+                .andRespond(withSuccess(embeddingResponse(768, 0.0), MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> embedding.embed("x", TaskType.RETRIEVAL_QUERY))
+                .isInstanceOf(AiCallException.class)
+                .satisfies(e -> assertThat(((AiCallException) e).kind()).isEqualTo(Kind.UPSTREAM_ERROR));
     }
 
     // ---------------------------------------------------------------- TTS
