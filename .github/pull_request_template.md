@@ -1,26 +1,28 @@
-# Pull Request
-
 ## Mô tả
-<!-- Thay đổi gì, vì sao. Link task/đầu việc nếu có. -->
+
+<!-- Thay đổi gì, vì sao. -->
+
+## UC / BR liên quan
+
+<!-- Ví dụ: UC-24, BR-7 -->
 
 ## Loại thay đổi
-- [ ] feat (chức năng)
-- [ ] fix (sửa lỗi)
-- [ ] test (thêm/sửa test)
-- [ ] docs (tài liệu: SRS, Test Plan…)
-- [ ] refactor / chore / ci
 
-## Checklist (bắt buộc trước khi xin review)
-- [ ] `mvn test` pass toàn bộ, build xanh, CI xanh
-- [ ] Có test đi kèm (happy path + ≥2 ca biên/lỗi)
-- [ ] Coverage không giảm dưới ngưỡng (branch ≥ 85% cho `app`)
-- [ ] Đụng `core` → đã chạy mutation (PIT), không để mutant sống vô cớ
-- [ ] GUI không chứa logic nghiệp vụ
-- [ ] Không hardcode magic number; không nuốt exception
-- [ ] Đã test trên bản build sạch (`mvn clean test`)
+- [ ] feat
+- [ ] fix
+- [ ] refactor
+- [ ] docs / test / chore / ci
 
-## Minh chứng
-<!-- Ảnh báo cáo JaCoCo/PIT, hoặc log test. -->
+## Checklist
 
-## Reviewer
-<!-- Tag ít nhất 1 người KHÔNG phải tác giả. -->
+- [ ] Build pass, test pass
+- [ ] Không có secret trong diff
+- [ ] ArchUnit / dependency-cruiser pass
+- [ ] Không hard-code chuỗi hiển thị (dùng i18n) và màu (dùng theme token)
+- [ ] Logic nghiệp vụ nằm ở domain / use case
+- [ ] Thao tác ghi khi offline đi qua outbox
+- [ ] Đã cập nhật OpenAPI / tài liệu nếu đổi API hoặc quyết định
+
+## Cách kiểm thử
+
+<!-- Các bước để reviewer chạy lại. -->
