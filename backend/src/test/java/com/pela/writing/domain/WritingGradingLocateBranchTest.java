@@ -70,6 +70,13 @@ class WritingGradingLocateBranchTest {
     }
 
     @Test
+    void textWithDifferentCaseIsDroppedWhenSentenceIndexDoesNotContainIt() {
+        // Lab 2 Function1 UTCID10: "MY SCHOOL" is not in sentence 0, and the fallback search is case-sensitive,
+        // so no sentence contains it and the issue is dropped.
+        assertThat(locate(new AiIssue(0, "MY SCHOOL", "fix", "grammar", "error", "giải thích"))).isEmpty();
+    }
+
+    @Test
     void aiSuggestionSeverityIsKeptAsSuggestionForNonStyleCategory() {
         List<LocatedIssue> located = locate(new AiIssue(0, "goes", "fix", "grammar", "suggestion", "giải thích"));
 
