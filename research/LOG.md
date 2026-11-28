@@ -33,3 +33,36 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Chưa tải công cụ về `tools/`: Randoop, EvoSuite, JaCoCo CLI, PIT, junit-platform-console.
 - Chưa có subject nào trong `subjects/` — chờ danh sách class SF110 từ Uyên.
 - `measure.sh` **chưa chạy thử lần nào**: xem mục "Chưa kiểm chứng" trong README của repo.
+
+## 2026-11-28 19:07 — baseline PELA (condition = original), JaCoCo + PIT — Vy
+
+- Subject: P01–P05 (5 lớp PELA gợi ý trong RESEARCH_GUIDE mục 4), bộ test cho từng lớp nằm trong
+  `research/harness/pela_baseline.sh` (mảng `SUBJECTS`). Code đầu vào: git sha 273d25f, chưa refactor.
+- Lệnh: `research/harness/pela_baseline.sh original` (Git Bash, gốc repo).
+- JDK: Temurin 21.0.13 · Gradle wrapper 9.8.2 · JaCoCo: plugin Gradle (bản mặc định của Gradle) ·
+  JUnit Platform 1.12.2 / Jupiter 5.12.2 · Mockito 5.17.0 (chạy dạng javaagent trong minion PIT).
+- PIT 1.30.2 + pitest-junit5-plugin 1.2.3, chạy bằng command line (plugin Gradle hỏng trên Gradle 9,
+  xem `backend/build.gradle.kts`). Mutator mặc định (DEFAULTS), `--threads 1`.
+  Jar tải từ Maven Central, đã khớp SHA-1; kèm commons-text 1.14.0 + commons-lang3 3.17.0.
+- Cách tính: line/branch từ JaCoCo CSV (gộp lớp lồng nhau); mutation_score = detected/total;
+  test_strength = detected/(total − no_coverage); detected = KILLED + TIMED_OUT + MEMORY_ERROR (như PIT).
+- Kết quả: `research/results/metrics.csv`; báo cáo gốc: `research/out/<id>/original/`.
+
+| id | lớp | line | branch | mutation | strength | killed/total |
+|---|---|---|---|---|---|---|
+| P01 | LockoutPolicy | 92,9% | 77,3% | 94,4% | 94,4% | 17/18 |
+| P02 | AccountStanding | 100% | 100% | 100% | 100% | 3/3 |
+| P03 | DuplicatePromptService | — | — | — | — | chưa đo |
+| P04 | PromptEmbeddingService | 93,6% | 85,7% | 92,9% | 92,9% | 13/14 |
+| P05 | WritingGradingService | 96,4% | 100% | 94,5% | 100% | 52/55 (3 no_coverage) |
+
+- Bất thường:
+  - Lần chạy đầu PIT lỗi 3 lần: (1) "Argument list too long" vì classpath dài → chuyển sang
+    `--classPathFile`; (2) không tìm thấy main class vì đường dẫn kiểu /d/... → dùng `cygpath -m`;
+    (3) `NoClassDefFoundError: org/apache/commons/text/StringEscapeUtils` khi ghi báo cáo → thêm commons-text.
+  - P03 chỉ có test tích hợp `RagEmbeddingIT` (Testcontainers, `disabledWithoutDocker = true`). Máy không
+    chạy Docker nên test bị skip; lần chạy đầu ghi nhầm 0% → đã thêm kiểm tra "0 test chạy" và ghi là chưa đo.
+  - P01: PIT báo line coverage 13/15, JaCoCo 13/14 — hai công cụ đếm dòng khác nhau; bảng dùng số JaCoCo.
+  - P02 chỉ có 3 mutant (lớp 38 dòng), mutation score 100% ít ý nghĩa thống kê.
+  - Số baseline "line 90%, mutation 75%, test strength 78%" trong RESEARCH_GUIDE mục 9 là số khác
+    (không rõ phạm vi/nguồn); không trùng với bảng này, cần hỏi lại trước khi đưa vào bài.

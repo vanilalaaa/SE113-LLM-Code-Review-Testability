@@ -76,3 +76,18 @@ line_cov,branch_cov,mutation_score,n_tests,n_mocks,gen_time_s,reason
 Văn chạy Wilcoxon signed-rank theo từng cặp, nên cần **cùng một class xuất hiện ở mọi điều kiện**:
 class nào thiếu một điều kiện thì cả cặp bị loại. Vì vậy script phải ghi cả dòng thất bại kèm cột
 `reason`, không bỏ qua im lặng.
+
+## Baseline PELA (RESEARCH_GUIDE bước 4) — `pela_baseline.sh`
+
+Đo JaCoCo + PIT cho các lớp PELA bằng test viết tay có sẵn, cùng một bộ test cho cả hai công cụ.
+
+1. Đặt jar vào `tools/` (không commit, đã có trong `.gitignore`), tải từ Maven Central:
+   `org.pitest:pitest`, `pitest-entry`, `pitest-command-line` 1.30.2; `org.pitest:pitest-junit5-plugin` 1.2.3;
+   `org.apache.commons:commons-text` 1.14.0; `commons-lang3` 3.17.0 (có sẵn trong cache Gradle).
+2. Chạy từ gốc repo (Git Bash): `research/harness/pela_baseline.sh original` hoặc chỉ vài lớp:
+   `research/harness/pela_baseline.sh original P01 P04`.
+3. Sau khi Văn thay lớp bằng code refactor trên nhánh tạm `research/run-<id>-<C>`, chạy lại với
+   condition `C1`/`C2`: `research/harness/pela_baseline.sh C2 P01`. Dòng cùng (id, condition) được ghi đè.
+
+Classpath test lấy qua init script `gradle/print-classpath.init.gradle.kts`, không sửa build file.
+Test bị skip hết (vd. thiếu Docker cho Testcontainers) thì dòng được ghi kèm `reason`, không ghi số 0.

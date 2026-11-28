@@ -47,3 +47,6 @@ frontend/apps/mobile/ios/
 .claude/settings.local.json
 CLAUDE.local.md
 .venv/
+
+# research: jar công cụ tải về, không commit
+research/harness/tools/
