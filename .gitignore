@@ -50,3 +50,4 @@ CLAUDE.local.md
 
 # research: jar công cụ tải về, không commit
 research/harness/tools/
+__pycache__/

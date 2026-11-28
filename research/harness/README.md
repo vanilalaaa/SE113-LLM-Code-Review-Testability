@@ -91,3 +91,12 @@ class nào thiếu một điều kiện thì cả cặp bị loại. Vì vậy s
 
 Classpath test lấy qua init script `gradle/print-classpath.init.gradle.kts`, không sửa build file.
 Test bị skip hết (vd. thiếu Docker cho Testcontainers) thì dòng được ghi kèm `reason`, không ghi số 0.
+
+## Chấm smell và sinh bảng
+
+- `python -I research/harness/score_smells.py agreement` — đồng thuận Uyên/Vy (`labels/<id>_uyen.json`, `_vy.json`).
+- `python -I research/harness/score_smells.py score` — so `labels/<id>.json` với `llm/outputs/<id>_C2.json`
+  và `llm/outputs/<id>_C1_mapped.json` (C1 là văn bản tự do, phải ánh xạ tay sang dạng
+  `{"findings":[{"smell":"OBS-2","line":41,"reason":"..."}]}`).
+- `python -I research/harness/make_tables.py` — bảng Markdown/LaTeX và SVG trong `research/paper/`.
+- `results/behavior.csv` (Văn) cần các cột: `id,condition,compiles,tests_passed,tests_total,error`.

@@ -66,3 +66,16 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
   - P02 chỉ có 3 mutant (lớp 38 dòng), mutation score 100% ít ý nghĩa thống kê.
   - Số baseline "line 90%, mutation 75%, test strength 78%" trong RESEARCH_GUIDE mục 9 là số khác
     (không rõ phạm vi/nguồn); không trùng với bảng này, cần hỏi lại trước khi đưa vào bài.
+
+## 2026-11-28 19:35 — script chấm smell, sinh bảng, phiếu gán nhãn — Vy
+
+- Không chạy thí nghiệm mới; không có số mới. Chỉ thêm công cụ cho bước 1, 5 và mục Results.
+- `research/harness/score_smells.py`: `score` → `results/smells.csv` + `smells_detail.csv`;
+  `agreement` → `results/label_agreement.csv`. Khớp theo NHÓM smell (output_schema của C2 trả tên nhóm,
+  không trả mã CTL-x) và lệch ≤ 3 dòng, khớp 1-1. C1 đọc `llm/outputs/<id>_C1_mapped.json` (ánh xạ tay).
+  Unit test: `python -I -m unittest discover -s research/harness/tests` — 10/10 pass (dữ liệu giả, thư mục tạm).
+  Chưa chạy trên dữ liệu thật: chưa có `labels/` và `llm/outputs/`.
+- `research/harness/make_tables.py` → `paper/tables.md`, `paper/tables.tex`, `paper/figures/baseline.svg`
+  (+ `delta_C1/C2.svg` khi có số). Đã chạy trên `metrics.csv` thật; đường RQ1/RQ2 chỉ thử bằng dữ liệu giả.
+- `research/labels/worksheet_pela.md`: mã nguồn P01–P05 đánh số dòng tại sha 8374eb0, kèm rubric.
+- `research/paper/results_draft.md`: nháp mục 4, chỉ có số baseline; RQ1/RQ2 để [TODO].
