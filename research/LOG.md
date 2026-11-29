@@ -201,6 +201,15 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Lệnh: `python -I research/harness/score_smells.py agreement` trên develop `b865034` (đã có nhãn của Uyên — PR #15, của Vy và nhãn cuối — PR #14).
 - Kết quả: `research/results/label_agreement.csv` — P01 0/0, P04 1/1, P05 2/2 → đồng thuận 100%, 0/3 smell cần phân xử (3/3 khớp cùng mã và cùng dòng). P02, P03 chỉ có nhãn của Vy nên bị bỏ qua.
 
+## 2026-11-29 — Uyên: kiểm tra giữ hành vi 6 bản refactor (behavior.csv)
+- 2026-11-29 – Uyên – chạy baseline kiểm tra giữ hành vi (original, commit b865034) cho P01, P04, P05 – pass 48/48 (P01 LockoutPolicyTest 17/17, P04 PromptEmbeddingServiceTest 7/7, P05 WritingGradingServiceTest + WritingGradingServiceBranchTest 24/24)
+- 2026-11-29 – Uyên – kiểm tra giữ hành vi P01 C1 trên nhánh tạm research/run-P01-C1 – compiles=yes, tests_passed=11/17 (lỗi 6 test UT-AUTH-34..39 do C1 tự đổi message IllegalArgumentException từ "Invalid lockout policy" sang thông báo chi tiết theo từng tham số)
+- 2026-11-29 – Uyên – kiểm tra giữ hành vi P01 C2 trên nhánh tạm research/run-P01-C2 – compiles=yes, tests_passed=17/17
+- 2026-11-29 – Uyên – kiểm tra giữ hành vi P04 C1 trên nhánh tạm research/run-P04-C1 – compiles=yes, tests_passed=7/7
+- 2026-11-29 – Uyên – kiểm tra giữ hành vi P04 C2 trên nhánh tạm research/run-P04-C2 – compiles=yes, tests_passed=7/7
+- 2026-11-29 – Uyên – kiểm tra giữ hành vi P05 C1 trên nhánh tạm research/run-P05-C1 – compiles=yes, tests_passed=24/24
+- 2026-11-29 – Uyên – kiểm tra giữ hành vi P05 C2 trên nhánh tạm research/run-P05-C2 – compiles=yes, tests_passed=24/24
+
 ## 2026-11-29 22:18 — Vy: đo RQ2 (C1, C2) và đo lại baseline trên cùng commit
 - Code đầu vào: develop `e9e0a7e`. Mỗi bản refactor được chép đè lên lớp gốc (`research/llm/outputs/P0x_C?.java`), đo bằng `research/harness/pela_baseline.sh <C1|C2> <id>`, rồi khôi phục lớp gốc. Công cụ như entry 28/11 (Temurin 21, Gradle 9.8.2, PIT 1.30.2 command line, mutator mặc định, `--threads 1`).
 - Kiểm tra giữ hành vi: theo Uyên (behavior.csv chưa push) — 6/6 biên dịch; C2 pass 3/3 lớp; C1 pass P04 (7/7), P05 (24/24), **P01_C1 trượt 6/17 test** (đổi message của `IllegalArgumentException`). Harness cũng ghi P01/C1 là "There were failing tests" nên không có số coverage/mutation.
