@@ -201,6 +201,20 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Lệnh: `python -I research/harness/score_smells.py agreement` trên develop `b865034` (đã có nhãn của Uyên — PR #15, của Vy và nhãn cuối — PR #14).
 - Kết quả: `research/results/label_agreement.csv` — P01 0/0, P04 1/1, P05 2/2 → đồng thuận 100%, 0/3 smell cần phân xử (3/3 khớp cùng mã và cùng dòng). P02, P03 chỉ có nhãn của Vy nên bị bỏ qua.
 
+## 2026-11-29 22:18 — Vy: đo RQ2 (C1, C2) và đo lại baseline trên cùng commit
+- Code đầu vào: develop `e9e0a7e`. Mỗi bản refactor được chép đè lên lớp gốc (`research/llm/outputs/P0x_C?.java`), đo bằng `research/harness/pela_baseline.sh <C1|C2> <id>`, rồi khôi phục lớp gốc. Công cụ như entry 28/11 (Temurin 21, Gradle 9.8.2, PIT 1.30.2 command line, mutator mặc định, `--threads 1`).
+- Kiểm tra giữ hành vi: theo Uyên (behavior.csv chưa push) — 6/6 biên dịch; C2 pass 3/3 lớp; C1 pass P04 (7/7), P05 (24/24), **P01_C1 trượt 6/17 test** (đổi message của `IllegalArgumentException`). Harness cũng ghi P01/C1 là "There were failing tests" nên không có số coverage/mutation.
+- **Baseline đo lại.** Lần đầu đo C2 thấy P01 và P04 cao hơn baseline dù code C2 giống hệt gốc. Nguyên nhân: baseline cũ đo ở `273d25f`, sau đó `LockoutPolicyTest` và `PromptEmbeddingServiceTest` có thêm test (eb0b5e5, 41f22dc). Đã đo lại `original` cho P01–P05 trên `e9e0a7e`, ghi đè dòng cũ trong `metrics.csv`:
+  P01 100/100/100% (18/18, trước 17/18), P02 không đổi, P03 không đổi, P04 mutation 100% (14/14, trước 13/14), P05 không đổi. Gộp 5 lớp: 101/105 mutant bị phát hiện (96,2%), 4 no_coverage.
+- Kết quả (line / branch / mutation / strength, killed/total):
+  | id | original | C1 | C2 |
+  |---|---|---|---|
+  | P01 | 100 / 100 / 100 / 100, 18/18 | test trượt, không đo | = original |
+  | P04 | 93,6 / 85,7 / 100 / 100, 14/14 | 95,5 / 87,5 / 95,5 / 95,5, 21/22 | = original |
+  | P05 | 96,4 / 100 / 94,5 / 100, 52/55 | 93,1 / 91,1 / 89,3 / 96,2, 50/56 | = original |
+- Δ C1 so với original (điểm %): P04 line +1,9, branch +1,8, mutation −4,5; P05 line −3,2, branch −8,9, mutation −5,3, strength −3,8. C1 thêm code nên mẫu số đổi (P04: 14 → 22 mutant; P05: 55 → 56).
+- Bất thường: không có. Báo cáo gốc: `research/out/<id>/{C1,C2,original}/`.
+
 ## 2026-11-29 — Vy: quy tắc khớp theo độ hạt cho Complexity (trước khi chấm C1)
 - Quyết định: áp dụng **granularity-aware matching**. Dữ liệu gốc giữ nguyên (`line` trong `P0x_C1_changes.json` / `_mapped.json` không sửa). Khi chấm, finding nhóm Complexity được quy về dòng khai báo của method bao quanh nó rồi mới khớp với nhãn; Controllability/Observability vẫn khớp cấp dòng (cùng nhóm, lệch ≤ 3 dòng).
 - Lý do: CPX-1 là thuộc tính của cả method và được gán ở dòng khai báo (quy ước gán nhãn 1). Khớp dòng thuần sẽ tạo FN/FP giả, ví dụ P04-1b sửa dòng 94 trong `backfill()` (nhãn ở dòng 60).
