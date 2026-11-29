@@ -1,0 +1,12 @@
+{
+  "id": "P01",
+  "annotator": "final (uyen + vy)",
+  "commit": "8374eb0",
+  "sources": [
+    "P01_uyen.json",
+    "P01_vy.json"
+  ],
+  "agreement": "research/results/label_agreement.csv",
+  "smells": [],
+  "note": "Nhãn cuối. Uyên và Vy gán độc lập, cùng kết luận không có testability smell. Không cần phân xử."
+}

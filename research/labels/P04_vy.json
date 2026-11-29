@@ -1,0 +1,25 @@
+{
+  "id": "P04",
+  "annotator": "vy",
+  "commit": "8374eb0",
+  "smells": [
+    {
+      "code": "CTL-4",
+      "line": 30,
+      "reason": "đã xét: logger static final không tính là CTL-4 theo quy ước",
+      "is_smell": false
+    },
+    {
+      "code": "CPX-1",
+      "line": 60,
+      "reason": "43 dòng, 9 nhánh"
+    },
+    {
+      "code": "OBS-2",
+      "line": 83,
+      "reason": "đã xét: catch AiCallException xử lý phân nhánh rõ ràng (dừng sớm trả về rateLimited=true hoặc tăng biến đếm failed và ghi log), test quan sát được qua BackfillResult",
+      "is_smell": false
+    }
+  ],
+  "note": "Method backfill() từ dòng 60 đến 102 dài 43 dòng (> 40 dòng) và có 9 nhánh (while dòng 69, if dòng 71, if dòng 74, for dòng 78, catch dòng 83, if dòng 84, if dòng 93, toán tử ?: dòng 94 và 96 > 6 nhánh), vi phạm CPX-1. Các phụ thuộc đều được inject qua constructor."
+}

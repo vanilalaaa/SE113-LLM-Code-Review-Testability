@@ -1,0 +1,42 @@
+{
+  "id": "P05",
+  "annotator": "vy",
+  "commit": "8374eb0",
+  "smells": [
+    {
+      "code": "CTL-4",
+      "line": 67,
+      "reason": "đã xét: logger static final không tính là CTL-4 theo quy ước",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-1",
+      "line": 106,
+      "reason": "đã xét: method void gradeOne tương tác thông qua các port được inject (submissions, reviewQueue, gradedEvents) nên test mock/verify được",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-2",
+      "line": 127,
+      "reason": "đã xét: catch RuntimeException không nuốt lỗi mà chuyển tiếp sang handleFailure để cập nhật trạng thái retry/failed qua port",
+      "is_smell": false
+    },
+    {
+      "code": "CPX-1",
+      "line": 163,
+      "reason": "23 dòng, 7 nhánh"
+    },
+    {
+      "code": "CPX-1",
+      "line": 187,
+      "reason": "45 dòng, 3 nhánh"
+    },
+    {
+      "code": "OBS-2",
+      "line": 273,
+      "reason": "đã xét: catch Exception trong zoneOf bắt lỗi parse timezone và trả về giá trị fallback ZoneId mặc định (Asia/Ho_Chi_Minh)",
+      "is_smell": false
+    }
+  ],
+  "note": "Toàn bộ thời gian và ID đều gọi qua ClockPort và IdGeneratorPort được inject (không vi phạm CTL-2). Có 2 method vi phạm CPX-1: promptVariables() (dòng 163–185: 23 dòng, 7 nhánh toán tử ?: tại các dòng 165, 167, 169, 172, 173, 174, 181 > 6 nhánh) và saveResult() (dòng 187–231: 45 dòng > 40 dòng, 3 nhánh tại dòng 215, 217, 223). Các method khác đều đạt chuẩn: gradeOne (29 dòng, 3 nhánh), callWithOneRetry (11 dòng, 2 nhánh), handleFailure (14 dòng, 1 nhánh), selectWords (31 dòng, 2 nhánh)."
+}
