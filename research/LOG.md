@@ -118,7 +118,7 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 
 ---
 
-# Research log
+## 2026-11-29 — Uyên: chọn lớp và gán nhãn
 
 - 2026-11-29 – Uyên – bắt đầu chọn lớp theo phương án dự phòng (3 lớp PELA) – commit 2a4aba3
 - 2026-11-29 – Uyên – tạo research/subjects/classes.csv cho P01–P05 (P01–P03 run=v1, P04–P05 run=deferred) – thành công (5 lớp đều có test, loc 35–281)
@@ -135,3 +135,4 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 | `com.pela.rag.application.usecase.PromptEmbeddingService` | `P02` | `P04` | `run=v1` |
 | `com.pela.writing.application.usecase.WritingGradingService` | `P03` | `P05` | `run=v1` |
 
+- 2026-11-29 – Uyên – gán nhãn P01 (LockoutPolicy) – 0 smell; 3 mục xét rồi loại (CTL-1 dòng 27 và 29, CTL-4 dòng 33)
