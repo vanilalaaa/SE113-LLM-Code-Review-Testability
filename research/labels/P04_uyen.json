@@ -2,6 +2,25 @@
   "id": "P04",
   "annotator": "uyen",
   "commit": "2a4aba3",
-  "smells": [],
-  "note": ""
+  "smells": [
+    {
+      "code": "OBS-1",
+      "line": 52,
+      "reason": "Method void nhưng kết quả được ghi qua WritingPromptVectorPort được inject nên test vẫn quan sát được",
+      "is_smell": false
+    },
+    {
+      "code": "CPX-1",
+      "line": 60,
+      "reason": "Method backfill() dài 43 dòng (lớn hơn 40) và có 9 nhánh rẽ (lớn hơn 6), gộp vòng lặp lô, xử lý lỗi/rate-limit và phân nhánh lưu trữ",
+      "is_smell": true
+    },
+    {
+      "code": "OBS-2",
+      "line": 83,
+      "reason": "catch AiCallException không ném lại nhưng ghi nhận vào kết quả trả về BackfillResult (cờ rate-limit hoặc bộ đếm failed) nên bên ngoài vẫn kiểm tra được",
+      "is_smell": false
+    }
+  ],
+  "note": "Các dependency (prompts, embedding, settings, pacing) đều được inject qua constructor; chỉ có backfill() vượt ngưỡng độ dài và số nhánh theo CPX-1."
 }

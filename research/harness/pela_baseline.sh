@@ -22,8 +22,8 @@ COND="${1:-original}"; shift || true
 # id | lớp (FQN) | test dùng để đo (cách nhau dấu phẩy)
 SUBJECTS=(
   "P01|com.pela.identity.domain.LockoutPolicy|com.pela.identity.domain.LockoutPolicyTest"
-  "P02|com.pela.identity.application.usecase.AccountStanding|com.pela.identity.application.usecase.AuthServiceTest,com.pela.identity.application.usecase.AccountAccessServiceTest"
-  "P03|com.pela.rag.application.usecase.DuplicatePromptService|com.pela.rag.RagEmbeddingIT"
+  "P02|com.pela.identity.application.usecase.AccountStanding|com.pela.identity.application.usecase.AccountStandingTest,com.pela.identity.application.usecase.AuthServiceTest,com.pela.identity.application.usecase.AccountAccessServiceTest"
+  "P03|com.pela.rag.application.usecase.DuplicatePromptService|com.pela.rag.application.usecase.DuplicatePromptServiceTest"
   "P04|com.pela.rag.application.usecase.PromptEmbeddingService|com.pela.rag.application.usecase.PromptEmbeddingServiceTest"
   "P05|com.pela.writing.application.usecase.WritingGradingService|com.pela.writing.application.usecase.WritingGradingServiceTest,com.pela.writing.application.usecase.WritingGradingServiceBranchTest"
 )
