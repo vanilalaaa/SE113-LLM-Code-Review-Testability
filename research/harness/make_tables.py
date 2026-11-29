@@ -40,8 +40,12 @@ def load_class_names() -> None:
     p = ROOT / "research" / "subjects" / "classes.csv"
     if p.exists():
         with p.open(encoding="utf-8", newline="") as fh:
-            for r in csv.DictReader(fh):
-                CLASS_NAMES[r["id"]] = r["class_fqn"].rsplit(".", 1)[-1]
+            rows = csv.DictReader(fh)
+            # classes.csv của harness Gradle-PIT (PR #8) có cột `fqn` và id 1–5, không phải
+            # danh sách subject của harness này: chỉ đọc khi có cột `class_fqn`.
+            if "class_fqn" in (rows.fieldnames or []):
+                for r in rows:
+                    CLASS_NAMES[r["id"]] = r["class_fqn"].rsplit(".", 1)[-1]
     # Lớp PELA baseline (đã đo) — dùng khi classes.csv chưa có.
     for k, v in {"P01": "LockoutPolicy", "P02": "AccountStanding", "P03": "DuplicatePromptService",
                  "P04": "PromptEmbeddingService", "P05": "WritingGradingService"}.items():

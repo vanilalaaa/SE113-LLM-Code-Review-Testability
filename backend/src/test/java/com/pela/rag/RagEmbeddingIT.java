@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -318,6 +319,17 @@ class RagEmbeddingIT extends PostgresIntegrationTest {
         for (int i = 0; i < 100 && job.isRunning(); i++) {
             Thread.sleep(100);
         }
+        assertThat(job.isRunning()).isFalse();
+    }
+
+    @Test
+    @DisplayName("AT-RAG-08")
+    void backfillEndpointRequiresToken() throws Exception {
+        mvc.perform(post("/v1/admin/question-bank/embeddings/backfill"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.error.code")
+                        .isString());
+
         assertThat(job.isRunning()).isFalse();
     }
 }

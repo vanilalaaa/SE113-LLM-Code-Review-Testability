@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PromptEmbeddingServiceTest {
@@ -32,6 +33,7 @@ class PromptEmbeddingServiceTest {
     static final class FakePrompts implements WritingPromptVectorPort {
         final Map<UUID, WritingPromptVectorPort.BackfillCandidate> todo = new LinkedHashMap<>();
         final List<String> stored = new ArrayList<>();
+        final Map<UUID, float[]> vectors = new LinkedHashMap<>();
 
         UUID add(String text, boolean pending) {
             UUID id = UUID.randomUUID();
@@ -57,6 +59,7 @@ class PromptEmbeddingServiceTest {
         @Override
         public boolean storeEmbedding(UUID id, float[] v, String model) {
             stored.add("reembed:" + todo.remove(id).questionText() + ":" + model);
+            vectors.put(id, v);
             return true;
         }
 
@@ -91,6 +94,29 @@ class PromptEmbeddingServiceTest {
         assertThat(result).isEqualTo(new BackfillResult(1, 2, 0, false));
         assertThat(prompts.stored).containsExactly("activate:a", "reembed:b:gemini-embedding-001", "activate:c");
         assertThat(pauses).containsExactly(Duration.ofMillis(1500));
+    }
+
+    @Test
+    @DisplayName("UT-RAG-07")
+    void noCandidateReturnsEmptyResultWithoutPause() {
+        BackfillResult result = service((text, type) -> new float[] {1}).backfill();
+
+        assertThat(result).isEqualTo(new BackfillResult(0, 0, 0, false));
+        assertThat(prompts.stored).isEmpty();
+        assertThat(pauses).isEmpty();
+    }
+
+    @Test
+    @DisplayName("UT-RAG-09")
+    void activePromptWithOldModelIsReembeddedWithConfiguredModel() {
+        UUID id = prompts.add("old-model", false); // đã active, embedding bằng model cũ → ứng viên re-embed
+
+        BackfillResult result = service((text, type) -> new float[] {0.25f, 0.75f}).backfill();
+
+        assertThat(result).isEqualTo(new BackfillResult(1, 0, 0, false));
+        assertThat(prompts.stored).containsExactly("reembed:old-model:gemini-embedding-001");
+        assertThat(prompts.vectors.get(id)).containsExactly(0.25f, 0.75f);
+        assertThat(pauses).isEmpty();
     }
 
     @Test
