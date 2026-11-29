@@ -116,6 +116,30 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - PHẠM VI PIT (giữ nguyên cho các lần đo sau): targetClasses = 5 lớp; targetTests = com.pela.identity.domain.*, com.pela.identity.application.*, com.pela.rag.application.*, com.pela.writing.application.*; loại *IT, *IT$*, *ArchitectureTest, *EvaluationTest; threads=4, timeoutConstInMillis=10000, mockito -javaagent. Vì loại *IT nên điểm WritingGradingService có thể thấp hơn nếu IT cũng phủ lớp này (chưa đo thử).
 - TIMED_OUT: log PIT có 1 cảnh báo "Minion exited abnormally due to TIMED_OUT"; 1 mutant TIMED_OUT, script tính vào killed (giống "detected" của PIT). Nếu không tính: killed=86/99 (86.9%), strength 86/92 (93.5%). Script nay in số TIMED_OUT/MEMORY_ERROR.
 
+## 2026-11-29 — baseline PELA: đo P03, đo lại P02 (harness command-line PIT) — Vy
+
+- Code đầu vào: git sha 07bc6b9 (develop sau khi merge PR #9), chưa refactor. Nhánh `feature/vy-baseline-p02-p03`.
+- Lệnh: `research/harness/pela_baseline.sh original P02 P03` (Git Bash, gốc repo). Công cụ như entry 28/11
+  (Temurin 21.0.13, Gradle 9.8.2, PIT 1.30.2 + pitest-junit5-plugin 1.2.3, mutator mặc định, `--threads 1`).
+- Đổi bộ test trong `pela_baseline.sh`:
+  - P03: `RagEmbeddingIT` (cần Docker, bị skip) → `DuplicatePromptServiceTest` (unit test, có trên develop từ PR #8).
+  - P02: thêm `AccountStandingTest` (test riêng của lớp) vào trước `AuthServiceTest`, `AccountAccessServiceTest`.
+- Kết quả (`research/results/metrics.csv`, báo cáo `research/out/P02|P03/original/`):
+
+| id | lớp | line | branch | mutation | strength | killed/total |
+|---|---|---|---|---|---|---|
+| P02 | AccountStanding | 100% | 100% | 100% | 100% | 3/3 (không đổi so với 28/11) |
+| P03 | DuplicatePromptService | 96,2% | 100% | 93,3% | 100% | 14/15 (1 no_coverage) |
+
+- Gộp 5 lớp: 105 mutant, phát hiện 99 (94,3%).
+- Bất thường / ghi chú:
+  - Mutant no_coverage của P03: dòng 35, `EmptyObjectReturnValsMutator` (return `Collections.emptyList` trong
+    `duplicates`) — không test nào chạy tới nhánh đó.
+  - P03 đo bằng unit test thay vì IT, nên không còn phụ thuộc Docker; lần đo trước (28/11) ghi "chưa đo".
+  - Đối chiếu harness Gradle-PIT (PR #8, `metrics_gradle_pit.csv`): P03 cũng 14/15, nhưng line 100% so với 96,2% ở đây
+    (khác cách đếm/bộ test: harness đó chạy mọi test trong package).
+  - Đã chạy lại `make_tables.py`; `paper/results_draft.md` mục 4.1 cập nhật số 5/5 lớp.
+
 ---
 
 ## 2026-11-29 — Uyên: chọn lớp và gán nhãn
@@ -138,3 +162,31 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - 2026-11-29 – Uyên – gán nhãn P01 (LockoutPolicy) – 0 smell; 3 mục xét rồi loại (CTL-1 dòng 27 và 29, CTL-4 dòng 33)
 - 2026-11-29 – Uyên – gán nhãn P04 (PromptEmbeddingService) – 1 smell (CPX-1 dòng 60); 2 mục xét rồi loại (OBS-1 dòng 52, OBS-2 dòng 83)
 - 2026-11-29 – Uyên – gán nhãn P05 (WritingGradingService) – 2 smell (CPX-1 dòng 163 và 187); 7 mục xét rồi loại (OBS-1 dòng 106, 148, 187; OBS-2 dòng 124, 127, 139, 273)
+
+## 2026-11-29 — Thịnh: pipeline LLM (bước 2) + Methodology/References
+- `research/llm/run_llm_review.py` viết lại theo guide mục 5 bước 2: đọc `research/subjects/classes.csv` (nhận cột `path` của file hiện tại hoặc `file_path` theo guide), nối code vào prompt bằng `### CLASS UNDER REVIEW`, model `gemini-3.8-flash`, temperature 0, 1 lần/điều kiện, ghi `llm/outputs/<id>_<C>.json` + `<id>_<C>.java` kèm model, thời gian, SHA-256 prompt/source, số token. Key chỉ đọc từ biến môi trường `GEMINI_API_KEY`.
+- `prompt_c2.txt` + `schemas/output_schema.json` khớp rubric guide mục 6: mã CTL-1..4, OBS-1..3, CPX-1 (ngưỡng > 40 dòng, > 6 nhánh); mỗi finding bắt buộc có `code`, `smell`, `line`. `prompt_c1.txt` giữ nguyên (baseline).
+- Lệnh: `python -I research/llm/run_llm_review.py --dry-run --out <thư mục tạm>` trên classes.csv hiện tại → 10 prompt (5 lớp × C1/C2), không lỗi. Đầu ra chạy khô không commit.
+- CHƯA chạy thật: chưa có `GEMINI_API_KEY` và `google-genai` trên máy chạy. Chưa có output LLM nào.
+- `research/paper/`: mục III Methodology (Fig. 1 pipeline, Table II lớp mẫu theo classes.csv, Table III rubric), 19 tài liệu tham khảo IEEE, Table I (10 bài LLM review/refactoring) cho mục II của Uyên. Chỗ tô vàng = chờ số liệu/quyết định.
+- Cập nhật sau khi merge PR #12 (classes.csv P01–P05 của Uyên): script đọc cột `file_path`, output mang tên `P0x_<C>`. Chạy khô lại trên classes.csv mới → 10 prompt P01–P05 × C1/C2, không lỗi. Table II trong bài đổi sang ID P01–P05 và `loc` 35/38/74/103/281; bỏ ghi chú "dưới 30 dòng" (do cách đếm cũ). Lần chạy thật đầu tiên dự kiến chỉ các lớp `run=v1`: `--only P01 P04 P05`.
+
+## 2026-11-29 — Thịnh: chạy Gemini thật lần 1 (LỖI)
+- Lệnh: `python -I research/llm/run_llm_review.py --only P01 P04 P05` (máy Thịnh, key trong biến môi trường phiên PowerShell).
+- Kết quả: P01_C1 → `API_ERROR` sau 2,58 s: `503 UNAVAILABLE – This model is currently experiencing high demand`. Lỗi tạm thời phía Google, không phải lỗi key. Chưa có output LLM hợp lệ nào.
+- Sửa script: thử lại khi gặp 503/429/5xx/timeout (`--retries 4`, chờ 20 s × số lần thử), ghi từng lần thử vào `meta.attempts`; lớp đã có câu trả lời (`OK`/`INVALID_OUTPUT`) được giữ nguyên khi chạy lại, trừ khi thêm `--force`. Đã thử bằng Gemini giả: 503 hai lần rồi thành công → 3 lần thử; lỗi 401 không thử lại; 503 liên tục → dừng sau 5 lần.
+
+## 2026-11-29 — Thịnh: chạy Gemini thật lần 2 (hoàn thành, P01/P04/P05)
+- Lệnh: `python -I research/llm/run_llm_review.py --only P01 P04 P05 --timeout 300` (máy Thịnh, key trong biến môi trường phiên PowerShell). Lần chạy trước đó (bản script cũ, không thử lại): P01_C1 503, P01_C2 504 DEADLINE_EXCEEDED sau 116,6 s → tăng timeout lên 300 s.
+- Kết quả: 6/6 `OK` (model `gemini-3.8-flash`, temperature 0). Thử lại do 503: P04_C1 1 lần, P05_C1 1 lần, P05_C2 2 lần.
+  | Lớp | Điều kiện | Thời gian (s) | Token vào/ra | Ghi chú |
+  | --- | --- | --- | --- | --- |
+  | P01 | C1 | 121,4 | 397 / 792 | code 35 → 58 dòng |
+  | P01 | C2 | 104,7 | 1339 / 414 | 0 finding; code giống bản gốc (chỉ khác khoảng trắng) |
+  | P04 | C1 | 142,7 | 1199 / 1910 | code 103 → 182 dòng |
+  | P04 | C2 | 45,6 | 2141 / 1251 | 0 finding; code giống bản gốc |
+  | P05 | C1 | 233,1 | 3922 / 4796 | code 281 → 388 dòng |
+  | P05 | C2 | 144,6 | 4864 / 4071 | 0 finding; code giống bản gốc |
+- Kiểm tra nhanh (chưa biên dịch): cả 6 file `.java` có `package`, không mất chữ ký public nào so với bản gốc (so bằng regex). Biên dịch + chạy test là bước 3 (Văn).
+- Không có key trong thư mục outputs (đã quét chuỗi `AIza`/`AQ.`).
+- `research/llm/outputs/` CHƯA commit: chờ Uyên + Vy gán nhãn xong để nhãn không bị ảnh hưởng bởi kết quả LLM. Chưa chạy P02, P03 (`run=deferred`).

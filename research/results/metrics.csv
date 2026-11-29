@@ -1,6 +1,6 @@
 id,condition,line_cov,branch_cov,mutation_score,test_strength,killed,total,no_coverage,tests,reason
 P01,original,0.9286,0.7727,0.9444,0.9444,17,18,0,com.pela.identity.domain.LockoutPolicyTest,
-P02,original,1.0000,1.0000,1.0000,1.0000,3,3,0,com.pela.identity.application.usecase.AuthServiceTest;com.pela.identity.application.usecase.AccountAccessServiceTest,
-P03,original,,,,,,,,com.pela.rag.RagEmbeddingIT,0 tests ran (skipped; Docker unavailable?)
+P02,original,1.0000,1.0000,1.0000,1.0000,3,3,0,com.pela.identity.application.usecase.AccountStandingTest;com.pela.identity.application.usecase.AuthServiceTest;com.pela.identity.application.usecase.AccountAccessServiceTest,
+P03,original,0.9615,1.0000,0.9333,1.0000,14,15,1,com.pela.rag.application.usecase.DuplicatePromptServiceTest,
 P04,original,0.9362,0.8571,0.9286,0.9286,13,14,0,com.pela.rag.application.usecase.PromptEmbeddingServiceTest,
 P05,original,0.9638,1.0000,0.9455,1.0000,52,55,3,com.pela.writing.application.usecase.WritingGradingServiceTest;com.pela.writing.application.usecase.WritingGradingServiceBranchTest,
