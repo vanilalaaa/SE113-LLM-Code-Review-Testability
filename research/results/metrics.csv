@@ -1,0 +1,6 @@
+id,class,condition,line_cov,branch_cov,mutation_score,test_strength,killed,total,commit,date
+1,LockoutPolicy,original,1.0000,1.0000,1.0000,1.0000,12,12,2a4aba3,2026-11-29
+2,AccountStanding,original,1.0000,1.0000,1.0000,1.0000,3,3,2a4aba3,2026-11-29
+3,DuplicatePromptService,original,1.0000,1.0000,0.9333,1.0000,14,15,2a4aba3,2026-11-29
+4,PromptEmbeddingService,original,1.0000,0.8571,1.0000,1.0000,14,14,2a4aba3,2026-11-29
+5,WritingGradingService,original,0.9638,0.6786,0.8000,0.8980,44,55,2a4aba3,2026-11-29
