@@ -1,0 +1,38 @@
+[
+  {
+    "id": "P01",
+    "condition": "C1",
+    "run": 1,
+    "status": "OK"
+  },
+  {
+    "id": "P01",
+    "condition": "C2",
+    "run": 1,
+    "status": "OK"
+  },
+  {
+    "id": "P04",
+    "condition": "C1",
+    "run": 1,
+    "status": "OK"
+  },
+  {
+    "id": "P04",
+    "condition": "C2",
+    "run": 1,
+    "status": "OK"
+  },
+  {
+    "id": "P05",
+    "condition": "C1",
+    "run": 1,
+    "status": "OK"
+  },
+  {
+    "id": "P05",
+    "condition": "C2",
+    "run": 1,
+    "status": "OK"
+  }
+]

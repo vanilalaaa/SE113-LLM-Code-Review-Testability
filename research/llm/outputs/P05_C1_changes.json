@@ -1,0 +1,117 @@
+{
+  "id": "P05",
+  "condition": "C1",
+  "extracted_by": "thinh",
+  "from": "P05_C1.json (raw answer, summary of changes)",
+  "note": "smell = null: to be mapped by Uyen + Vy (guide step 5) into Controllability / Observability / Complexity or 'none'; save as P05_C1_mapped.json.",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Move all post-claim work (users.currentUser, TextAnalysis) inside the try-catch so handleFailure always runs",
+      "method": "gradeOne",
+      "method_line": 106,
+      "line": 115,
+      "smell": null,
+      "reason": "Move all post-claim work (users.currentUser, TextAnalysis) inside the try-catch so handleFailure always runs"
+    },
+    {
+      "change_id": "2",
+      "summary": "Replace due.forEach(this::gradeOne) with a loop that catches the exception of each submission",
+      "method": "gradeDue",
+      "method_line": 99,
+      "line": 101,
+      "smell": null,
+      "reason": "Replace due.forEach(this::gradeOne) with a loop that catches the exception of each submission"
+    },
+    {
+      "change_id": "3a",
+      "summary": "Log the full Throwable instead of e.getClass().getSimpleName()",
+      "method": "gradeOne",
+      "method_line": 106,
+      "line": 129,
+      "smell": null,
+      "reason": "Log the full Throwable instead of e.getClass().getSimpleName()"
+    },
+    {
+      "change_id": "3b",
+      "summary": "Add a warning log before the single retry",
+      "method": "callWithOneRetry",
+      "method_line": 136,
+      "line": 139,
+      "smell": null,
+      "reason": "Add a warning log before the single retry"
+    },
+    {
+      "change_id": "4",
+      "summary": "zoneOf: catch DateTimeException instead of Exception, add null/blank guard and a fallback warning log",
+      "method": "zoneOf",
+      "method_line": 270,
+      "line": 273,
+      "smell": null,
+      "reason": "zoneOf: catch DateTimeException instead of Exception, add null/blank guard and a fallback warning log"
+    },
+    {
+      "change_id": "5a",
+      "summary": "Extract constant CLAIM_BUFFER (plusSeconds(60))",
+      "method": "gradeOne",
+      "method_line": 106,
+      "line": 110,
+      "smell": null,
+      "reason": "Extract constant CLAIM_BUFFER (plusSeconds(60))"
+    },
+    {
+      "change_id": "5b",
+      "summary": "Extract constants DEFAULT_CEFR_LEVEL, NO_PROMPT_TEXT, NONE_TEXT",
+      "method": "promptVariables",
+      "method_line": 163,
+      "line": 172,
+      "smell": null,
+      "reason": "Extract constants DEFAULT_CEFR_LEVEL, NO_PROMPT_TEXT, NONE_TEXT"
+    },
+    {
+      "change_id": "5c",
+      "summary": "Extract constant DEFAULT_ZONE (Asia/Ho_Chi_Minh)",
+      "method": "zoneOf",
+      "method_line": 270,
+      "line": 274,
+      "smell": null,
+      "reason": "Extract constant DEFAULT_ZONE (Asia/Ho_Chi_Minh)"
+    },
+    {
+      "change_id": "6a",
+      "summary": "Replace .filter(w -> w != null && !w.isBlank()) with Objects::nonNull and Predicate.not(String::isBlank)",
+      "method": "selectWords",
+      "method_line": 234,
+      "line": 237,
+      "smell": null,
+      "reason": "Replace .filter(w -> w != null && !w.isBlank()) with Objects::nonNull and Predicate.not(String::isBlank)"
+    },
+    {
+      "change_id": "6b",
+      "summary": "Extract calculateWordLimit (min/max words) to simplify promptVariables",
+      "method": "promptVariables",
+      "method_line": 163,
+      "line": 167,
+      "smell": null,
+      "reason": "Extract calculateWordLimit (min/max words) to simplify promptVariables"
+    },
+    {
+      "change_id": "6c",
+      "summary": "Extract loadStarBands() to simplify saveResult",
+      "method": "saveResult",
+      "method_line": 187,
+      "line": 208,
+      "smell": null,
+      "reason": "Extract loadStarBands() to simplify saveResult"
+    },
+    {
+      "change_id": "6d",
+      "summary": "Pre-size the result list in selectWords",
+      "method": "selectWords",
+      "method_line": 234,
+      "line": 253,
+      "smell": null,
+      "reason": "Pre-size the result list in selectWords"
+    }
+  ]
+}
