@@ -31,3 +31,11 @@
 - Lệnh: `gradlew.bat pitest -I ../research/scripts/pitest.gradle.kts` → 99 mutation, killed 87, kết quả giống lần trước.
 - PHẠM VI PIT (giữ nguyên cho các lần đo sau): targetClasses = 5 lớp; targetTests = com.pela.identity.domain.*, com.pela.identity.application.*, com.pela.rag.application.*, com.pela.writing.application.*; loại *IT, *IT$*, *ArchitectureTest, *EvaluationTest; threads=4, timeoutConstInMillis=10000, mockito -javaagent. Vì loại *IT nên điểm WritingGradingService có thể thấp hơn nếu IT cũng phủ lớp này (chưa đo thử).
 - TIMED_OUT: log PIT có 1 cảnh báo "Minion exited abnormally due to TIMED_OUT"; 1 mutant TIMED_OUT, script tính vào killed (giống "detected" của PIT). Nếu không tính: killed=86/99 (86.9%), strength 86/92 (93.5%). Script nay in số TIMED_OUT/MEMORY_ERROR.
+
+## 2026-11-29 — Thịnh: pipeline LLM (bước 2) + Methodology/References
+- `research/llm/run_llm_review.py` viết lại theo guide mục 5 bước 2: đọc `research/subjects/classes.csv` (nhận cột `path` của file hiện tại hoặc `file_path` theo guide), nối code vào prompt bằng `### CLASS UNDER REVIEW`, model `gemini-3.8-flash`, temperature 0, 1 lần/điều kiện, ghi `llm/outputs/<id>_<C>.json` + `<id>_<C>.java` kèm model, thời gian, SHA-256 prompt/source, số token. Key chỉ đọc từ biến môi trường `GEMINI_API_KEY`.
+- `prompt_c2.txt` + `schemas/output_schema.json` khớp rubric guide mục 6: mã CTL-1..4, OBS-1..3, CPX-1 (ngưỡng > 40 dòng, > 6 nhánh); mỗi finding bắt buộc có `code`, `smell`, `line`. `prompt_c1.txt` giữ nguyên (baseline).
+- Lệnh: `python -I research/llm/run_llm_review.py --dry-run --out <thư mục tạm>` trên classes.csv hiện tại → 10 prompt (5 lớp × C1/C2), không lỗi. Đầu ra chạy khô không commit.
+- CHƯA chạy thật: chưa có `GEMINI_API_KEY` và `google-genai` trên máy chạy. Chưa có output LLM nào.
+- `research/paper/`: mục III Methodology (Fig. 1 pipeline, Table II lớp mẫu theo classes.csv, Table III rubric), 19 tài liệu tham khảo IEEE, Table I (10 bài LLM review/refactoring) cho mục II của Uyên. Chỗ tô vàng = chờ số liệu/quyết định.
+- Lưu ý: LockoutPolicy (27 dòng) và AccountStanding (28) dưới ngưỡng 30–300 dòng của guide mục 4; cần nhóm quyết giữ hay nới tiêu chí. ID trong classes.csv là 1–5 (guide ghi P01…), script dùng nguyên ID trong file.
