@@ -125,3 +125,13 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - 2026-11-29 – Uyên – chạy baseline test cho P01–P03 (./gradlew test --tests "*<TênLớp>Test") – pass 38/38 (LockoutPolicyTest 17/17, PromptEmbeddingServiceTest 7/7, WritingGradingServiceTest 14/14)
 - 2026-11-29 – Uyên – push nhánh research/uyen lên origin – lỗi GH007 (GitHub từ chối push do email commit đang để chế độ riêng tư)
 - 2026-11-29 – Uyên – tạo bộ tài liệu gán nhãn ~/Desktop/labeling/{P01..P05,HUONG_DAN}.md và khung rỗng research/labels/P01..P05_uyen.json (commit gốc 2a4aba3) – thành công
+- 2026-11-29 – Uyên – đồng bộ mã lớp P01–P05 trong classes.csv và khung nhãn trên nhánh research/uyen-prep theo harness baseline PR #9 (chỉ giữ P01, P04, P05 run=v1; dời P02, P03 deferred ra ngoài repo) – thành công
+
+| Lớp (FQN) | ID cũ (`research/uyen`) | ID mới (theo PR #9) | Trạng thái chạy |
+| --- | --- | --- | --- |
+| `com.pela.identity.domain.LockoutPolicy` | `P01` | `P01` | `run=v1` (`control`) |
+| `com.pela.identity.application.usecase.AccountStanding` | `P04` | `P02` | `run=deferred` |
+| `com.pela.rag.application.usecase.DuplicatePromptService` | `P05` | `P03` | `run=deferred` |
+| `com.pela.rag.application.usecase.PromptEmbeddingService` | `P02` | `P04` | `run=v1` |
+| `com.pela.writing.application.usecase.WritingGradingService` | `P03` | `P05` | `run=v1` |
+
