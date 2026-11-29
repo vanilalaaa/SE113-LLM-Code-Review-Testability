@@ -1,6 +1,6 @@
-id,class,fqn,path,loc,test_classes
-1,LockoutPolicy,com.pela.identity.domain.LockoutPolicy,backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java,27,LockoutPolicyTest
-2,AccountStanding,com.pela.identity.application.usecase.AccountStanding,backend/src/main/java/com/pela/identity/application/usecase/AccountStanding.java,28,AccountStandingTest
-3,DuplicatePromptService,com.pela.rag.application.usecase.DuplicatePromptService,backend/src/main/java/com/pela/rag/application/usecase/DuplicatePromptService.java,65,DuplicatePromptServiceTest
-4,PromptEmbeddingService,com.pela.rag.application.usecase.PromptEmbeddingService,backend/src/main/java/com/pela/rag/application/usecase/PromptEmbeddingService.java,94,PromptEmbeddingServiceTest
-5,WritingGradingService,com.pela.writing.application.usecase.WritingGradingService,backend/src/main/java/com/pela/writing/application/usecase/WritingGradingService.java,248,WritingGradingServiceTest
+id,source,project,class_fqn,file_path,loc,has_tests,note
+P01,PELA,pela-backend,com.pela.identity.domain.LockoutPolicy,backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java,35,yes,run=v1; control; test: LockoutPolicyTest
+P02,PELA,pela-backend,com.pela.identity.application.usecase.AccountStanding,backend/src/main/java/com/pela/identity/application/usecase/AccountStanding.java,38,yes,run=deferred; test: AuthServiceTest + AccountAccessServiceTest
+P03,PELA,pela-backend,com.pela.rag.application.usecase.DuplicatePromptService,backend/src/main/java/com/pela/rag/application/usecase/DuplicatePromptService.java,74,yes,run=deferred; test: RagEmbeddingIT
+P04,PELA,pela-backend,com.pela.rag.application.usecase.PromptEmbeddingService,backend/src/main/java/com/pela/rag/application/usecase/PromptEmbeddingService.java,103,yes,run=v1; test: PromptEmbeddingServiceTest
+P05,PELA,pela-backend,com.pela.writing.application.usecase.WritingGradingService,backend/src/main/java/com/pela/writing/application/usecase/WritingGradingService.java,281,yes,run=v1; test: WritingGradingServiceTest + WritingGradingServiceBranchTest

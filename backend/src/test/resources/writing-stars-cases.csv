@@ -1,0 +1,13 @@
+tc_id,br,score,stars,ghi_chu
+TC-WR-07,BR-18,0,0,dưới mọi mốc
+TC-WR-07,BR-18,19,0,ngay dưới mốc 20
+TC-WR-07,BR-18,20,1,đúng mốc 20
+TC-WR-07,BR-18,39,1,ngay dưới mốc 40
+TC-WR-07,BR-18,40,2,đúng mốc 40
+TC-WR-07,BR-18,59,2,ngay dưới mốc 60
+TC-WR-07,BR-18,60,3,đúng mốc 60
+TC-WR-07,BR-18,74,3,ngay dưới mốc 75
+TC-WR-07,BR-18,75,4,đúng mốc 75
+TC-WR-07,BR-18,89,4,ngay dưới mốc 90
+TC-WR-07,BR-18,90,5,đúng mốc 90
+TC-WR-07,BR-18,100,5,điểm tối đa

@@ -1,6 +1,6 @@
-id,class,condition,line_cov,branch_cov,mutation_score,test_strength,killed,total,commit,date
-1,LockoutPolicy,original,1.0000,1.0000,1.0000,1.0000,12,12,2a4aba3,2026-11-29
-2,AccountStanding,original,1.0000,1.0000,1.0000,1.0000,3,3,2a4aba3,2026-11-29
-3,DuplicatePromptService,original,1.0000,1.0000,0.9333,1.0000,14,15,2a4aba3,2026-11-29
-4,PromptEmbeddingService,original,1.0000,0.8571,1.0000,1.0000,14,14,2a4aba3,2026-11-29
-5,WritingGradingService,original,0.9638,0.6786,0.8000,0.8980,44,55,2a4aba3,2026-11-29
+id,condition,line_cov,branch_cov,mutation_score,test_strength,killed,total,no_coverage,tests,reason
+P01,original,0.9286,0.7727,0.9444,0.9444,17,18,0,com.pela.identity.domain.LockoutPolicyTest,
+P02,original,1.0000,1.0000,1.0000,1.0000,3,3,0,com.pela.identity.application.usecase.AuthServiceTest;com.pela.identity.application.usecase.AccountAccessServiceTest,
+P03,original,,,,,,,,com.pela.rag.RagEmbeddingIT,0 tests ran (skipped; Docker unavailable?)
+P04,original,0.9362,0.8571,0.9286,0.9286,13,14,0,com.pela.rag.application.usecase.PromptEmbeddingServiceTest,
+P05,original,0.9638,1.0000,0.9455,1.0000,52,55,3,com.pela.writing.application.usecase.WritingGradingServiceTest;com.pela.writing.application.usecase.WritingGradingServiceBranchTest,
