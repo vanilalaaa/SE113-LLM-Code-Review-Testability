@@ -136,3 +136,4 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 | `com.pela.writing.application.usecase.WritingGradingService` | `P03` | `P05` | `run=v1` |
 
 - 2026-11-29 – Uyên – gán nhãn P01 (LockoutPolicy) – 0 smell; 3 mục xét rồi loại (CTL-1 dòng 27 và 29, CTL-4 dòng 33)
+- 2026-11-29 – Uyên – gán nhãn P04 (PromptEmbeddingService) – 1 smell (CPX-1 dòng 60); 2 mục xét rồi loại (OBS-1 dòng 52, OBS-2 dòng 83)
