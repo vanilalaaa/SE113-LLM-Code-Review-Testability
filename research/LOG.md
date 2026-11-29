@@ -200,3 +200,11 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 ## 2026-11-29 — Vy: độ đồng thuận nhãn trên develop
 - Lệnh: `python -I research/harness/score_smells.py agreement` trên develop `b865034` (đã có nhãn của Uyên — PR #15, của Vy và nhãn cuối — PR #14).
 - Kết quả: `research/results/label_agreement.csv` — P01 0/0, P04 1/1, P05 2/2 → đồng thuận 100%, 0/3 smell cần phân xử (3/3 khớp cùng mã và cùng dòng). P02, P03 chỉ có nhãn của Vy nên bị bỏ qua.
+
+## 2026-11-29 — Vy: quy tắc khớp theo độ hạt cho Complexity (trước khi chấm C1)
+- Quyết định: áp dụng **granularity-aware matching**. Dữ liệu gốc giữ nguyên (`line` trong `P0x_C1_changes.json` / `_mapped.json` không sửa). Khi chấm, finding nhóm Complexity được quy về dòng khai báo của method bao quanh nó rồi mới khớp với nhãn; Controllability/Observability vẫn khớp cấp dòng (cùng nhóm, lệch ≤ 3 dòng).
+- Lý do: CPX-1 là thuộc tính của cả method và được gán ở dòng khai báo (quy ước gán nhãn 1). Khớp dòng thuần sẽ tạo FN/FP giả, ví dụ P04-1b sửa dòng 94 trong `backfill()` (nhãn ở dòng 60).
+- Luật gộp trùng: các finding Complexity cùng quy về một method chỉ tính 1 dự đoán (khoá: lớp, dòng khai báo method, nhóm); bản trùng ghi `DUPLICATE` trong detail, cột `n_merged` trong `smells.csv`, không tính FP.
+- Phạm vi method lấy tự động từ mã nguồn gốc (`subjects/classes.csv` → `file_path`) bằng bộ quét ngoặc trong `score_smells.py` (chỉ thư viện chuẩn, không phải parser đầy đủ). Đã đối chiếu trên P01–P05: dòng khai báo khớp `method_line` Thịnh ghi (vd. 60–102 `backfill`, 163–185 `promptVariables`, 187–231 `saveResult`).
+- Kiểm tra độ nhạy: `score --strict-lines` tắt cả hai bước, ghi `smells_strict.csv` / `smells_detail_strict.csv` để báo trong bài mức chênh khi khớp dòng thuần.
+- Áp dụng cho cả C1 và C2. Chạy lại trên develop `e9e0a7e`: C2 không đổi (TP 0, FP 0, FN 3) ở cả hai chế độ vì C2 không báo finding nào. Unit test: 19/19 pass.
