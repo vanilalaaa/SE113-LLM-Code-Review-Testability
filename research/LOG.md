@@ -142,7 +142,7 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 
 ---
 
-## 2026-11-29 — Uyên: chọn lớp và gán nhãn
+# Research log
 
 - 2026-11-29 – Uyên – bắt đầu chọn lớp theo phương án dự phòng (3 lớp PELA) – commit 2a4aba3
 - 2026-11-29 – Uyên – tạo research/subjects/classes.csv cho P01–P05 (P01–P03 run=v1, P04–P05 run=deferred) – thành công (5 lớp đều có test, loc 35–281)
