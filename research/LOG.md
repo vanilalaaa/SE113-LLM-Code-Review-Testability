@@ -135,3 +135,31 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 | `com.pela.rag.application.usecase.PromptEmbeddingService` | `P02` | `P04` | `run=v1` |
 | `com.pela.writing.application.usecase.WritingGradingService` | `P03` | `P05` | `run=v1` |
 
+
+## 2026-11-29 — Thịnh: pipeline LLM (bước 2) + Methodology/References
+- `research/llm/run_llm_review.py` viết lại theo guide mục 5 bước 2: đọc `research/subjects/classes.csv` (nhận cột `path` của file hiện tại hoặc `file_path` theo guide), nối code vào prompt bằng `### CLASS UNDER REVIEW`, model `gemini-3.8-flash`, temperature 0, 1 lần/điều kiện, ghi `llm/outputs/<id>_<C>.json` + `<id>_<C>.java` kèm model, thời gian, SHA-256 prompt/source, số token. Key chỉ đọc từ biến môi trường `GEMINI_API_KEY`.
+- `prompt_c2.txt` + `schemas/output_schema.json` khớp rubric guide mục 6: mã CTL-1..4, OBS-1..3, CPX-1 (ngưỡng > 40 dòng, > 6 nhánh); mỗi finding bắt buộc có `code`, `smell`, `line`. `prompt_c1.txt` giữ nguyên (baseline).
+- Lệnh: `python -I research/llm/run_llm_review.py --dry-run --out <thư mục tạm>` trên classes.csv hiện tại → 10 prompt (5 lớp × C1/C2), không lỗi. Đầu ra chạy khô không commit.
+- CHƯA chạy thật: chưa có `GEMINI_API_KEY` và `google-genai` trên máy chạy. Chưa có output LLM nào.
+- `research/paper/`: mục III Methodology (Fig. 1 pipeline, Table II lớp mẫu theo classes.csv, Table III rubric), 19 tài liệu tham khảo IEEE, Table I (10 bài LLM review/refactoring) cho mục II của Uyên. Chỗ tô vàng = chờ số liệu/quyết định.
+- Cập nhật sau khi merge PR #12 (classes.csv P01–P05 của Uyên): script đọc cột `file_path`, output mang tên `P0x_<C>`. Chạy khô lại trên classes.csv mới → 10 prompt P01–P05 × C1/C2, không lỗi. Table II trong bài đổi sang ID P01–P05 và `loc` 35/38/74/103/281; bỏ ghi chú "dưới 30 dòng" (do cách đếm cũ). Lần chạy thật đầu tiên dự kiến chỉ các lớp `run=v1`: `--only P01 P04 P05`.
+
+## 2026-11-29 — Thịnh: chạy Gemini thật lần 1 (LỖI)
+- Lệnh: `python -I research/llm/run_llm_review.py --only P01 P04 P05` (máy Thịnh, key trong biến môi trường phiên PowerShell).
+- Kết quả: P01_C1 → `API_ERROR` sau 2,58 s: `503 UNAVAILABLE – This model is currently experiencing high demand`. Lỗi tạm thời phía Google, không phải lỗi key. Chưa có output LLM hợp lệ nào.
+- Sửa script: thử lại khi gặp 503/429/5xx/timeout (`--retries 4`, chờ 20 s × số lần thử), ghi từng lần thử vào `meta.attempts`; lớp đã có câu trả lời (`OK`/`INVALID_OUTPUT`) được giữ nguyên khi chạy lại, trừ khi thêm `--force`. Đã thử bằng Gemini giả: 503 hai lần rồi thành công → 3 lần thử; lỗi 401 không thử lại; 503 liên tục → dừng sau 5 lần.
+
+## 2026-11-29 — Thịnh: chạy Gemini thật lần 2 (hoàn thành, P01/P04/P05)
+- Lệnh: `python -I research/llm/run_llm_review.py --only P01 P04 P05 --timeout 300` (máy Thịnh, key trong biến môi trường phiên PowerShell). Lần chạy trước đó (bản script cũ, không thử lại): P01_C1 503, P01_C2 504 DEADLINE_EXCEEDED sau 116,6 s → tăng timeout lên 300 s.
+- Kết quả: 6/6 `OK` (model `gemini-3.8-flash`, temperature 0). Thử lại do 503: P04_C1 1 lần, P05_C1 1 lần, P05_C2 2 lần.
+  | Lớp | Điều kiện | Thời gian (s) | Token vào/ra | Ghi chú |
+  | --- | --- | --- | --- | --- |
+  | P01 | C1 | 121,4 | 397 / 792 | code 35 → 58 dòng |
+  | P01 | C2 | 104,7 | 1339 / 414 | 0 finding; code giống bản gốc (chỉ khác khoảng trắng) |
+  | P04 | C1 | 142,7 | 1199 / 1910 | code 103 → 182 dòng |
+  | P04 | C2 | 45,6 | 2141 / 1251 | 0 finding; code giống bản gốc |
+  | P05 | C1 | 233,1 | 3922 / 4796 | code 281 → 388 dòng |
+  | P05 | C2 | 144,6 | 4864 / 4071 | 0 finding; code giống bản gốc |
+- Kiểm tra nhanh (chưa biên dịch): cả 6 file `.java` có `package`, không mất chữ ký public nào so với bản gốc (so bằng regex). Biên dịch + chạy test là bước 3 (Văn).
+- Không có key trong thư mục outputs (đã quét chuỗi `AIza`/`AQ.`).
+- `research/llm/outputs/` CHƯA commit: chờ Uyên + Vy gán nhãn xong để nhãn không bị ảnh hưởng bởi kết quả LLM. Chưa chạy P02, P03 (`run=deferred`).

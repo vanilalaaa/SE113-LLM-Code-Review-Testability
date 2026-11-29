@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LLMTestabilityReviewOutput",
+  "type": "object",
+  "properties": {
+    "class_name": {
+      "type": "string",
+      "description": "Name of the target Java class"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["CTL-1", "CTL-2", "CTL-3", "CTL-4", "OBS-1", "OBS-2", "OBS-3", "CPX-1"],
+            "description": "Rubric code of the testability smell"
+          },
+          "smell": {
+            "type": "string",
+            "enum": ["Controllability", "Observability", "Complexity"],
+            "description": "Rubric group of the smell"
+          },
+          "line": {
+            "type": "integer",
+            "description": "Line number in the original code (first line = 1), -1 if the smell concerns the whole class"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Detailed explanation of why this code construct hurts testability"
+          },
+          "suggested_refactor": {
+            "type": "string",
+            "description": "Explanation of structural changes applied"
+          }
+        },
+        "required": ["code", "smell", "line", "reason", "suggested_refactor"]
+      }
+    },
+    "refactored_code": {
+      "type": "string",
+      "description": "Complete, compilation-ready refactored Java source code"
+    }
+  },
+  "required": ["class_name", "findings", "refactored_code"]
+}
