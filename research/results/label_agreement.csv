@@ -1,0 +1,5 @@
+id,n_uyen,n_vy,agreed,only_uyen,only_vy,agreement
+P01,0,0,0,0,0,1.0000
+P04,1,1,1,0,0,1.0000
+P05,2,2,2,0,0,1.0000
+ALL,,,3,,,1.0000

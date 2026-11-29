@@ -197,6 +197,10 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Thử bộ chấm của PR #13 (chưa merge) trên worktree tạm: đọc được file bọc của `run_llm_review.py`; C2: TP 0, FP 0, FN 3 → recall 0/3, precision không xác định (C2 không báo finding nào). C1 chờ `_mapped.json`. Không commit `results/smells.csv` (việc của Vy).
 - Bài (`research/paper/Paper_Thinh_Methodology_References.docx`): Table II theo bộ test mới của P02, P03 (PR #11); ghi rõ CPX-1 = > 40 dòng **hoặc** > 6 nhánh và quy ước `is_smell: false`; mục D ghi đồng thuận 3/3; mục E ghi ngày chạy, cơ chế thử lại, cách trích thay đổi C1.
 
+## 2026-11-29 — Vy: độ đồng thuận nhãn trên develop
+- Lệnh: `python -I research/harness/score_smells.py agreement` trên develop `b865034` (đã có nhãn của Uyên — PR #15, của Vy và nhãn cuối — PR #14).
+- Kết quả: `research/results/label_agreement.csv` — P01 0/0, P04 1/1, P05 2/2 → đồng thuận 100%, 0/3 smell cần phân xử (3/3 khớp cùng mã và cùng dòng). P02, P03 chỉ có nhãn của Vy nên bị bỏ qua.
+
 - 2026-11-29 – Uyên – chạy baseline kiểm tra giữ hành vi (original, commit b865034) cho P01, P04, P05 – pass 48/48 (P01 LockoutPolicyTest 17/17, P04 PromptEmbeddingServiceTest 7/7, P05 WritingGradingServiceTest + WritingGradingServiceBranchTest 24/24)
 - 2026-11-29 – Uyên – kiểm tra giữ hành vi P01 C1 trên nhánh tạm research/run-P01-C1 – compiles=yes, tests_passed=11/17 (lỗi 6 test UT-AUTH-34..39 do C1 tự đổi message IllegalArgumentException từ "Invalid lockout policy" sang thông báo chi tiết theo từng tham số)
 - 2026-11-29 – Uyên – kiểm tra giữ hành vi P01 C2 trên nhánh tạm research/run-P01-C2 – compiles=yes, tests_passed=17/17
@@ -204,4 +208,3 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - 2026-11-29 – Uyên – kiểm tra giữ hành vi P04 C2 trên nhánh tạm research/run-P04-C2 – compiles=yes, tests_passed=7/7
 - 2026-11-29 – Uyên – kiểm tra giữ hành vi P05 C1 trên nhánh tạm research/run-P05-C1 – compiles=yes, tests_passed=24/24
 - 2026-11-29 – Uyên – kiểm tra giữ hành vi P05 C2 trên nhánh tạm research/run-P05-C2 – compiles=yes, tests_passed=24/24
-
