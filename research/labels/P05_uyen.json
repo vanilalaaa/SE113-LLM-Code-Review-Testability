@@ -2,6 +2,61 @@
   "id": "P05",
   "annotator": "uyen",
   "commit": "2a4aba3",
-  "smells": [],
-  "note": ""
+  "smells": [
+    {
+      "code": "OBS-1",
+      "line": 106,
+      "reason": "Method void nhưng kết quả được ghi ra qua các port được inject (submissions, gradedEvents) nên test vẫn quan sát được",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-2",
+      "line": 124,
+      "reason": "catch AiCallException gọi handleFailure để cập nhật trạng thái failed hoặc retry_queued qua submissions port nên lỗi vẫn quan sát được",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-2",
+      "line": 127,
+      "reason": "catch RuntimeException có log và gọi handleFailure để cập nhật trạng thái qua submissions port nên lỗi không bị nuốt âm thầm",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-2",
+      "line": 139,
+      "reason": "catch AiCallException ném lại khi gặp SAFETY_BLOCKED hoặc thử gọi lại llm.generateJson (sẽ ném lỗi nếu lần 2 thất bại) nên không nuốt lỗi",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-1",
+      "line": 148,
+      "reason": "Method void nhưng gọi submissions.markFailed hoặc submissions.markRetryQueued qua port được inject nên test kiểm tra được",
+      "is_smell": false
+    },
+    {
+      "code": "CPX-1",
+      "line": 163,
+      "reason": "Method promptVariables() có 7 nhánh rẽ (lớn hơn ngưỡng 6 nhánh)",
+      "is_smell": true
+    },
+    {
+      "code": "CPX-1",
+      "line": 187,
+      "reason": "Method saveResult() dài 45 dòng (lớn hơn ngưỡng 40 dòng), gom nhiều bước xử lý nghiệp vụ (định vị, lọc, tính điểm/sao, chọn từ) cùng lưu trữ và phát sự kiện",
+      "is_smell": true
+    },
+    {
+      "code": "OBS-1",
+      "line": 187,
+      "reason": "Method void nhưng kết quả được lưu qua submissions.saveGraded và phát qua gradedEvents.writingGraded nên test vẫn quan sát được",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-2",
+      "line": 273,
+      "reason": "catch Exception trả về ZoneId mặc định Asia/Ho_Chi_Minh làm kết quả hàm nên hành vi fallback vẫn quan sát và kiểm tra được",
+      "is_smell": false
+    }
+  ],
+  "note": "Toàn bộ 11 dependency đều được inject qua constructor; 7 hằng String và Logger ở đầu lớp đều là static final. Chỉ có promptVariables (7 nhánh) và saveResult (45 dòng) vượt ngưỡng CPX-1."
 }

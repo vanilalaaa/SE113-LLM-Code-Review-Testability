@@ -159,6 +159,9 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 | `com.pela.rag.application.usecase.PromptEmbeddingService` | `P02` | `P04` | `run=v1` |
 | `com.pela.writing.application.usecase.WritingGradingService` | `P03` | `P05` | `run=v1` |
 
+- 2026-11-29 – Uyên – gán nhãn P01 (LockoutPolicy) – 0 smell; 3 mục xét rồi loại (CTL-1 dòng 27 và 29, CTL-4 dòng 33)
+- 2026-11-29 – Uyên – gán nhãn P04 (PromptEmbeddingService) – 1 smell (CPX-1 dòng 60); 2 mục xét rồi loại (OBS-1 dòng 52, OBS-2 dòng 83)
+- 2026-11-29 – Uyên – gán nhãn P05 (WritingGradingService) – 2 smell (CPX-1 dòng 163 và 187); 7 mục xét rồi loại (OBS-1 dòng 106, 148, 187; OBS-2 dòng 124, 127, 139, 273)
 
 ## 2026-11-29 — Thịnh: pipeline LLM (bước 2) + Methodology/References
 - `research/llm/run_llm_review.py` viết lại theo guide mục 5 bước 2: đọc `research/subjects/classes.csv` (nhận cột `path` của file hiện tại hoặc `file_path` theo guide), nối code vào prompt bằng `### CLASS UNDER REVIEW`, model `gemini-3.8-flash`, temperature 0, 1 lần/điều kiện, ghi `llm/outputs/<id>_<C>.json` + `<id>_<C>.java` kèm model, thời gian, SHA-256 prompt/source, số token. Key chỉ đọc từ biến môi trường `GEMINI_API_KEY`.
