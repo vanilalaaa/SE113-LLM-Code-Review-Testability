@@ -6,10 +6,10 @@ Nguồn: `research/results/metrics.csv`
 
 | ID | Lớp | Line | Branch | Mutation | Test strength | Killed/Total |
 |---|---|---|---|---|---|---|
-| P01 | LockoutPolicy | 92.9% | 77.3% | 94.4% | 94.4% | 17/18 |
+| P01 | LockoutPolicy | 100.0% | 100.0% | 100.0% | 100.0% | 18/18 |
 | P02 | AccountStanding | 100.0% | 100.0% | 100.0% | 100.0% | 3/3 |
 | P03 | DuplicatePromptService | 96.2% | 100.0% | 93.3% | 100.0% | 14/15 |
-| P04 | PromptEmbeddingService | 93.6% | 85.7% | 92.9% | 92.9% | 13/14 |
+| P04 | PromptEmbeddingService | 93.6% | 85.7% | 100.0% | 100.0% | 14/14 |
 | P05 | WritingGradingService | 96.4% | 100.0% | 94.5% | 100.0% | 52/55 |
 
 ## RQ1 — Phát hiện smell, C1 vs C2
@@ -22,4 +22,11 @@ _Chưa có dữ liệu._
 
 Nguồn: `research/results/behavior.csv + metrics.csv`
 
-_Chưa có dữ liệu._
+| Lớp | Điều kiện | Biên dịch | Pass test cũ | ΔLine | ΔBranch | ΔMutation |
+|---|---|---|---|---|---|---|
+| P01 LockoutPolicy | C1 | — | — | — | — | — |
+| P01 LockoutPolicy | C2 | — | — | +0.0 pp | +0.0 pp | +0.0 pp |
+| P04 PromptEmbeddingService | C1 | — | — | +1.9 pp | +1.8 pp | -4.5 pp |
+| P04 PromptEmbeddingService | C2 | — | — | +0.0 pp | +0.0 pp | +0.0 pp |
+| P05 WritingGradingService | C1 | — | — | -3.2 pp | -8.9 pp | -5.3 pp |
+| P05 WritingGradingService | C2 | — | — | +0.0 pp | +0.0 pp | +0.0 pp |
