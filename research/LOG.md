@@ -196,3 +196,7 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Bước 2 (guide): trích danh sách thay đổi của C1 → `outputs/P0x_C1_changes.json` (P01: 6, P04: 7, P05: 12 mục; mỗi gạch đầu dòng của câu trả lời là 1 mục, gạch có 2 thay đổi tách đôi). Mỗi mục có `line` (dòng đầu tiên bị sửa trong lớp gốc) và `method_line` (dòng khai báo method chứa nó); `smell` để trống cho Uyên + Vy ánh xạ (bước 5) rồi lưu thành `P0x_C1_mapped.json`. Đã kiểm tra hash nguồn khớp `source_sha256` của lần chạy.
 - Thử bộ chấm của PR #13 (chưa merge) trên worktree tạm: đọc được file bọc của `run_llm_review.py`; C2: TP 0, FP 0, FN 3 → recall 0/3, precision không xác định (C2 không báo finding nào). C1 chờ `_mapped.json`. Không commit `results/smells.csv` (việc của Vy).
 - Bài (`research/paper/Paper_Thinh_Methodology_References.docx`): Table II theo bộ test mới của P02, P03 (PR #11); ghi rõ CPX-1 = > 40 dòng **hoặc** > 6 nhánh và quy ước `is_smell: false`; mục D ghi đồng thuận 3/3; mục E ghi ngày chạy, cơ chế thử lại, cách trích thay đổi C1.
+
+## 2026-11-29 — Vy: độ đồng thuận nhãn trên develop
+- Lệnh: `python -I research/harness/score_smells.py agreement` trên develop `b865034` (đã có nhãn của Uyên — PR #15, của Vy và nhãn cuối — PR #14).
+- Kết quả: `research/results/label_agreement.csv` — P01 0/0, P04 1/1, P05 2/2 → đồng thuận 3/3 (100%), cùng mã và cùng dòng; không cần phân xử. P02, P03 chỉ có nhãn của Vy nên bị bỏ qua.
