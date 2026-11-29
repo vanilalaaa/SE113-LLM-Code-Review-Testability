@@ -26,7 +26,7 @@
 
 ## 2026-11-29 — chạy lại trên develop (sau rebase)
 - Review: nhánh tách sai gốc → đã `git rebase --onto origin/develop HEAD~1`; còn 1 commit (9 file trong research/). Bản cũ lưu ở nhánh `backup/research-baseline-lab4-old`. Chưa push. Các SHA 4c0af1f, eb0b5e5, 2279a34 trong log cũ không còn dùng; develop (2a4aba3) đã chứa sẵn đủ test của 5 lớp, không cần merge eb0b5e5.
-- Commit nền đo (develop 2a4aba3 + commit research dc7594b); `metrics.csv` ghi `dc7594b` (SHA này đổi khi commit lại/amend, xem SHA cuối trong lịch sử).
+- Commit đo: `2a4aba3` (origin/develop; mã nguồn backend không đổi so với khi đo, nhánh chỉ thêm research/). `metrics.csv` ghi SHA này, vì SHA commit research đổi theo rebase/amend.
 - Lệnh: `gradlew.bat cleanTest build jacocoTestReport -I ../research/scripts/jacoco-xml.gradle.kts` → test CHẠY THẬT (`:test` executed), 557 test, 0 fail, 0 error, 1 skipped (research/results/gradle_build.log, gradle_test.log).
 - Lệnh: `gradlew.bat pitest -I ../research/scripts/pitest.gradle.kts` → 99 mutation, killed 87, kết quả giống lần trước.
 - PHẠM VI PIT (giữ nguyên cho các lần đo sau): targetClasses = 5 lớp; targetTests = com.pela.identity.domain.*, com.pela.identity.application.*, com.pela.rag.application.*, com.pela.writing.application.*; loại *IT, *IT$*, *ArchitectureTest, *EvaluationTest; threads=4, timeoutConstInMillis=10000, mockito -javaagent. Vì loại *IT nên điểm WritingGradingService có thể thấp hơn nếu IT cũng phủ lớp này (chưa đo thử).
