@@ -1,0 +1,18 @@
+{
+  "id": "P04",
+  "annotator": "final (uyen + vy)",
+  "commit": "8374eb0",
+  "sources": [
+    "P04_uyen.json",
+    "P04_vy.json"
+  ],
+  "agreement": "research/results/label_agreement.csv",
+  "smells": [
+    {
+      "code": "CPX-1",
+      "line": 60,
+      "reason": "backfill(): 43 dòng, 9 nhánh (> 40 dòng, > 6 nhánh)"
+    }
+  ],
+  "note": "Nhãn cuối. Uyên và Vy gán độc lập, khớp đúng mã và dòng (1/1). Không cần phân xử."
+}
