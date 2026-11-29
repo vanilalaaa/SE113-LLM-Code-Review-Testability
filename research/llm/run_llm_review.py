@@ -112,6 +112,32 @@ def call_gemini(client, model: str, prompt: str, condition: str, temperature: fl
     return response.text or "", tokens
 
 
+TRANSIENT = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "500", "INTERNAL", "Timeout", "timed out")
+
+
+def is_transient(e: Exception) -> bool:
+    """Overload, rate limit, server error or timeout: worth trying again. Auth or bad request errors are not."""
+    text = f"{type(e).__name__}: {e}"
+    return any(t in text for t in TRANSIENT)
+
+
+def call_with_retry(client, args, prompt: str, cond: str, attempts_log: list):
+    """Call Gemini; on a transient error wait backoff * attempt seconds and try again, up to --retries times."""
+    for attempt in range(1, args.retries + 2):
+        try:
+            result = call_gemini(client, args.model, prompt, cond, args.temperature, args.timeout)
+            attempts_log.append({"attempt": attempt, "result": "ok"})
+            return result
+        except Exception as e:
+            msg = f"{type(e).__name__}: {str(e)[:300]}"
+            attempts_log.append({"attempt": attempt, "result": msg})
+            if attempt > args.retries or not is_transient(e):
+                raise
+            wait = args.backoff * attempt
+            print(f"    transient error (attempt {attempt}), retry in {wait:.0f}s: {msg[:90]}")
+            time.sleep(wait)
+
+
 def load_classes(path: Path) -> list[dict]:
     if not path.is_file():
         sys.exit(f"Class list not found: {path}")
@@ -139,6 +165,10 @@ def main() -> None:
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--timeout", type=int, default=120, help="seconds per API call")
     p.add_argument("--pause", type=float, default=2.0, help="seconds between API calls (rate limit)")
+    p.add_argument("--retries", type=int, default=4, help="extra attempts on 503/429/5xx/timeout")
+    p.add_argument("--backoff", type=float, default=20.0, help="seconds; wait = backoff * attempt number")
+    p.add_argument("--force", action="store_true",
+                   help="re-run classes that already have an answer (status OK or INVALID_OUTPUT)")
     p.add_argument("--dry-run", action="store_true", help="save prompts only, do not call the API")
     args = p.parse_args()
 
@@ -169,6 +199,13 @@ def main() -> None:
             prompt = build_prompt(cond, source, schema_text)
             for k in range(1, args.runs + 1):
                 stem = f"{row['id']}_{cond}" if args.runs == 1 else f"{row['id']}_{cond}_run{k}"
+                previous = args.out / f"{stem}.json"
+                if not args.dry_run and not args.force and previous.is_file():
+                    old = json.loads(previous.read_text(encoding="utf-8")).get("status")
+                    if old in ("OK", "INVALID_OUTPUT"):  # an answer exists; invalid answers are not re-asked
+                        print(f"[keep {old}] {stem}")
+                        summary.append({"id": row["id"], "condition": cond, "run": k, "status": old})
+                        continue
                 meta = {
                     "id": row["id"],
                     "condition": cond,
@@ -187,8 +224,9 @@ def main() -> None:
                     record["status"] = "DRY_RUN"
                 else:
                     t0 = time.monotonic()
+                    meta["attempts"] = []
                     try:
-                        raw, tokens = call_gemini(client, args.model, prompt, cond, args.temperature, args.timeout)
+                        raw, tokens = call_with_retry(client, args, prompt, cond, meta["attempts"])
                         meta["tokens"] = tokens
                         record["raw"] = raw
                         if cond == "C2":
