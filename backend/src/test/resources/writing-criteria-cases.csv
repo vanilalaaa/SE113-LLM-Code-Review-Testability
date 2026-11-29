@@ -1,0 +1,6 @@
+tc_id,br,task,coherence,vocabulary,grammar,expected_total,ghi_chu
+TC-GM-13,BR-18,0,0,0,0,0,tất cả bằng 0
+TC-GM-13,BR-18,25,25,25,25,100,tất cả tối đa
+TC-GM-13,BR-18,-1,0,0,0,0,âm bị kẹp về 0
+TC-GM-13,BR-18,30,25,25,25,100,task 30 bị kẹp về 25 nên tổng 100
+TC-GM-13,BR-18,20,18,15,22,75,ví dụ thường gặp

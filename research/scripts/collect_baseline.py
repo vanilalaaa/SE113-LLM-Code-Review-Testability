@@ -2,7 +2,7 @@
 """Thu thập baseline (JaCoCo + PIT) cho các lớp trong research/subjects/classes.csv.
 
 Chỉ dùng thư viện chuẩn. Chạy từ thư mục gốc repo:
-    python research/scripts/collect_baseline.py [--condition original] [--commit ABC] [--out research/results/metrics.csv]
+    python research/scripts/collect_baseline.py [--condition original] [--commit ABC] [--out research/results/metrics_gradle_pit.csv]
 """
 import argparse, csv, datetime, subprocess, sys
 import xml.etree.ElementTree as ET
@@ -55,7 +55,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--condition", default="original")
     ap.add_argument("--commit", default=None)
-    ap.add_argument("--out", default=str(ROOT / "research/results/metrics.csv"))
+    ap.add_argument("--out", default=str(ROOT / "research/results/metrics_gradle_pit.csv"))
     a = ap.parse_args()
     commit = a.commit or subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
     today = datetime.date.today().isoformat()
