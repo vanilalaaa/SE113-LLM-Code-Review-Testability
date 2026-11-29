@@ -123,3 +123,5 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - 2026-11-29 – Uyên – bắt đầu chọn lớp theo phương án dự phòng (3 lớp PELA) – commit 2a4aba3
 - 2026-11-29 – Uyên – tạo research/subjects/classes.csv cho P01–P05 (P01–P03 run=v1, P04–P05 run=deferred) – thành công (5 lớp đều có test, loc 35–281)
 - 2026-11-29 – Uyên – chạy baseline test cho P01–P03 (./gradlew test --tests "*<TênLớp>Test") – pass 38/38 (LockoutPolicyTest 17/17, PromptEmbeddingServiceTest 7/7, WritingGradingServiceTest 14/14)
+- 2026-11-29 – Uyên – push nhánh research/uyen lên origin – lỗi GH007 (GitHub từ chối push do email commit đang để chế độ riêng tư)
+- 2026-11-29 – Uyên – tạo bộ tài liệu gán nhãn ~/Desktop/labeling/{P01..P05,HUONG_DAN}.md và khung rỗng research/labels/P01..P05_uyen.json (commit gốc 2a4aba3) – thành công
