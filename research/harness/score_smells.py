@@ -15,7 +15,10 @@ Quy tắc khớp (mục 5):
 Nguồn findings của LLM cho lớp <id>, điều kiện <C>:
   research/llm/outputs/<id>_<C>_mapped.json nếu có (bắt buộc cho C1: danh sách thay đổi đã ánh xạ tay),
   ngược lại research/llm/outputs/<id>_<C>.json (đầu ra C2 theo output_schema.json).
-  Cả hai dạng: {"findings": [{"smell": ..., "line": ..., "reason": ...}, ...]}.
+  Cả hai dạng: {"findings": [{"smell": ..., "line": ..., "reason": ...}, ...]}, hoặc file bọc của
+  research/llm/run_llm_review.py ({"status": "OK", "parsed": {"findings": [...]}, ...}). File bọc có status
+  khác OK (API_ERROR, INVALID_OUTPUT, DRY_RUN) thì bỏ qua lớp đó và ghi INVALID_OUTPUT vào detail.
+  Nhóm lấy từ "smell", thiếu thì từ "code" (CTL-x/OBS-x/CPX-x).
   Finding mà "smell" không quy về được nhóm nào (C1: thay đổi ngoài rubric) thì bỏ qua, ghi vào detail.
 """
 
@@ -71,11 +74,22 @@ def load_labels(path: Path) -> list[Item]:
     return out
 
 
+class LlmOutputError(Exception):
+    """File output LLM không chấm được (gọi API lỗi, JSON sai schema, mới chạy khô)."""
+
+
 def load_findings(path: Path) -> tuple[list[Item], list[dict]]:
     data = json.loads(path.read_text(encoding="utf-8"))
+    # File của run_llm_review.py bọc kết quả: {"meta", "status", "raw", "parsed": {"findings": ...}, "errors"}.
+    # Chỉ chấm khi status = OK; output lỗi không được coi là "LLM không báo smell nào" (FN giả).
+    if "status" in data or "parsed" in data:
+        status = data.get("status", "OK")
+        if status != "OK" or not isinstance(data.get("parsed"), dict):
+            raise LlmOutputError(f"{path.name}: status={status}, errors={data.get('errors', [])}")
+        data = data["parsed"]
     kept, skipped = [], []
     for f in data.get("findings", []):
-        g = to_group(f.get("smell"))
+        g = to_group(f.get("smell")) or to_group(f.get("code"))
         if g is None:
             skipped.append(f)
             continue
@@ -139,7 +153,12 @@ def cmd_score(args) -> int:
                 continue
             if cond == "C1" and not fp_path.name.endswith("_mapped.json"):
                 print(f"{sid} C1: dùng {fp_path.name}; C1 cần file _mapped.json ánh xạ tay", file=sys.stderr)
-            pred, skipped = load_findings(fp_path)
+            try:
+                pred, skipped = load_findings(fp_path)
+            except LlmOutputError as e:
+                print(f"{sid} {cond}: output LLM không chấm được, bỏ qua ({e})", file=sys.stderr)
+                detail.append([sid, cond, "INVALID_OUTPUT", "", "", "", "", str(e)[:200]])
+                continue
             pairs, fp, fn = match(truth, pred, args.tolerance)
             tp = len(pairs)
             rows.append({"id": sid, "condition": cond, "tp": tp, "fp": len(fp), "fn": len(fn),
