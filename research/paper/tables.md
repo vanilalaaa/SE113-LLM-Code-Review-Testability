@@ -8,7 +8,7 @@ Nguồn: `research/results/metrics.csv`
 |---|---|---|---|---|---|---|
 | P01 | LockoutPolicy | 92.9% | 77.3% | 94.4% | 94.4% | 17/18 |
 | P02 | AccountStanding | 100.0% | 100.0% | 100.0% | 100.0% | 3/3 |
-| P03 | DuplicatePromptService | — | — | — | — | — |
+| P03 | DuplicatePromptService | 96.2% | 100.0% | 93.3% | 100.0% | 14/15 |
 | P04 | PromptEmbeddingService | 93.6% | 85.7% | 92.9% | 92.9% | 13/14 |
 | P05 | WritingGradingService | 96.4% | 100.0% | 94.5% | 100.0% | 52/55 |
 

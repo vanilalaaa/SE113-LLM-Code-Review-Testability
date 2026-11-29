@@ -1,6 +1,6 @@
 # 4. Results — bản nháp (Vy)
 
-> **Trạng thái 28/11 19:30.** Đã có số: baseline PELA (4/5 lớp). Chưa có số: RQ1 (chờ nhãn cuối
+> **Trạng thái 29/11.** Đã có số: baseline PELA (5/5 lớp). Chưa có số: RQ1 (chờ nhãn cuối
 > `labels/<id>.json` và output C1/C2 của Thịnh), RQ2 (chờ `behavior.csv` của Văn và đo lại sau refactor).
 > Mọi số trong mục này lấy từ `research/results/metrics.csv`; bảng sinh bằng
 > `python -I research/harness/make_tables.py` (xem `paper/tables.md`, `paper/tables.tex`).
@@ -16,15 +16,14 @@ Trước khi refactor, chúng tôi đo line/branch coverage bằng JaCoCo và mu
 |---|---|---|---|---|---|---|
 | P01 | LockoutPolicy | 92,9% | 77,3% | 94,4% | 94,4% | 17/18 |
 | P02 | AccountStanding | 100% | 100% | 100% | 100% | 3/3 |
-| P03 | DuplicatePromptService | — | — | — | — | — |
+| P03 | DuplicatePromptService | 96,2% | 100% | 93,3% | 100% | 14/15 |
 | P04 | PromptEmbeddingService | 93,6% | 85,7% | 92,9% | 92,9% | 13/14 |
 | P05 | WritingGradingService | 96,4% | 100% | 94,5% | 100% | 52/55 |
 
-Trên bốn lớp đo được, line coverage từ 92,9% đến 100% và mutation score từ 92,9% đến 100%; gộp lại
-PIT sinh 90 mutant, test phát hiện 85 (94,4%). Branch coverage thấp nhất ở P01 (77,3%). Ở P05, 3 mutant
-không được test nào phủ tới, nên mutation score (94,5%) thấp hơn test strength (100%). P02 chỉ có
-3 mutant nên con số 100% không nói được nhiều. P03 chưa đo được: lớp này chỉ được kiểm thử qua một
-test tích hợp dùng Testcontainers, test này tự bỏ qua khi không có Docker.
+Trên năm lớp, line coverage từ 92,9% đến 100% và mutation score từ 92,9% đến 100%; gộp lại
+PIT sinh 105 mutant, test phát hiện 99 (94,3%). Branch coverage thấp nhất ở P01 (77,3%). Ở P05 (3 mutant)
+và P03 (1 mutant) có mutant không được test nào phủ tới, nên mutation score thấp hơn test strength (100%).
+P02 chỉ có 3 mutant nên con số 100% không nói được nhiều.
 
 Các số này cho thấy bộ test PELA đã mạnh trước khi có LLM tham gia: khoảng trống để refactor làm tăng
 coverage hay mutation score là nhỏ (ví dụ P01 còn 22,7 điểm % branch). Vì vậy với PELA, câu hỏi chính
