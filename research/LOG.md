@@ -115,3 +115,23 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Lệnh: `gradlew.bat pitest -I ../research/scripts/pitest.gradle.kts` → 99 mutation, killed 87, kết quả giống lần trước.
 - PHẠM VI PIT (giữ nguyên cho các lần đo sau): targetClasses = 5 lớp; targetTests = com.pela.identity.domain.*, com.pela.identity.application.*, com.pela.rag.application.*, com.pela.writing.application.*; loại *IT, *IT$*, *ArchitectureTest, *EvaluationTest; threads=4, timeoutConstInMillis=10000, mockito -javaagent. Vì loại *IT nên điểm WritingGradingService có thể thấp hơn nếu IT cũng phủ lớp này (chưa đo thử).
 - TIMED_OUT: log PIT có 1 cảnh báo "Minion exited abnormally due to TIMED_OUT"; 1 mutant TIMED_OUT, script tính vào killed (giống "detected" của PIT). Nếu không tính: killed=86/99 (86.9%), strength 86/92 (93.5%). Script nay in số TIMED_OUT/MEMORY_ERROR.
+
+---
+
+# Research log
+
+- 2026-11-29 – Uyên – bắt đầu chọn lớp theo phương án dự phòng (3 lớp PELA) – commit 2a4aba3
+- 2026-11-29 – Uyên – tạo research/subjects/classes.csv cho P01–P05 (P01–P03 run=v1, P04–P05 run=deferred) – thành công (5 lớp đều có test, loc 35–281)
+- 2026-11-29 – Uyên – chạy baseline test cho P01–P03 (./gradlew test --tests "*<TênLớp>Test") – pass 38/38 (LockoutPolicyTest 17/17, PromptEmbeddingServiceTest 7/7, WritingGradingServiceTest 14/14)
+- 2026-11-29 – Uyên – push nhánh research/uyen lên origin – lỗi GH007 (GitHub từ chối push do email commit đang để chế độ riêng tư)
+- 2026-11-29 – Uyên – tạo bộ tài liệu gán nhãn ~/Desktop/labeling/{P01..P05,HUONG_DAN}.md và khung rỗng research/labels/P01..P05_uyen.json (commit gốc 2a4aba3) – thành công
+- 2026-11-29 – Uyên – đồng bộ mã lớp P01–P05 trong classes.csv và khung nhãn trên nhánh research/uyen-prep theo harness baseline PR #9 (chỉ giữ P01, P04, P05 run=v1; dời P02, P03 deferred ra ngoài repo) – thành công
+
+| Lớp (FQN) | ID cũ (`research/uyen`) | ID mới (theo PR #9) | Trạng thái chạy |
+| --- | --- | --- | --- |
+| `com.pela.identity.domain.LockoutPolicy` | `P01` | `P01` | `run=v1` (`control`) |
+| `com.pela.identity.application.usecase.AccountStanding` | `P04` | `P02` | `run=deferred` |
+| `com.pela.rag.application.usecase.DuplicatePromptService` | `P05` | `P03` | `run=deferred` |
+| `com.pela.rag.application.usecase.PromptEmbeddingService` | `P02` | `P04` | `run=v1` |
+| `com.pela.writing.application.usecase.WritingGradingService` | `P03` | `P05` | `run=v1` |
+
