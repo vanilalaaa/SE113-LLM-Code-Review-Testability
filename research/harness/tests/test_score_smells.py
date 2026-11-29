@@ -63,6 +63,83 @@ class MatchTest(unittest.TestCase):
         self.assertEqual((len(pairs), len(fp), len(fn)), (0, 1, 0))
 
 
+JAVA = """package x;
+
+/** Lớp mẫu: chú thích có { và } không được tính. */
+public class A {
+    private static final String S = "{ not a block }";
+    private final int[] xs = {1, 2};
+
+    @Override
+    public String toString() {
+        return S;
+    }
+
+    public int big(int a) {
+        Runnable r = () -> {
+            System.out.println("}");
+        };
+        if (a > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    record R(int v) {
+        R {
+            if (v < 0) throw new IllegalArgumentException();
+        }
+    }
+}
+"""
+
+
+class MethodRangesTest(unittest.TestCase):
+    def test_finds_methods_and_skips_comments_strings_lambdas(self):
+        from score_smells import method_ranges
+        # toString: khai báo ở dòng 9 (sau annotation dòng 8); big: 13-21; compact constructor của record: 24-26.
+        self.assertEqual(method_ranges(JAVA), [(9, 11), (13, 21), (24, 26)])
+
+    def test_enclosing_method_line(self):
+        from score_smells import enclosing_method_line, method_ranges
+        ranges = method_ranges(JAVA)
+        self.assertEqual(enclosing_method_line(ranges, 17), 13)  # if bên trong big()
+        self.assertEqual(enclosing_method_line(ranges, 13), 13)  # chính dòng khai báo
+        self.assertIsNone(enclosing_method_line(ranges, 5))      # field, ngoài method
+
+
+class MethodLevelTest(unittest.TestCase):
+    RANGES = [(60, 102), (163, 185)]
+
+    def test_complexity_inside_method_maps_to_declaration(self):
+        from score_smells import to_method_level
+        kept, dups = to_method_level([it("Complexity", 94)], self.RANGES)
+        self.assertEqual([(k.group, k.line) for k in kept], [("Complexity", 60)])
+        self.assertEqual(dups, [])
+        pairs, fp, fn = match([it("Complexity", 60)], kept)
+        self.assertEqual((len(pairs), len(fp), len(fn)), (1, 0, 0))
+
+    def test_two_complexity_findings_in_one_method_count_once(self):
+        from score_smells import to_method_level
+        kept, dups = to_method_level([it("Complexity", 75), it("Complexity", 94)], self.RANGES)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(len(dups), 1)
+        pairs, fp, fn = match([it("Complexity", 60)], kept)
+        self.assertEqual((len(pairs), len(fp), len(fn)), (1, 0, 0))
+
+    def test_line_level_groups_are_untouched(self):
+        from score_smells import to_method_level
+        items = [it("Observability", 90), it("Observability", 90), it("Controllability", 170)]
+        kept, dups = to_method_level(items, self.RANGES)
+        self.assertEqual(kept, items)
+        self.assertEqual(dups, [])
+
+    def test_complexity_outside_any_method_keeps_its_line(self):
+        from score_smells import to_method_level
+        kept, _ = to_method_level([it("Complexity", 20)], self.RANGES)
+        self.assertEqual(kept[0].line, 20)
+
+
 class WrappedOutputTest(unittest.TestCase):
     """File output của research/llm/run_llm_review.py: findings nằm trong "parsed"."""
 
@@ -144,6 +221,44 @@ class EndToEndTest(unittest.TestCase):
                 ag = {x["id"]: x for x in csv.DictReader(fh)}
             self.assertEqual(ag["S01"]["agreed"], "1")
             self.assertEqual(ag["S01"]["agreement"], "0.5000")  # 1 khớp / (1 + 1 chỉ Uyên có)
+
+    def test_method_level_default_and_strict_sensitivity_run(self):
+        """CPX-1 ở dòng khai báo; C1 sửa 2 chỗ trong thân method -> mặc định 1 TP (1 bản gộp), strict 0 TP."""
+        import csv
+        import json
+        import tempfile
+
+        import score_smells
+
+        with tempfile.TemporaryDirectory() as d:
+            r = Path(d)
+            for sub in ("labels", "llm/outputs", "subjects", "src"):
+                (r / sub).mkdir(parents=True)
+            (r / "src" / "A.java").write_text(JAVA, encoding="utf-8")
+            (r / "subjects" / "classes.csv").write_text(
+                "id,file_path\nS01," + (r / "src" / "A.java").as_posix() + "\n", encoding="utf-8")
+            (r / "labels" / "S01.json").write_text(json.dumps(
+                {"smells": [{"code": "CPX-1", "line": 13}]}), encoding="utf-8")
+            (r / "llm" / "outputs" / "S01_C1_mapped.json").write_text(json.dumps({"findings": [
+                {"smell": "Complexity", "line": 17}, {"smell": "Complexity", "line": 20},
+                {"smell": "none", "line": 9}]}), encoding="utf-8")
+
+            old_r, old_root = score_smells.RESEARCH, score_smells.ROOT
+            score_smells.RESEARCH, score_smells.ROOT = r, Path("/")
+            try:
+                score_smells.main(["score"])
+                score_smells.main(["score", "--strict-lines"])
+            finally:
+                score_smells.RESEARCH, score_smells.ROOT = old_r, old_root
+
+            def row(name):
+                with (r / "results" / name).open(encoding="utf-8") as fh:
+                    return {(x["id"], x["condition"]): x for x in csv.DictReader(fh)}[("S01", "C1")]
+
+            m = row("smells.csv")
+            self.assertEqual((m["tp"], m["fp"], m["fn"], m["n_merged"], m["n_unmapped"]), ("1", "0", "0", "1", "1"))
+            s = row("smells_strict.csv")
+            self.assertEqual((s["tp"], s["fp"], s["fn"], s["n_merged"]), ("0", "2", "1", "0"))
 
 
 if __name__ == "__main__":

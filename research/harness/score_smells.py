@@ -20,6 +20,16 @@ Nguồn findings của LLM cho lớp <id>, điều kiện <C>:
   khác OK (API_ERROR, INVALID_OUTPUT, DRY_RUN) thì bỏ qua lớp đó và ghi INVALID_OUTPUT vào detail.
   Nhóm lấy từ "smell", thiếu thì từ "code" (CTL-x/OBS-x/CPX-x).
   Finding mà "smell" không quy về được nhóm nào (C1: thay đổi ngoài rubric) thì bỏ qua, ghi vào detail.
+
+Khớp theo độ hạt (granularity-aware, mặc định của `score`):
+  - Controllability / Observability: cấp dòng, như trên (cùng nhóm, lệch <= 3 dòng).
+  - Complexity (CPX-1) là thuộc tính của cả method, và nhãn ghi ở dòng khai báo method (quy ước gán nhãn 1).
+    Vì vậy line của finding Complexity được quy về dòng khai báo của method bao quanh nó (tìm trong mã nguồn
+    gốc của lớp, đường dẫn lấy từ subjects/classes.csv), rồi mới khớp. Dữ liệu gốc (line) không bị sửa.
+  - Gộp trùng: các finding Complexity cùng quy về một method chỉ tính là 1 dự đoán (khoá: lớp, dòng khai báo
+    method, nhóm); các bản trùng ghi DUPLICATE vào detail, không tính FP.
+  - `score --strict-lines`: tắt cả hai bước trên (khớp dòng thuần) để làm phép kiểm tra độ nhạy; ghi ra
+    smells_strict.csv và smells_detail_strict.csv, không đè kết quả chính.
 """
 
 from __future__ import annotations
@@ -98,6 +108,125 @@ def load_findings(path: Path) -> tuple[list[Item], list[dict]]:
     return kept, skipped
 
 
+_TYPE_KEYWORDS = re.compile(r"\b(class|interface|enum|record)\b")
+
+
+def _blank_comments_and_literals(src: str) -> str:
+    """Thay chú thích, chuỗi, ký tự bằng khoảng trắng (giữ nguyên xuống dòng) để đếm ngoặc cho đúng."""
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c, nxt = src[i], src[i + 1] if i + 1 < n else ""
+        if c == "/" and nxt == "/":
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i))
+            i = j
+        elif c == "/" and nxt == "*":
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", src[i:j]))
+            i = j
+        elif src.startswith('"""', i):
+            j = src.find('"""', i + 3)
+            j = n if j < 0 else j + 3
+            out.append(re.sub(r"[^\n]", " ", src[i:j]))
+            i = j
+        elif c in "\"'":
+            j = i + 1
+            while j < n and src[j] != c and src[j] != "\n":
+                j += 2 if src[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append(" " * (j - i))
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def method_ranges(src: str) -> list[tuple[int, int]]:
+    """Phạm vi (dòng khai báo, dòng '}' đóng) của mọi method/constructor trong một file Java, đánh số từ 1.
+
+    Bộ quét nhẹ, không phải parser đầy đủ: bỏ chú thích/chuỗi, theo dõi ngoặc nhọn; một '{' ở cấp thành viên
+    của kiểu là thân method nếu phần đầu có '(' (method, constructor) hoặc là compact constructor của record.
+    Dòng khai báo là dòng của token đầu tiên sau các annotation (khớp quy ước gán nhãn CPX-1).
+    """
+    text = _blank_comments_and_literals(src)
+    line_of = [0] * (len(text) + 1)
+    ln = 1
+    for k, ch in enumerate(text):
+        line_of[k] = ln
+        if ch == "\n":
+            ln += 1
+    stack: list[tuple[str, int]] = []  # (loại, dòng khai báo) — loại: type / method / other
+    header_start, ranges = 0, []
+    for k, ch in enumerate(text):
+        at_member = not stack or stack[-1][0] == "type"
+        if ch == "{":
+            kind, decl = "other", 0
+            if at_member:
+                header = text[header_start:k]
+                if _TYPE_KEYWORDS.search(header):
+                    kind = "type"
+                elif "=" not in header.split("(")[0] and header.strip() not in ("", "static"):
+                    kind = "method"
+                    body = re.sub(r"@[\w.]+(\s*\([^()]*\))?", lambda m: re.sub(r"[^\n]", " ", m.group()), header)
+                    first = len(body) - len(body.lstrip())
+                    decl = line_of[header_start + first]
+            stack.append((kind, decl))
+            header_start = k + 1
+        elif ch == "}":
+            if stack:
+                kind, decl = stack.pop()
+                if kind == "method":
+                    ranges.append((decl, line_of[k]))
+            header_start = k + 1
+        elif ch == ";" and at_member:
+            header_start = k + 1
+    return sorted(ranges)
+
+
+def enclosing_method_line(ranges: list[tuple[int, int]], line: int) -> int | None:
+    """Dòng khai báo của method trong cùng nhất chứa `line`; None nếu `line` không nằm trong method nào."""
+    best = None
+    for start, end in ranges:
+        if start <= line <= end and (best is None or start >= best):
+            best = start
+    return best
+
+
+def source_for(sid: str) -> str | None:
+    path = RESEARCH / "subjects" / "classes.csv"
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r.get("id") == sid and r.get("file_path"):
+                f = ROOT / r["file_path"]
+                return f.read_text(encoding="utf-8") if f.exists() else None
+    return None
+
+
+def to_method_level(items: list[Item], ranges: list[tuple[int, int]]) -> tuple[list[Item], list[Item]]:
+    """Quy finding Complexity về dòng khai báo method bao quanh, rồi gộp trùng theo (dòng method, nhóm).
+
+    Trả (danh sách đã quy và gộp, các bản trùng bị gộp). Nhóm khác giữ nguyên.
+    """
+    kept, dups, seen = [], [], set()
+    for it in items:
+        if it.group == "Complexity" and it.line >= 0:
+            m = enclosing_method_line(ranges, it.line)
+            if m is not None:
+                it = Item(it.group, m, it.raw, it.reason)
+            key = (it.group, it.line)
+            if key in seen:
+                dups.append(it)
+                continue
+            seen.add(key)
+        kept.append(it)
+    return kept, dups
+
+
 def match(truth: list[Item], pred: list[Item], tol: int = TOLERANCE):
     """Khớp 1-1 tham lam theo độ lệch dòng tăng dần. Trả (cặp TP, FP còn lại, FN còn lại)."""
     cands = []
@@ -146,6 +275,14 @@ def cmd_score(args) -> int:
             print(f"{sid}: chưa có labels/{sid}.json (nhãn cuối), bỏ qua", file=sys.stderr)
             continue
         truth = load_labels(lab)
+        ranges: list[tuple[int, int]] = []
+        if not args.strict_lines:
+            src = source_for(sid)
+            if src is None:
+                print(f"{sid}: không đọc được mã nguồn gốc, Complexity khớp theo dòng", file=sys.stderr)
+            else:
+                ranges = method_ranges(src)
+            truth, _ = to_method_level(truth, ranges)
         for cond in CONDITIONS:
             fp_path = findings_path(sid, cond)
             if fp_path is None:
@@ -159,12 +296,17 @@ def cmd_score(args) -> int:
                 print(f"{sid} {cond}: output LLM không chấm được, bỏ qua ({e})", file=sys.stderr)
                 detail.append([sid, cond, "INVALID_OUTPUT", "", "", "", "", str(e)[:200]])
                 continue
+            dups: list[Item] = []
+            if not args.strict_lines:
+                pred, dups = to_method_level(pred, ranges)
             pairs, fp, fn = match(truth, pred, args.tolerance)
             tp = len(pairs)
             rows.append({"id": sid, "condition": cond, "tp": tp, "fp": len(fp), "fn": len(fn),
                          "precision": ratio(tp, tp + len(fp)), "recall": ratio(tp, tp + len(fn)),
                          "n_labels": len(truth), "n_findings": len(pred), "n_unmapped": len(skipped),
-                         "source": fp_path.name})
+                         "source": fp_path.name, "n_merged": len(dups)})
+            for p in dups:
+                detail.append([sid, cond, "DUPLICATE", p.group, "", p.line, "", p.raw])
             for c, v in zip(("tp", "fp", "fn"), (tp, len(fp), len(fn))):
                 totals[cond][("tp", "fp", "fn").index(c)] += v
             for t, p in pairs:
@@ -183,16 +325,17 @@ def cmd_score(args) -> int:
     res = RESEARCH / "results"
     res.mkdir(parents=True, exist_ok=True)
     fields = ["id", "condition", "tp", "fp", "fn", "precision", "recall",
-              "n_labels", "n_findings", "n_unmapped", "source"]
-    with (res / "smells.csv").open("w", encoding="utf-8", newline="") as fh:
+              "n_labels", "n_findings", "n_unmapped", "source", "n_merged"]
+    suffix = "_strict" if args.strict_lines else ""
+    with (res / f"smells{suffix}.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
-    with (res / "smells_detail.csv").open("w", encoding="utf-8", newline="") as fh:
+    with (res / f"smells_detail{suffix}.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["id", "condition", "outcome", "group", "label_line", "llm_line", "label_code", "llm_smell"])
         w.writerows(detail)
-    print(f"Ghi {len(rows)} dòng vào research/results/smells.csv")
+    print(f"Ghi {len(rows)} dòng vào research/results/smells{suffix}.csv")
     return 0
 
 
@@ -234,6 +377,8 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("score")
     s.add_argument("--tolerance", type=int, default=TOLERANCE)
+    s.add_argument("--strict-lines", action="store_true",
+                   help="khớp dòng thuần cho mọi nhóm (kiểm tra độ nhạy); ghi smells_strict.csv")
     s.set_defaults(fn=cmd_score)
     a = sub.add_parser("agreement")
     a.add_argument("--annotators", nargs=2, default=["uyen", "vy"])
