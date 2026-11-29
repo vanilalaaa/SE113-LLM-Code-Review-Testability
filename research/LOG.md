@@ -190,3 +190,9 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Kiểm tra nhanh (chưa biên dịch): cả 6 file `.java` có `package`, không mất chữ ký public nào so với bản gốc (so bằng regex). Biên dịch + chạy test là bước 3 (Văn).
 - Không có key trong thư mục outputs (đã quét chuỗi `AIza`/`AQ.`).
 - `research/llm/outputs/` CHƯA commit: chờ Uyên + Vy gán nhãn xong để nhãn không bị ảnh hưởng bởi kết quả LLM. Chưa chạy P02, P03 (`run=deferred`).
+
+## 2026-11-29 — Thịnh: commit output LLM + danh sách thay đổi C1
+- Commit `research/llm/outputs/` của lần chạy 2 (P01, P04, P05 × C1/C2, 6/6 OK), sau khi nhãn cuối đã lên develop (PR #14, đồng thuận 3/3). Không có key trong outputs (đã quét `AIza`/`AQ.`).
+- Bước 2 (guide): trích danh sách thay đổi của C1 → `outputs/P0x_C1_changes.json` (P01: 6, P04: 7, P05: 12 mục; mỗi gạch đầu dòng của câu trả lời là 1 mục, gạch có 2 thay đổi tách đôi). Mỗi mục có `line` (dòng đầu tiên bị sửa trong lớp gốc) và `method_line` (dòng khai báo method chứa nó); `smell` để trống cho Uyên + Vy ánh xạ (bước 5) rồi lưu thành `P0x_C1_mapped.json`. Đã kiểm tra hash nguồn khớp `source_sha256` của lần chạy.
+- Thử bộ chấm của PR #13 (chưa merge) trên worktree tạm: đọc được file bọc của `run_llm_review.py`; C2: TP 0, FP 0, FN 3 → recall 0/3, precision không xác định (C2 không báo finding nào). C1 chờ `_mapped.json`. Không commit `results/smells.csv` (việc của Vy).
+- Bài (`research/paper/Paper_Thinh_Methodology_References.docx`): Table II theo bộ test mới của P02, P03 (PR #11); ghi rõ CPX-1 = > 40 dòng **hoặc** > 6 nhánh và quy ước `is_smell: false`; mục D ghi đồng thuận 3/3; mục E ghi ngày chạy, cơ chế thử lại, cách trích thay đổi C1.

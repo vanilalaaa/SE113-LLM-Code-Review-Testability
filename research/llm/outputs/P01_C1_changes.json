@@ -1,0 +1,63 @@
+{
+  "id": "P01",
+  "condition": "C1",
+  "extracted_by": "thinh",
+  "from": "P01_C1.json (raw answer, summary of changes)",
+  "note": "smell = null: to be mapped by Uyen + Vy (guide step 5) into Controllability / Observability / Complexity or 'none'; save as P01_C1_mapped.json.",
+  "findings": [
+    {
+      "change_id": "1a",
+      "summary": "Objects.requireNonNull on window and lockDuration in the compact constructor",
+      "method": "LockoutPolicy (compact constructor)",
+      "method_line": 12,
+      "line": 13,
+      "smell": null,
+      "reason": "Objects.requireNonNull on window and lockDuration in the compact constructor"
+    },
+    {
+      "change_id": "1b",
+      "summary": "Split the constructor validation into separate checks with specific error messages",
+      "method": "LockoutPolicy (compact constructor)",
+      "method_line": 12,
+      "line": 13,
+      "smell": null,
+      "reason": "Split the constructor validation into separate checks with specific error messages"
+    },
+    {
+      "change_id": "1c",
+      "summary": "Null checks for the arguments of onFailure(current, now)",
+      "method": "onFailure",
+      "method_line": 18,
+      "line": 18,
+      "smell": null,
+      "reason": "Null checks for the arguments of onFailure(current, now)"
+    },
+    {
+      "change_id": "2a",
+      "summary": "Extract the time-window test into private helper isWithinWindow",
+      "method": "onFailure",
+      "method_line": 18,
+      "line": 22,
+      "smell": null,
+      "reason": "Extract the time-window test into private helper isWithinWindow"
+    },
+    {
+      "change_id": "2b",
+      "summary": "Rename variables failures -> failureCount, windowOpen -> withinWindow",
+      "method": "onFailure",
+      "method_line": 18,
+      "line": 22,
+      "smell": null,
+      "reason": "Rename variables failures -> failureCount, windowOpen -> withinWindow"
+    },
+    {
+      "change_id": "3",
+      "summary": "Add Javadoc to onFailure and onSuccess",
+      "method": "onFailure / onSuccess",
+      "method_line": 18,
+      "line": 18,
+      "smell": null,
+      "reason": "Add Javadoc to onFailure and onSuccess"
+    }
+  ]
+}

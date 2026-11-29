@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "id": "P01",
+    "condition": "C1",
+    "run": 1,
+    "model": "gemini-3.8-flash",
+    "temperature": 0.0,
+    "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+    "source_sha256": "a84edbafbb6c9a368c3c8cbc8b88ec89a50970628bd9da009579b190c18fd80d",
+    "prompt_sha256": "8ac183e82004203863532de29e42bd9c3985db32ecb34f83c98f796ea05f98ff",
+    "csv_row": {
+      "id": "P01",
+      "source": "PELA",
+      "project": "pela-backend",
+      "class_fqn": "com.pela.identity.domain.LockoutPolicy",
+      "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+      "loc": "35",
+      "has_tests": "yes",
+      "note": "run=v1; control; test: LockoutPolicyTest"
+    },
+    "started_at": "2026-11-29T08:17:43.446860+00:00",
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "ok"
+      }
+    ],
+    "tokens": {
+      "prompt": 397,
+      "output": 792
+    },
+    "latency_s": 121.42
+  },
+  "raw": "Here is the refactored `LockoutPolicy` class, followed by a summary of the improvements made.\n\n### Refactored Code\n\n```java\npackage com.pela.identity.domain;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.Objects;\n\n/**\n * Auth.Login.Lockout (SEC-5): sai {@code maxAttempts} lần liên tiếp trong {@code window} thì khoá\n * {@code lockDuration}. Đăng nhập đúng thì xoá bộ đếm. Ngưỡng đọc từ system_setting.\n */\npublic record LockoutPolicy(int maxAttempts, Duration window, Duration lockDuration) {\n\n    public LockoutPolicy {\n        if (maxAttempts < 1) {\n            throw new IllegalArgumentException(\"maxAttempts must be at least 1, but got: \" + maxAttempts);\n        }\n        Objects.requireNonNull(window, \"window must not be null\");\n        if (window.isNegative() || window.isZero()) {\n            throw new IllegalArgumentException(\"window must be positive, but got: \" + window);\n        }\n        Objects.requireNonNull(lockDuration, \"lockDuration must not be null\");\n        if (lockDuration.isNegative() || lockDuration.isZero()) {\n            throw new IllegalArgumentException(\"lockDuration must be positive, but got: \" + lockDuration);\n        }\n    }\n\n    /**\n     * Calculates the next login state upon a failed authentication attempt.\n     */\n    public LoginState onFailure(LoginState current, Instant now) {\n        Objects.requireNonNull(current, \"current login state must not be null\");\n        Objects.requireNonNull(now, \"now must not be null\");\n\n        if (current.isLockedAt(now)) {\n            return current;\n        }\n\n        boolean withinWindow = isWithinWindow(current.windowStartedAt(), now);\n        int failureCount = withinWindow ? current.failedCount() + 1 : 1;\n        Instant windowStart = withinWindow ? current.windowStartedAt() : now;\n\n        if (failureCount >= maxAttempts) {\n            return new LoginState(0, null, now.plus(lockDuration));\n        }\n\n        return new LoginState(failureCount, windowStart, null);\n    }\n\n    /**\n     * Resets the lockout tracking upon a successful authentication attempt.\n     */\n    public LoginState onSuccess() {\n        return LoginState.CLEAN;\n    }\n\n    private boolean isWithinWindow(Instant windowStartedAt, Instant now) {\n        return windowStartedAt != null && now.isBefore(windowStartedAt.plus(window));\n    }\n}\n```\n\n---\n\n### Summary of Improvements\n\n1. **Defensive Validation & Clear Error Messages**:\n   - Added explicit `Objects.requireNonNull(...)` checks on `window` and `lockDuration` to prevent unintended `NullPointerException`s when calling methods like `.isNegative()`.\n   - Broken down the compact constructor validation into specific checks with descriptive error messages detailing which parameter violated the constraints.\n   - Added `null` validation for arguments in `onFailure(LoginState current, Instant now)`.\n\n2. **Readability & Maintainability**:\n   - Extracted the time window evaluation into a private helper method (`isWithinWindow`), reducing clutter in the core business flow of `onFailure`.\n   - Renamed variables (`failures` $\\rightarrow$ `failureCount`, `windowOpen` $\\rightarrow$ `withinWindow`) for better semantic clarity.\n\n3. **API Documentation**:\n   - Added concise Javadoc for `onFailure` and `onSuccess` explaining their domain roles.",
+  "parsed": null,
+  "errors": [],
+  "status": "OK"
+}
