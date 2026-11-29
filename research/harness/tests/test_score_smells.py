@@ -63,6 +63,37 @@ class MatchTest(unittest.TestCase):
         self.assertEqual((len(pairs), len(fp), len(fn)), (0, 1, 0))
 
 
+class WrappedOutputTest(unittest.TestCase):
+    """File output của research/llm/run_llm_review.py: findings nằm trong "parsed"."""
+
+    def _write(self, d, data):
+        import json
+        p = Path(d) / "P01_C2.json"
+        p.write_text(json.dumps(data), encoding="utf-8")
+        return p
+
+    def test_ok_record_reads_parsed_findings(self):
+        import tempfile
+        from score_smells import load_findings
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write(d, {"meta": {"model": "x"}, "status": "OK", "errors": [], "raw": "{}",
+                                "parsed": {"class_name": "A", "refactored_code": "", "findings": [
+                                    {"code": "CTL-2", "smell": "Controllability", "line": 12},
+                                    {"code": "OBS-2", "line": 30}]}})
+            kept, skipped = load_findings(p)
+        self.assertEqual([(k.group, k.line) for k in kept], [("Controllability", 12), ("Observability", 30)])
+        self.assertEqual(skipped, [])
+
+    def test_failed_record_raises_instead_of_zero_findings(self):
+        import tempfile
+        from score_smells import LlmOutputError, load_findings
+        for status in ("API_ERROR", "INVALID_OUTPUT", "DRY_RUN"):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as d:
+                p = self._write(d, {"status": status, "parsed": None, "errors": ["boom"]})
+                with self.assertRaises(LlmOutputError):
+                    load_findings(p)
+
+
 class EndToEndTest(unittest.TestCase):
     def test_score_and_agreement_write_expected_csv(self):
         import csv
