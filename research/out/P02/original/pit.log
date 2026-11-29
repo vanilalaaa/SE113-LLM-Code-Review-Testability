@@ -1,14 +1,14 @@
-7:07:02?PM PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
-7:07:03?PM PIT >> INFO : Created 1 mutation test units in pre scan
-7:07:04?PM PIT >> INFO : Sending 2 test classes to minion
-7:07:04?PM PIT >> INFO : Sent tests to minion
-7:07:05?PM PIT >> INFO : MINION : OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\7:07:06?PM PIT >> INFO : Calculated coverage in 3 seconds.
-7:07:06?PM PIT >> INFO : 0 tests took longer than 2000 ms
-7:07:06?PM PIT >> INFO : Slowest test ([engine:junit-jupiter]/[class:com.pela.identity.application.usecase.AccountAccessServiceTest]/[method:pendingDeletionIsBlockedWithDeletionDate()]) took 281 ms
-7:07:06?PM PIT >> INFO : Largest test ([engine:junit-jupiter]/[class:com.pela.identity.application.usecase.AccountAccessServiceTest]/[method:expiredSuspensionIsReleasedAndAccountPasses()]) covered 14 blocks
-7:07:07?PM PIT >> INFO : Created 1 mutation test units
-/7:07:11?PM PIT >> INFO : Completed in 8 seconds
+1:17:27?PM PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
+1:17:27?PM PIT >> INFO : Created 1 mutation test units in pre scan
+1:17:28?PM PIT >> INFO : Sending 3 test classes to minion
+1:17:28?PM PIT >> INFO : Sent tests to minion
+1:17:29?PM PIT >> INFO : MINION : OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\1:17:31?PM PIT >> INFO : Calculated coverage in 3 seconds.
+1:17:31?PM PIT >> INFO : 0 tests took longer than 2000 ms
+1:17:31?PM PIT >> INFO : Slowest test ([engine:junit-jupiter]/[class:com.pela.identity.application.usecase.AccountStandingTest]/[method:activeAccount_noException()]) took 1004 ms
+1:17:31?PM PIT >> INFO : Largest test ([engine:junit-jupiter]/[class:com.pela.identity.application.usecase.AccountAccessServiceTest]/[method:expiredSuspensionIsReleasedAndAccountPasses()]) covered 14 blocks
+1:17:31?PM PIT >> INFO : Created 1 mutation test units
+/1:17:35?PM PIT >> INFO : Completed in 8 seconds
 ================================================================================
 - Mutators
 ================================================================================
@@ -30,16 +30,16 @@
 > Total  : 8 seconds
 --------------------------------------------------------------------------------
 > 0 tests took longer than 2000 ms
-> Slowest test ([engine:junit-jupiter]/[class:com.pela.identity.application.usecase.AccountAccessServiceTest]/[method:pendingDeletionIsBlockedWithDeletionDate()]) took 281 ms
+> Slowest test ([engine:junit-jupiter]/[class:com.pela.identity.application.usecase.AccountStandingTest]/[method:activeAccount_noException()]) took 1004 ms
 > Largest test ([engine:junit-jupiter]/[class:com.pela.identity.application.usecase.AccountAccessServiceTest]/[method:expiredSuspensionIsReleasedAndAccountPasses()]) covered 14 blocks
 ================================================================================
 - Statistics
 ================================================================================
 >> Line Coverage (for mutated classes only): 11/11 (100%)
->> 2 tests examined
+>> 3 tests examined
 >> Generated 3 mutations Killed 3 (100%)
 >> Mutations with no coverage 0. Test strength 100%
->> Ran 5 tests (1.67 tests per mutation)
+>> Ran 3 tests (1 tests per mutation)
 Enhanced functionality available at https://www.arcmutate.com/
 
 Build messages:- 

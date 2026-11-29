@@ -26,9 +26,12 @@
 <rect x="237.5" y="36.0" width="28.9" height="200.0" fill="#3ca951"/>
 <text x="251.9" y="33.0" text-anchor="middle" font-size="9">100</text>
 <text x="222.0" y="252" text-anchor="middle">P02</text>
-<text x="307.1" y="232.0" text-anchor="middle" fill="#888">n/a</text>
-<text x="338.0" y="232.0" text-anchor="middle" fill="#888">n/a</text>
-<text x="368.9" y="232.0" text-anchor="middle" fill="#888">n/a</text>
+<rect x="291.6" y="43.7" width="28.9" height="192.3" fill="#4269d0"/>
+<text x="306.1" y="40.7" text-anchor="middle" font-size="9">96</text>
+<rect x="322.5" y="36.0" width="28.9" height="200.0" fill="#efb118"/>
+<text x="337.0" y="33.0" text-anchor="middle" font-size="9">100</text>
+<rect x="353.5" y="49.3" width="28.9" height="186.7" fill="#3ca951"/>
+<text x="367.9" y="46.3" text-anchor="middle" font-size="9">93</text>
 <text x="338.0" y="252" text-anchor="middle">P03</text>
 <rect x="407.6" y="48.8" width="28.9" height="187.2" fill="#4269d0"/>
 <text x="422.1" y="45.8" text-anchor="middle" font-size="9">94</text>

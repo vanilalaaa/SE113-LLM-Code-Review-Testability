@@ -116,6 +116,30 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - PHẠM VI PIT (giữ nguyên cho các lần đo sau): targetClasses = 5 lớp; targetTests = com.pela.identity.domain.*, com.pela.identity.application.*, com.pela.rag.application.*, com.pela.writing.application.*; loại *IT, *IT$*, *ArchitectureTest, *EvaluationTest; threads=4, timeoutConstInMillis=10000, mockito -javaagent. Vì loại *IT nên điểm WritingGradingService có thể thấp hơn nếu IT cũng phủ lớp này (chưa đo thử).
 - TIMED_OUT: log PIT có 1 cảnh báo "Minion exited abnormally due to TIMED_OUT"; 1 mutant TIMED_OUT, script tính vào killed (giống "detected" của PIT). Nếu không tính: killed=86/99 (86.9%), strength 86/92 (93.5%). Script nay in số TIMED_OUT/MEMORY_ERROR.
 
+## 2026-11-29 — baseline PELA: đo P03, đo lại P02 (harness command-line PIT) — Vy
+
+- Code đầu vào: git sha 07bc6b9 (develop sau khi merge PR #9), chưa refactor. Nhánh `feature/vy-baseline-p02-p03`.
+- Lệnh: `research/harness/pela_baseline.sh original P02 P03` (Git Bash, gốc repo). Công cụ như entry 28/11
+  (Temurin 21.0.13, Gradle 9.8.2, PIT 1.30.2 + pitest-junit5-plugin 1.2.3, mutator mặc định, `--threads 1`).
+- Đổi bộ test trong `pela_baseline.sh`:
+  - P03: `RagEmbeddingIT` (cần Docker, bị skip) → `DuplicatePromptServiceTest` (unit test, có trên develop từ PR #8).
+  - P02: thêm `AccountStandingTest` (test riêng của lớp) vào trước `AuthServiceTest`, `AccountAccessServiceTest`.
+- Kết quả (`research/results/metrics.csv`, báo cáo `research/out/P02|P03/original/`):
+
+| id | lớp | line | branch | mutation | strength | killed/total |
+|---|---|---|---|---|---|---|
+| P02 | AccountStanding | 100% | 100% | 100% | 100% | 3/3 (không đổi so với 28/11) |
+| P03 | DuplicatePromptService | 96,2% | 100% | 93,3% | 100% | 14/15 (1 no_coverage) |
+
+- Gộp 5 lớp: 105 mutant, phát hiện 99 (94,3%).
+- Bất thường / ghi chú:
+  - Mutant no_coverage của P03: dòng 35, `EmptyObjectReturnValsMutator` (return `Collections.emptyList` trong
+    `duplicates`) — không test nào chạy tới nhánh đó.
+  - P03 đo bằng unit test thay vì IT, nên không còn phụ thuộc Docker; lần đo trước (28/11) ghi "chưa đo".
+  - Đối chiếu harness Gradle-PIT (PR #8, `metrics_gradle_pit.csv`): P03 cũng 14/15, nhưng line 100% so với 96,2% ở đây
+    (khác cách đếm/bộ test: harness đó chạy mọi test trong package).
+  - Đã chạy lại `make_tables.py`; `paper/results_draft.md` mục 4.1 cập nhật số 5/5 lớp.
+
 ---
 
 # Research log
