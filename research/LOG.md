@@ -199,4 +199,4 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 
 ## 2026-11-29 — Vy: độ đồng thuận nhãn trên develop
 - Lệnh: `python -I research/harness/score_smells.py agreement` trên develop `b865034` (đã có nhãn của Uyên — PR #15, của Vy và nhãn cuối — PR #14).
-- Kết quả: `research/results/label_agreement.csv` — P01 0/0, P04 1/1, P05 2/2 → đồng thuận 3/3 (100%), cùng mã và cùng dòng; không cần phân xử. P02, P03 chỉ có nhãn của Vy nên bị bỏ qua.
+- Kết quả: `research/results/label_agreement.csv` — P01 0/0, P04 1/1, P05 2/2 → đồng thuận 100%, 0/3 smell cần phân xử (3/3 khớp cùng mã và cùng dòng). P02, P03 chỉ có nhãn của Vy nên bị bỏ qua.
