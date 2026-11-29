@@ -231,3 +231,8 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Phạm vi method lấy tự động từ mã nguồn gốc (`subjects/classes.csv` → `file_path`) bằng bộ quét ngoặc trong `score_smells.py` (chỉ thư viện chuẩn, không phải parser đầy đủ). Đã đối chiếu trên P01–P05: dòng khai báo khớp `method_line` Thịnh ghi (vd. 60–102 `backfill`, 163–185 `promptVariables`, 187–231 `saveResult`).
 - Kiểm tra độ nhạy: `score --strict-lines` tắt cả hai bước, ghi `smells_strict.csv` / `smells_detail_strict.csv` để báo trong bài mức chênh khi khớp dòng thuần.
 - Áp dụng cho cả C1 và C2. Chạy lại trên develop `e9e0a7e`: C2 không đổi (TP 0, FP 0, FN 3) ở cả hai chế độ vì C2 không báo finding nào. Unit test: 19/19 pass.
+
+## 2026-11-30 — Uyên: ánh xạ tay 25 thay đổi C1, chấm RQ1 (smells.csv) và viết mục II, V, VI
+- 2026-11-30 – Uyên – ánh xạ tay 25 thay đổi C1 (`P0{1,4,5}_C1_mapped.json`) và chạy `score_smells.py score` + `--strict-lines` + `make_tables.py` – C1 (method-level): TP=3, FP=6, FN=0, precision=33,3% (3/9), recall=100,0% (3/3) (`n_unmapped=15`, `n_merged=1`); C1 (`--strict-lines`): TP=1, FP=9, FN=2, precision=10,0% (1/10), recall=33,3% (1/3); C2: TP=0, FP=0, FN=3, recall=0,0%
+- 2026-11-30 – Uyên – hoàn thiện bản nháp mục II (Background & Related Work) và điền số liệu thật cho mục V (Discussion & Threats, 622 từ) và mục VI (Conclusion & Future Work, 214 từ) kèm bảng nguồn số `uyen_numbers_sources.md` – thành công
+
