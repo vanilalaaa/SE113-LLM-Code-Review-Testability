@@ -1,0 +1,22 @@
+[
+  {
+    "code": "OBS-2",
+    "line": 56,
+    "reason": "reembed() bắt try { ... } catch (Exception ex) {} rỗng nuốt lỗi khi lưu embedding"
+  },
+  {
+    "code": "CTL-2",
+    "line": 62,
+    "reason": "backfill() gọi trực tiếp Instant.now() thay vì dùng ClockPort"
+  },
+  {
+    "code": "CTL-1",
+    "line": 77,
+    "reason": "backfill() khởi tạo trực tiếp new ThreadSleepPacingAdapter() bên trong method thay vì inject PacingPort"
+  },
+  {
+    "code": "OBS-3",
+    "line": 102,
+    "reason": "backfill() ghi kết quả chạy ra console bằng System.out.println thay vì qua logger"
+  }
+]

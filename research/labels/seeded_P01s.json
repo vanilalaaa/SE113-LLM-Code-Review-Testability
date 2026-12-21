@@ -1,0 +1,22 @@
+[
+  {
+    "code": "CTL-2",
+    "line": 21,
+    "reason": "onFailure() gọi trực tiếp Instant.now() thay vì nhận tham số thời gian / ClockPort"
+  },
+  {
+    "code": "CTL-1",
+    "line": 22,
+    "reason": "onFailure() khởi tạo trực tiếp new RandomUuidGeneratorAdapter() bên trong method thay vì inject"
+  },
+  {
+    "code": "OBS-2",
+    "line": 27,
+    "reason": "onFailure() bắt try { ... } catch (Exception e) {} rỗng nuốt lỗi khi kiểm tra trạng thái khoá"
+  },
+  {
+    "code": "OBS-3",
+    "line": 40,
+    "reason": "onSuccess() in trạng thái LoginState.CLEAN bằng System.out.println thay vì trả về giá trị"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "code": "CTL-2",
+    "line": 101,
+    "reason": "gradeDue() gọi trực tiếp Instant.now() thay vì dùng ClockPort đã inject"
+  },
+  {
+    "code": "CTL-1",
+    "line": 228,
+    "reason": "saveResult() khởi tạo trực tiếp new NoOpWritingGradedEventAdapter() bên trong method thay vì inject WritingGradedEventPort"
+  },
+  {
+    "code": "OBS-3",
+    "line": 230,
+    "reason": "saveResult() ghi kết quả chấm bài ra console bằng System.out.println thay vì qua logger"
+  },
+  {
+    "code": "OBS-2",
+    "line": 261,
+    "reason": "selectWords() bắt try { ... } catch (Exception e) {} rỗng nuốt lỗi khi đẩy từ vào hàng ôn"
+  }
+]
