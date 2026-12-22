@@ -289,3 +289,13 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
   - `P04s` (17 dòng): 7 dòng thuộc rubric (`CTL-1` STT 2, `OBS-2` STT 3, `OBS-3` STT 4 ở cả 3 run; `CPX-1` STT 5–7 ở run 1 và STT 8 ở run 2; `CTL-2` dòng 62 không có thay đổi nào của C1 xử lý) và 10 dòng `none` (đổi tên lớp/field/biến, `private` hằng, `requireNonNull`, constructor dự phòng).
   - `P05s` (19 dòng): 14 dòng thuộc rubric (`CTL-1` STT 2, `OBS-3` STT 3, `OBS-2` STT 4, `CTL-2` STT 5 ở cả 3 run; `OBS-2` STT 7, 8, 17 cho hẹp `catch`/log fallback ở `zoneOf` và truyền `e` vào `log.error` theo quy ước đợt 1; `CPX-1` STT 10–12, 14–15, 18 cho các mục tách helper) và 5 dòng `none` (đổi tên lớp, guard null đầu `zoneOf`, hằng `DEFAULT_ZONE`, record DTO lồng, `private` hằng, `Optional.isEmpty()`).
 - Chưa sinh `*_mapped.json` để đối chiếu đồng thuận độc lập với phiếu của Uyên trước khi chốt nhãn ánh xạ cuối.
+
+## 2026-12-22 — Uyên + Văn: chốt ánh xạ C1 trên lớp cấy smell (P01s, P04s, P05s)
+- Uyên và Văn gán mã riêng trên cùng bảng bản 2 (44 dòng gộp từ 70 mục của `P0{1,4,5}s_C1_run{1,2,3}_changes.json`): `research/llm/mapping_draft/uyen/` và `research/llm/mapping_draft/van/`.
+- Đồng thuận trước khi chốt: 40/44 theo mã, 43/44 theo nhóm (P01s 8/8 và 8/8; P04s 17/17 và 17/17; P05s 15/19 và 18/19).
+- 4 dòng phải bàn, đều ở P05s; 1 dòng khác nhóm (STT 15, chốt `none`: code run 2 không có thay đổi tương ứng, chỉ tính khi code thật sự đổi). STT 7, 8, 17 (`OBS` / `OBS-2`) chốt `OBS`. Lý do ghi ở `research/llm/mapping_draft/disagreements.md`.
+- Quy tắc a (chốt trước khi chấm): finding CTL/OBS đặt ở dòng thể hiện smell theo quy ước gán nhãn 1 (OBS-2 ở dòng catch, OBS-3 ở dòng println, CTL ở dòng gọi). Chỉ 2 dòng phải đổi so với bảng: P01s STT 3 (21 → 25) và STT 5 (38 → 39).
+- Quy tắc b: các phần tách từ cùng một mục gốc, cùng run, cùng method và cùng nhóm chỉ là một finding, change_id còn lại ghi ở `merged_from` (88 phần → 82 finding; gộp P04s run 1 5a+5b+5c, P04s run 3 5a.1+5a.3, P05s run 1 6b+6c, P05s run 2 6b+6a và 7a.1+7a.2). Tỉ lệ đồng thuận tính trên 44 dòng, trước quy tắc b.
+- Sinh 9 file `research/llm/outputs/P0{1,4,5}s_C1_run{1,2,3}_mapped.json`: đủ 70/70 mục gốc (tính cả `merged_from`), không mục nào thiếu `smell`; `smell` là tên nhóm hoặc `none`, giữ `code`, `change_id`, `method`, `reason`, `line` là số nguyên.
+- 61 thay đổi C1 có trong code nhưng C1 không tự liệt kê (`research/llm/mapping_draft/van/bo_sot.md`) không đưa vào ánh xạ nên không tính.
+- Có dùng trợ lý AI để lập bảng, kiểm tra mã và gợi ý phương án cho 4 dòng bất đồng; mã chốt do Uyên và Văn quyết định.

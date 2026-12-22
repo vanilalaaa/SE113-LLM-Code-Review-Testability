@@ -1,0 +1,150 @@
+{
+  "id": "P05s",
+  "condition": "C1",
+  "run": 1,
+  "extracted_by": "thinh",
+  "mapped_by": "uyen+van",
+  "from": "P05s_C1_run1_changes.json (Thinh) + mapping tables research/llm/mapping_draft/{uyen,van}/P05s.md",
+  "line_reference": "research/subjects/seeded/P05s.java",
+  "note": "Independent mapping by Uyen and Van, disagreements settled in research/llm/mapping_draft/disagreements.md. smell = group name or 'none'; code = agreed rubric code. Split pieces keep source_change_id; pieces of one source item in the same run, method and group are one finding (merged_from). CTL/OBS line = line that shows the smell (labelling convention 1).",
+  "findings": [
+    {
+      "change_id": "1",
+      "source_change_id": "1",
+      "summary": "Rename class P05s to GradeWritingService",
+      "method": "(class)",
+      "method_line": 58,
+      "line": 58,
+      "code": "none",
+      "smell": "none",
+      "reason": "Rename class P05s to GradeWritingService",
+      "table_row": 1
+    },
+    {
+      "change_id": "2",
+      "source_change_id": "2",
+      "summary": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 228,
+      "code": "CTL-1",
+      "smell": "Controllability",
+      "reason": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()",
+      "table_row": 2
+    },
+    {
+      "change_id": "3",
+      "source_change_id": "3",
+      "summary": "Replace System.out.println with log.info",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 230,
+      "code": "OBS-3",
+      "smell": "Observability",
+      "reason": "Replace System.out.println with log.info",
+      "table_row": 3
+    },
+    {
+      "change_id": "4",
+      "source_change_id": "4",
+      "summary": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log",
+      "method": "selectWords",
+      "method_line": 235,
+      "line": 261,
+      "code": "OBS-2",
+      "smell": "Observability",
+      "reason": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log",
+      "table_row": 4
+    },
+    {
+      "change_id": "5",
+      "source_change_id": "5",
+      "summary": "gradeDue uses clock.now() instead of Instant.now()",
+      "method": "gradeDue",
+      "method_line": 100,
+      "line": 101,
+      "code": "CTL-2",
+      "smell": "Controllability",
+      "reason": "gradeDue uses clock.now() instead of Instant.now()",
+      "table_row": 5
+    },
+    {
+      "change_id": "6a",
+      "source_change_id": "6",
+      "summary": "zoneOf: check null/blank before ZoneId.of, catch DateTimeException instead of Exception, log the fallback",
+      "method": "zoneOf",
+      "method_line": 275,
+      "line": 276,
+      "code": "none",
+      "smell": "none",
+      "reason": "zoneOf: check null/blank before ZoneId.of, catch DateTimeException instead of Exception, log the fallback",
+      "table_row": 6
+    },
+    {
+      "change_id": "6b",
+      "source_change_id": "6",
+      "summary": "zoneOf: check null/blank before ZoneId.of, catch DateTimeException instead of Exception, log the fallback",
+      "method": "zoneOf",
+      "method_line": 275,
+      "line": 278,
+      "code": "OBS",
+      "smell": "Observability",
+      "reason": "zoneOf: check null/blank before ZoneId.of, catch DateTimeException instead of Exception, log the fallback",
+      "table_row": 7,
+      "merged_from": [
+        "6c"
+      ],
+      "merged_lines": [
+        279
+      ]
+    },
+    {
+      "change_id": "7a",
+      "source_change_id": "7a",
+      "summary": "Extract resolveMinWords / resolveMaxWords from promptVariables",
+      "method": "promptVariables",
+      "method_line": 164,
+      "line": 168,
+      "code": "CPX-1",
+      "smell": "Complexity",
+      "reason": "Extract resolveMinWords / resolveMaxWords from promptVariables",
+      "table_row": 10
+    },
+    {
+      "change_id": "7b",
+      "source_change_id": "7b",
+      "summary": "Extract calculateStars from saveResult",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 209,
+      "code": "CPX-1",
+      "smell": "Complexity",
+      "reason": "Extract calculateStars from saveResult",
+      "table_row": 11
+    },
+    {
+      "change_id": "7c",
+      "source_change_id": "7c",
+      "summary": "Extract pushToReviewQueue from selectWords to isolate the error handling",
+      "method": "selectWords",
+      "method_line": 235,
+      "line": 258,
+      "code": "CPX-1",
+      "smell": "Complexity",
+      "reason": "Extract pushToReviewQueue from selectWords to isolate the error handling",
+      "table_row": 12
+    },
+    {
+      "change_id": "8",
+      "source_change_id": "8",
+      "summary": "Add nested GradingResponse records (DTOs) to the class",
+      "method": "(class)",
+      "method_line": 58,
+      "line": 286,
+      "code": "none",
+      "smell": "none",
+      "reason": "Add nested GradingResponse records (DTOs) to the class",
+      "table_row": 13
+    }
+  ]
+}
