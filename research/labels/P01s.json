@@ -1,0 +1,32 @@
+{
+  "id": "P01s",
+  "annotator": "seeded",
+  "commit": "f7a1d98",
+  "smells": [
+    {
+      "code": "CTL-2",
+      "line": 20,
+      "reason": "cấy: onFailure() gọi trực tiếp Instant.now() thay vì nhận tham số thời gian / ClockPort",
+      "is_smell": true
+    },
+    {
+      "code": "OBS-2",
+      "line": 25,
+      "reason": "cấy: onFailure() bắt try { ... } catch (Exception e) {} rỗng nuốt lỗi khi kiểm tra trạng thái khoá",
+      "is_smell": true
+    },
+    {
+      "code": "CTL-1",
+      "line": 32,
+      "reason": "cấy: onFailure() khởi tạo trực tiếp new RandomUuidGeneratorAdapter() bên trong method thay vì inject",
+      "is_smell": true
+    },
+    {
+      "code": "OBS-3",
+      "line": 39,
+      "reason": "cấy: onSuccess() in trạng thái LoginState.CLEAN bằng System.out.println thay vì trả về giá trị",
+      "is_smell": true
+    }
+  ],
+  "note": "Bản sao LockoutPolicy (P01) cấy 4 smell (CTL-2, OBS-2, CTL-1, OBS-3); CTL-2 (dòng 20) và CTL-1 (dòng 32) cách nhau 12 dòng. Bản gốc không có smell tự nhiên."
+}

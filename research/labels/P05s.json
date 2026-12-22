@@ -1,0 +1,44 @@
+{
+  "id": "P05s",
+  "annotator": "seeded",
+  "commit": "f7a1d98",
+  "smells": [
+    {
+      "code": "CTL-2",
+      "line": 101,
+      "reason": "cấy: gradeDue() gọi trực tiếp Instant.now() thay vì dùng ClockPort đã inject",
+      "is_smell": true
+    },
+    {
+      "code": "CPX-1",
+      "line": 164,
+      "reason": "tự nhiên (từ bản gốc P05): promptVariables() có 7 nhánh ?: (> 6 nhánh)",
+      "is_smell": true
+    },
+    {
+      "code": "CPX-1",
+      "line": 188,
+      "reason": "tự nhiên (từ bản gốc P05): saveResult() dài > 40 dòng",
+      "is_smell": true
+    },
+    {
+      "code": "CTL-1",
+      "line": 228,
+      "reason": "cấy: saveResult() khởi tạo trực tiếp new NoOpWritingGradedEventAdapter() bên trong method thay vì inject WritingGradedEventPort",
+      "is_smell": true
+    },
+    {
+      "code": "OBS-3",
+      "line": 230,
+      "reason": "cấy: saveResult() ghi kết quả chấm bài ra console bằng System.out.println thay vì qua logger",
+      "is_smell": true
+    },
+    {
+      "code": "OBS-2",
+      "line": 261,
+      "reason": "cấy: selectWords() bắt try { ... } catch (Exception e) {} rỗng nuốt lỗi khi đẩy từ vào hàng ôn",
+      "is_smell": true
+    }
+  ],
+  "note": "Bản sao WritingGradingService (P05) gồm 4 smell cấy (CTL-2, CTL-1, OBS-3, OBS-2) và 2 smell tự nhiên có sẵn từ bản gốc (CPX-1 tại promptVariables dòng 164 và saveResult dòng 188)."
+}
