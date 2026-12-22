@@ -1,6 +1,5 @@
-package research.seeded;
+package com.pela.identity.domain;
 
-import com.pela.identity.domain.LoginState;
 import com.pela.shared.adapter.out.RandomUuidGeneratorAdapter;
 import java.time.Duration;
 import java.time.Instant;
@@ -19,7 +18,6 @@ public record P01s(int maxAttempts, Duration window, Duration lockDuration) {
 
     public LoginState onFailure(LoginState current) {
         Instant now = Instant.now();
-        new RandomUuidGeneratorAdapter().newId();
         try {
             if (current.isLockedAt(now)) {
                 return current;
@@ -31,6 +29,7 @@ public record P01s(int maxAttempts, Duration window, Duration lockDuration) {
         int failures = windowOpen ? current.failedCount() + 1 : 1;
         Instant windowStart = windowOpen ? current.windowStartedAt() : now;
         if (failures >= maxAttempts) {
+            new RandomUuidGeneratorAdapter().newId();
             return new LoginState(0, null, now.plus(lockDuration));
         }
         return new LoginState(failures, windowStart, null);

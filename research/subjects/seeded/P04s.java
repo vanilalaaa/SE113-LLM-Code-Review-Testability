@@ -1,4 +1,4 @@
-package research.seeded;
+package com.pela.rag.application.usecase;
 
 import com.pela.rag.adapter.out.pacing.ThreadSleepPacingAdapter;
 import com.pela.rag.application.port.in.BackfillPromptEmbeddingsUseCase;

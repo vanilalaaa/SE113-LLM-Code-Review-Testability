@@ -1,4 +1,4 @@
-package research.seeded;
+package com.pela.writing.application.usecase;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pela.identity.application.port.in.GetCurrentUserUseCase;
@@ -22,7 +22,6 @@ import com.pela.writing.application.port.out.WritingSubmissionPort.Claimed;
 import com.pela.writing.application.port.out.WritingSubmissionPort.GradedSubmission;
 import com.pela.writing.application.port.out.WritingSubmissionPort.IssueRecord;
 import com.pela.writing.application.port.out.WritingSubmissionPort.SuggestionToSave;
-import com.pela.writing.application.usecase.GradingResponse;
 import com.pela.writing.domain.CefrLevel;
 import com.pela.writing.domain.TextAnalysis;
 import com.pela.writing.domain.TextAnalysis.RepeatedWord;
@@ -65,8 +64,6 @@ public class P05s implements GradeWritingUseCase {
     static final String REPETITION_SETTING = "writing.repetition_min_count";
     static final String VOCAB_MAX_SETTING = "writing.vocab_suggestions_max";
     static final String STAR_BANDS_SETTING = "star.writing_bands";
-    static final int MIN_WORDS = 20;
-    static final int MAX_WORDS = 300;
 
     private static final Logger log = LoggerFactory.getLogger(P05s.class);
 
@@ -81,7 +78,10 @@ public class P05s implements GradeWritingUseCase {
     private final ClockPort clock;
     private final IdGeneratorPort ids;
 
-    public P05s(WritingSubmissionPort submissions, WritingPromptPort prompts, LlmPort llm,
+    public P05s(
+            WritingSubmissionPort submissions,
+            WritingPromptPort prompts,
+            LlmPort llm,
             ContentFilterPort contentFilter, GetCurrentUserUseCase users, VocabularyCatalogUseCase vocabulary,
             ReviewQueueUseCase reviewQueue, SettingsPort settings, ClockPort clock, IdGeneratorPort ids) {
         this.submissions = submissions;
@@ -165,10 +165,10 @@ public class P05s implements GradeWritingUseCase {
             List<RepeatedWord> repeated) {
         WritingPromptPort.BankPrompt prompt = claimed.promptQuestionId() == null ? null
                 : prompts.activePrompt(claimed.promptQuestionId()).orElse(null);
-        int min = prompt != null && prompt.minWords() != null ? Math.max(MIN_WORDS, prompt.minWords())
-                : MIN_WORDS;
-        int max = prompt != null && prompt.maxWords() != null ? Math.min(MAX_WORDS, prompt.maxWords())
-                : MAX_WORDS;
+        int min = prompt != null && prompt.minWords() != null ? Math.max(WritingSubmissionService.MIN_WORDS, prompt.minWords())
+                : WritingSubmissionService.MIN_WORDS;
+        int max = prompt != null && prompt.maxWords() != null ? Math.min(WritingSubmissionService.MAX_WORDS, prompt.maxWords())
+                : WritingSubmissionService.MAX_WORDS;
         Map<String, String> vars = new HashMap<>();
         vars.put("level", learner.cefrLevel() == null ? "unknown (assume A2)" : learner.cefrLevel());
         vars.put("prompt_text", claimed.promptText() == null ? "(free writing, no prompt)" : claimed.promptText());

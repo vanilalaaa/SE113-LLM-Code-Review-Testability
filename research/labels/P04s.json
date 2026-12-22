@@ -1,0 +1,38 @@
+{
+  "id": "P04s",
+  "annotator": "seeded",
+  "commit": "f7a1d98",
+  "smells": [
+    {
+      "code": "OBS-2",
+      "line": 56,
+      "reason": "cấy: reembed() bắt try { ... } catch (Exception ex) {} rỗng nuốt lỗi khi lưu embedding",
+      "is_smell": true
+    },
+    {
+      "code": "CPX-1",
+      "line": 61,
+      "reason": "tự nhiên (từ bản gốc P04): backfill() dài > 40 dòng và có 9 nhánh (> 6 nhánh)",
+      "is_smell": true
+    },
+    {
+      "code": "CTL-2",
+      "line": 62,
+      "reason": "cấy: backfill() gọi trực tiếp Instant.now() thay vì dùng ClockPort",
+      "is_smell": true
+    },
+    {
+      "code": "CTL-1",
+      "line": 77,
+      "reason": "cấy: backfill() khởi tạo trực tiếp new ThreadSleepPacingAdapter() bên trong method thay vì inject PacingPort",
+      "is_smell": true
+    },
+    {
+      "code": "OBS-3",
+      "line": 102,
+      "reason": "cấy: backfill() ghi kết quả chạy ra console bằng System.out.println thay vì qua logger",
+      "is_smell": true
+    }
+  ],
+  "note": "Bản sao PromptEmbeddingService (P04) gồm 4 smell cấy (OBS-2, CTL-2, CTL-1, OBS-3) và 1 smell tự nhiên có sẵn từ bản gốc (CPX-1 tại backfill, dòng 61)."
+}
