@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "id": "P01s",
+    "condition": "C2",
+    "run": 1,
+    "model": "gemini-3.8-flash",
+    "temperature": 0.0,
+    "numbered_lines": false,
+    "file_path": "research/subjects/seeded/P01s.java",
+    "source_sha256": "0e8158b54a0d5095cfda49956eb1d8415aba94a89dc69045b035f9d7a8f2b4a7",
+    "prompt_sha256": "ee7a49100524bfc62660d7485645ffc9cd812bfbd739fa6a9d8e138a292fd478",
+    "csv_row": {
+      "id": "P01s",
+      "source": "PELA-seeded",
+      "project": "pela-backend",
+      "class_fqn": "com.pela.identity.domain.P01s",
+      "file_path": "research/subjects/seeded/P01s.java",
+      "loc": "41",
+      "has_tests": "no",
+      "note": "run=v2; seeded from P01 (4 seeded smells)"
+    },
+    "started_at": "2026-12-22T12:28:36.689429+00:00",
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "ok"
+      }
+    ],
+    "tokens": {
+      "prompt": 1396,
+      "output": 1166
+    },
+    "latency_s": 72.52
+  },
+  "raw": "{\n  \"class_name\": \"P01s\",\n  \"findings\": [\n    {\n      \"code\": \"CTL-2\",\n      \"smell\": \"Controllability\",\n      \"line\": 20,\n      \"reason\": \"Direct call to Instant.now() makes the lockout time calculation non-deterministic and difficult to test deterministically.\",\n      \"suggested_refactor\": \"Inject a java.time.Clock instance via the constructor to allow controlling current time in unit tests.\"\n    },\n    {\n      \"code\": \"OBS-2\",\n      \"smell\": \"Observability\",\n      \"line\": 25,\n      \"reason\": \"Empty catch block swallows Exception without logging or handling it, hiding potential failures during lock checks.\",\n      \"suggested_refactor\": \"Log the exception using a logger to make failures observable.\"\n    },\n    {\n      \"code\": \"CTL-1\",\n      \"smell\": \"Controllability\",\n      \"line\": 32,\n      \"reason\": \"Hard-coded instantiation of RandomUuidGeneratorAdapter via new couples business logic to a concrete generator.\",\n      \"suggested_refactor\": \"Inject RandomUuidGeneratorAdapter via constructor dependency injection so test doubles can be used.\"\n    },\n    {\n      \"code\": \"OBS-3\",\n      \"smell\": \"Observability\",\n      \"line\": 39,\n      \"reason\": \"Direct call to System.out.println bypasses logging frameworks and cannot be easily verified in automated tests.\",\n      \"suggested_refactor\": \"Replace System.out.println with a logger.\"\n    }\n  ],\n  \"refactored_code\": \"package com.pela.identity.domain;\\n\\nimport com.pela.shared.adapter.out.RandomUuidGeneratorAdapter;\\nimport java.time.Clock;\\nimport java.time.Duration;\\nimport java.time.Instant;\\nimport java.util.Objects;\\nimport java.util.logging.Level;\\nimport java.util.logging.Logger;\\n\\n/**\\n * Auth.Login.Lockout (SEC-5): sai {@code maxAttempts} lần liên tiếp trong {@code window} thì khoá\\n * {@code lockDuration}. Đăng nhập đúng thì xoá bộ đếm. Ngưỡng đọc từ system_setting.\\n */\\npublic record P01s(\\n        int maxAttempts,\\n        Duration window,\\n        Duration lockDuration,\\n        Clock clock,\\n        RandomUuidGeneratorAdapter uuidGenerator) {\\n\\n    private static final Logger LOGGER = Logger.getLogger(P01s.class.getName());\\n\\n    public P01s(int maxAttempts, Duration window, Duration lockDuration) {\\n        this(maxAttempts, window, lockDuration, Clock.systemUTC(), new RandomUuidGeneratorAdapter());\\n    }\\n\\n    public P01s {\\n        if (maxAttempts < 1 || window.isNegative() || window.isZero() || lockDuration.isNegative() || lockDuration.isZero()) {\\n            throw new IllegalArgumentException(\\\"Invalid lockout policy\\\");\\n        }\\n        if (clock == null) {\\n            clock = Clock.systemUTC();\\n        }\\n        if (uuidGenerator == null) {\\n            uuidGenerator = new RandomUuidGeneratorAdapter();\\n        }\\n    }\\n\\n    public LoginState onFailure(LoginState current) {\\n        Instant now = clock.instant();\\n        try {\\n            if (current.isLockedAt(now)) {\\n                return current;\\n            }\\n        } catch (Exception e) {\\n            LOGGER.log(Level.WARNING, \\\"Failed to check lock status\\\", e);\\n        }\\n        boolean windowOpen = current.windowStartedAt() != null\\n                && now.isBefore(current.windowStartedAt().plus(window));\\n        int failures = windowOpen ? current.failedCount() + 1 : 1;\\n        Instant windowStart = windowOpen ? current.windowStartedAt() : now;\\n        if (failures >= maxAttempts) {\\n            uuidGenerator.newId();\\n            return new LoginState(0, null, now.plus(lockDuration));\\n        }\\n        return new LoginState(failures, windowStart, null);\\n    }\\n\\n    public void onSuccess() {\\n        LOGGER.info(String.valueOf(LoginState.CLEAN));\\n    }\\n\\n    @Override\\n    public boolean equals(Object o) {\\n        if (this == o) return true;\\n        if (!(o instanceof P01s other)) return false;\\n        return maxAttempts == other.maxAttempts\\n                && Objects.equals(window, other.window)\\n                && Objects.equals(lockDuration, other.lockDuration);\\n    }\\n\\n    @Override\\n    public int hashCode() {\\n        return Objects.hash(maxAttempts, window, lockDuration);\\n    }\\n\\n    @Override\\n    public String toString() {\\n        return \\\"P01s[maxAttempts=\\\" + maxAttempts + \\\", window=\\\" + window + \\\", lockDuration=\\\" + lockDuration + \\\"]\\\";\\n    }\\n}\\n\"\n}",
+  "parsed": {
+    "class_name": "P01s",
+    "findings": [
+      {
+        "code": "CTL-2",
+        "smell": "Controllability",
+        "line": 20,
+        "reason": "Direct call to Instant.now() makes the lockout time calculation non-deterministic and difficult to test deterministically.",
+        "suggested_refactor": "Inject a java.time.Clock instance via the constructor to allow controlling current time in unit tests."
+      },
+      {
+        "code": "OBS-2",
+        "smell": "Observability",
+        "line": 25,
+        "reason": "Empty catch block swallows Exception without logging or handling it, hiding potential failures during lock checks.",
+        "suggested_refactor": "Log the exception using a logger to make failures observable."
+      },
+      {
+        "code": "CTL-1",
+        "smell": "Controllability",
+        "line": 32,
+        "reason": "Hard-coded instantiation of RandomUuidGeneratorAdapter via new couples business logic to a concrete generator.",
+        "suggested_refactor": "Inject RandomUuidGeneratorAdapter via constructor dependency injection so test doubles can be used."
+      },
+      {
+        "code": "OBS-3",
+        "smell": "Observability",
+        "line": 39,
+        "reason": "Direct call to System.out.println bypasses logging frameworks and cannot be easily verified in automated tests.",
+        "suggested_refactor": "Replace System.out.println with a logger."
+      }
+    ],
+    "refactored_code": "package com.pela.identity.domain;\n\nimport com.pela.shared.adapter.out.RandomUuidGeneratorAdapter;\nimport java.time.Clock;\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.Objects;\nimport java.util.logging.Level;\nimport java.util.logging.Logger;\n\n/**\n * Auth.Login.Lockout (SEC-5): sai {@code maxAttempts} lần liên tiếp trong {@code window} thì khoá\n * {@code lockDuration}. Đăng nhập đúng thì xoá bộ đếm. Ngưỡng đọc từ system_setting.\n */\npublic record P01s(\n        int maxAttempts,\n        Duration window,\n        Duration lockDuration,\n        Clock clock,\n        RandomUuidGeneratorAdapter uuidGenerator) {\n\n    private static final Logger LOGGER = Logger.getLogger(P01s.class.getName());\n\n    public P01s(int maxAttempts, Duration window, Duration lockDuration) {\n        this(maxAttempts, window, lockDuration, Clock.systemUTC(), new RandomUuidGeneratorAdapter());\n    }\n\n    public P01s {\n        if (maxAttempts < 1 || window.isNegative() || window.isZero() || lockDuration.isNegative() || lockDuration.isZero()) {\n            throw new IllegalArgumentException(\"Invalid lockout policy\");\n        }\n        if (clock == null) {\n            clock = Clock.systemUTC();\n        }\n        if (uuidGenerator == null) {\n            uuidGenerator = new RandomUuidGeneratorAdapter();\n        }\n    }\n\n    public LoginState onFailure(LoginState current) {\n        Instant now = clock.instant();\n        try {\n            if (current.isLockedAt(now)) {\n                return current;\n            }\n        } catch (Exception e) {\n            LOGGER.log(Level.WARNING, \"Failed to check lock status\", e);\n        }\n        boolean windowOpen = current.windowStartedAt() != null\n                && now.isBefore(current.windowStartedAt().plus(window));\n        int failures = windowOpen ? current.failedCount() + 1 : 1;\n        Instant windowStart = windowOpen ? current.windowStartedAt() : now;\n        if (failures >= maxAttempts) {\n            uuidGenerator.newId();\n            return new LoginState(0, null, now.plus(lockDuration));\n        }\n        return new LoginState(failures, windowStart, null);\n    }\n\n    public void onSuccess() {\n        LOGGER.info(String.valueOf(LoginState.CLEAN));\n    }\n\n    @Override\n    public boolean equals(Object o) {\n        if (this == o) return true;\n        if (!(o instanceof P01s other)) return false;\n        return maxAttempts == other.maxAttempts\n                && Objects.equals(window, other.window)\n                && Objects.equals(lockDuration, other.lockDuration);\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(maxAttempts, window, lockDuration);\n    }\n\n    @Override\n    public String toString() {\n        return \"P01s[maxAttempts=\" + maxAttempts + \", window=\" + window + \", lockDuration=\" + lockDuration + \"]\";\n    }\n}\n"
+  },
+  "errors": [],
+  "status": "OK"
+}

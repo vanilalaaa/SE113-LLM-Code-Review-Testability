@@ -1,0 +1,101 @@
+{
+  "id": "P05s",
+  "condition": "C1",
+  "run": 1,
+  "extracted_by": "thinh",
+  "from": "P05s_C1_run1.json (raw answer, summary of changes)",
+  "line_reference": "research/subjects/seeded/P05s.java",
+  "note": "smell = null: to be mapped by Uyen (+ Van) into a rubric code or 'OTHER' / 'none'; save as P05s_C1_run1_mapped.json.",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Rename class P05s to GradeWritingService",
+      "method": "(class)",
+      "method_line": 58,
+      "line": 58,
+      "smell": null,
+      "reason": "Rename class P05s to GradeWritingService"
+    },
+    {
+      "change_id": "2",
+      "summary": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 228,
+      "smell": null,
+      "reason": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()"
+    },
+    {
+      "change_id": "3",
+      "summary": "Replace System.out.println with log.info",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 230,
+      "smell": null,
+      "reason": "Replace System.out.println with log.info"
+    },
+    {
+      "change_id": "4",
+      "summary": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log",
+      "method": "selectWords",
+      "method_line": 235,
+      "line": 261,
+      "smell": null,
+      "reason": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log"
+    },
+    {
+      "change_id": "5",
+      "summary": "gradeDue uses clock.now() instead of Instant.now()",
+      "method": "gradeDue",
+      "method_line": 100,
+      "line": 101,
+      "smell": null,
+      "reason": "gradeDue uses clock.now() instead of Instant.now()"
+    },
+    {
+      "change_id": "6",
+      "summary": "zoneOf: check null/blank before ZoneId.of, catch DateTimeException instead of Exception, log the fallback",
+      "method": "zoneOf",
+      "method_line": 275,
+      "line": 278,
+      "smell": null,
+      "reason": "zoneOf: check null/blank before ZoneId.of, catch DateTimeException instead of Exception, log the fallback"
+    },
+    {
+      "change_id": "7a",
+      "summary": "Extract resolveMinWords / resolveMaxWords from promptVariables",
+      "method": "promptVariables",
+      "method_line": 164,
+      "line": 168,
+      "smell": null,
+      "reason": "Extract resolveMinWords / resolveMaxWords from promptVariables"
+    },
+    {
+      "change_id": "7b",
+      "summary": "Extract calculateStars from saveResult",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 209,
+      "smell": null,
+      "reason": "Extract calculateStars from saveResult"
+    },
+    {
+      "change_id": "7c",
+      "summary": "Extract pushToReviewQueue from selectWords to isolate the error handling",
+      "method": "selectWords",
+      "method_line": 235,
+      "line": 255,
+      "smell": null,
+      "reason": "Extract pushToReviewQueue from selectWords to isolate the error handling"
+    },
+    {
+      "change_id": "8",
+      "summary": "Add nested GradingResponse records (DTOs) to the class",
+      "method": "(class)",
+      "method_line": 58,
+      "line": 58,
+      "smell": null,
+      "reason": "Add nested GradingResponse records (DTOs) to the class"
+    }
+  ]
+}

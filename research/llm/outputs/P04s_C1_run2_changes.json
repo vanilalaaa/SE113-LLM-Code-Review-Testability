@@ -1,0 +1,65 @@
+{
+  "id": "P04s",
+  "condition": "C1",
+  "run": 2,
+  "extracted_by": "thinh",
+  "from": "P04s_C1_run2.json (raw answer, summary of changes)",
+  "line_reference": "research/subjects/seeded/P04s.java",
+  "note": "smell = null: to be mapped by Uyen (+ Van) into a rubric code or 'OTHER' / 'none'; save as P04s_C1_run2_mapped.json.",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Rename class P04s to WritingPromptEmbeddingService",
+      "method": "(class)",
+      "method_line": 25,
+      "line": 25,
+      "smell": null,
+      "reason": "Rename class P04s to WritingPromptEmbeddingService"
+    },
+    {
+      "change_id": "2",
+      "summary": "Inject ThreadSleepPacingAdapter through the constructor instead of new ThreadSleepPacingAdapter() in the loop",
+      "method": "backfill",
+      "method_line": 61,
+      "line": 77,
+      "smell": null,
+      "reason": "Inject ThreadSleepPacingAdapter through the constructor instead of new ThreadSleepPacingAdapter() in the loop"
+    },
+    {
+      "change_id": "3",
+      "summary": "Replace the empty catch (Exception ex) {} in reembed with an error log and rethrow",
+      "method": "reembed",
+      "method_line": 50,
+      "line": 56,
+      "smell": null,
+      "reason": "Replace the empty catch (Exception ex) {} in reembed with an error log and rethrow"
+    },
+    {
+      "change_id": "4",
+      "summary": "Replace System.out.println with log.info and log the elapsed time Duration.between(startedAt, Instant.now())",
+      "method": "backfill",
+      "method_line": 61,
+      "line": 102,
+      "smell": null,
+      "reason": "Replace System.out.println with log.info and log the elapsed time Duration.between(startedAt, Instant.now())"
+    },
+    {
+      "change_id": "5",
+      "summary": "Extract processCandidate(...) with an enum ProcessStatus from the backfill loop",
+      "method": "backfill",
+      "method_line": 61,
+      "line": 80,
+      "smell": null,
+      "reason": "Extract processCandidate(...) with an enum ProcessStatus from the backfill loop"
+    },
+    {
+      "change_id": "6",
+      "summary": "Objects.requireNonNull on constructor parameters and public method inputs",
+      "method": "P04s (constructor)",
+      "method_line": 37,
+      "line": 37,
+      "smell": null,
+      "reason": "Objects.requireNonNull on constructor parameters and public method inputs"
+    }
+  ]
+}

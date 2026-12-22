@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "id": "P01",
+    "condition": "C2",
+    "run": 3,
+    "model": "gemini-3.8-flash",
+    "temperature": 0.0,
+    "numbered_lines": false,
+    "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+    "source_sha256": "a84edbafbb6c9a368c3c8cbc8b88ec89a50970628bd9da009579b190c18fd80d",
+    "prompt_sha256": "b693b86134c06c541e56a7e69bad3d9f4e50e0c9fc26d80ea94a053b6bba9f37",
+    "csv_row": {
+      "id": "P01",
+      "source": "PELA",
+      "project": "pela-backend",
+      "class_fqn": "com.pela.identity.domain.LockoutPolicy",
+      "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+      "loc": "35",
+      "has_tests": "yes",
+      "note": "run=v1; control; test: LockoutPolicyTest"
+    },
+    "started_at": "2026-12-22T05:51:23.265586+00:00",
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      },
+      {
+        "attempt": 2,
+        "result": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+      },
+      {
+        "attempt": 3,
+        "result": "ok"
+      }
+    ],
+    "tokens": {
+      "prompt": 1339,
+      "output": 414
+    },
+    "latency_s": 131.78
+  },
+  "raw": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"class_name\": \"LockoutPolicy\",\n  \"findings\": [],\n  \"refactored_code\": \"package com.pela.identity.domain;\\n\\nimport java.time.Duration;\\nimport java.time.Instant;\\n\\n/**\\n * Auth.Login.Lockout (SEC-5): sai {@code maxAttempts} lần liên tiếp trong {@code window} thì khoá\\n * {@code lockDuration}. Đăng nhập đúng thì xoá bộ đếm. Ngưỡng đọc từ system_setting.\\n */\\npublic record LockoutPolicy(int maxAttempts, Duration window, Duration lockDuration) {\\n\\n    public LockoutPolicy {\\n        if (maxAttempts < 1 || window.isNegative() || window.isZero() || lockDuration.isNegative() || lockDuration.isZero()) {\\n            throw new IllegalArgumentException(\\\"Invalid lockout policy\\\");\\n        }\\n    }\\n\\n    public LoginState onFailure(LoginState current, Instant now) {\\n        if (current.isLockedAt(now)) {\\n            return current;\\n        }\\n        boolean windowOpen = current.windowStartedAt() != null\\n                && now.isBefore(current.windowStartedAt().plus(window));\\n        int failures = windowOpen ? current.failedCount() + 1 : 1;\\n        Instant windowStart = windowOpen ? current.windowStartedAt() : now;\\n        if (failures >= maxAttempts) {\\n            return new LoginState(0, null, now.plus(lockDuration));\\n        }\\n        return new LoginState(failures, windowStart, null);\\n    }\\n\\n    public LoginState onSuccess() {\\n        return LoginState.CLEAN;\\n    }\\n}\"\n}",
+  "parsed": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "class_name": "LockoutPolicy",
+    "findings": [],
+    "refactored_code": "package com.pela.identity.domain;\n\nimport java.time.Duration;\nimport java.time.Instant;\n\n/**\n * Auth.Login.Lockout (SEC-5): sai {@code maxAttempts} lần liên tiếp trong {@code window} thì khoá\n * {@code lockDuration}. Đăng nhập đúng thì xoá bộ đếm. Ngưỡng đọc từ system_setting.\n */\npublic record LockoutPolicy(int maxAttempts, Duration window, Duration lockDuration) {\n\n    public LockoutPolicy {\n        if (maxAttempts < 1 || window.isNegative() || window.isZero() || lockDuration.isNegative() || lockDuration.isZero()) {\n            throw new IllegalArgumentException(\"Invalid lockout policy\");\n        }\n    }\n\n    public LoginState onFailure(LoginState current, Instant now) {\n        if (current.isLockedAt(now)) {\n            return current;\n        }\n        boolean windowOpen = current.windowStartedAt() != null\n                && now.isBefore(current.windowStartedAt().plus(window));\n        int failures = windowOpen ? current.failedCount() + 1 : 1;\n        Instant windowStart = windowOpen ? current.windowStartedAt() : now;\n        if (failures >= maxAttempts) {\n            return new LoginState(0, null, now.plus(lockDuration));\n        }\n        return new LoginState(failures, windowStart, null);\n    }\n\n    public LoginState onSuccess() {\n        return LoginState.CLEAN;\n    }\n}"
+  },
+  "errors": [],
+  "status": "OK"
+}
