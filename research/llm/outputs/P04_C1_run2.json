@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "id": "P04",
+    "condition": "C1",
+    "run": 2,
+    "model": "gemini-3.8-flash",
+    "temperature": 0.0,
+    "numbered_lines": false,
+    "file_path": "backend/src/main/java/com/pela/rag/application/usecase/PromptEmbeddingService.java",
+    "source_sha256": "5f9016e226a3f62eddea1b521e9da802677ba6fa95ca0d2ef447c6ce2412eeaa",
+    "prompt_sha256": "f6eb10c0e614650819b3749b6b5c53cbf4c33fb08453074906de87fd7483044e",
+    "csv_row": {
+      "id": "P04",
+      "source": "PELA",
+      "project": "pela-backend",
+      "class_fqn": "com.pela.rag.application.usecase.PromptEmbeddingService",
+      "file_path": "backend/src/main/java/com/pela/rag/application/usecase/PromptEmbeddingService.java",
+      "loc": "103",
+      "has_tests": "yes",
+      "note": "run=v1; test: PromptEmbeddingServiceTest"
+    },
+    "started_at": "2026-12-22T05:53:37.048894+00:00",
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+      },
+      {
+        "attempt": 2,
+        "result": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+      },
+      {
+        "attempt": 3,
+        "result": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+      },
+      {
+        "attempt": 4,
+        "result": "ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate"
+      },
+      {
+        "attempt": 5,
+        "result": "ok"
+      }
+    ],
+    "tokens": {
+      "prompt": 1199,
+      "output": 1903
+    },
+    "latency_s": 314.22
+  },
+  "raw": "Here is the refactored version of `PromptEmbeddingService`, followed by a summary of the improvements made.\n\n### Refactored Code\n\n```java\npackage com.pela.rag.application.usecase;\n\nimport com.pela.rag.application.port.in.BackfillPromptEmbeddingsUseCase;\nimport com.pela.rag.application.port.in.EmbedWritingPromptUseCase;\nimport com.pela.rag.application.port.out.PacingPort;\nimport com.pela.rag.application.port.out.WritingPromptVectorPort;\nimport com.pela.rag.application.port.out.WritingPromptVectorPort.BackfillCandidate;\nimport com.pela.shared.application.port.out.AiCallException;\nimport com.pela.shared.application.port.out.EmbeddingPort;\nimport com.pela.shared.application.port.out.EmbeddingPort.TaskType;\nimport com.pela.shared.application.port.out.SettingsPort;\nimport com.pela.shared.domain.exception.NotFoundException;\nimport java.time.Duration;\nimport java.util.HashSet;\nimport java.util.List;\nimport java.util.Objects;\nimport java.util.Set;\nimport java.util.UUID;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\nimport org.springframework.stereotype.Service;\n\n/**\n * BR-14: Embedding for Writing prompts upon Admin save/edit, and batch backfill (EmbedMissingPromptsJob).\n */\n@Service\npublic class PromptEmbeddingService implements EmbedWritingPromptUseCase, BackfillPromptEmbeddingsUseCase {\n\n    private static final Logger log = LoggerFactory.getLogger(PromptEmbeddingService.class);\n\n    static final String MODEL_SETTING = \"ai.model.embedding\";\n    static final String BATCH_SIZE_SETTING = \"rag.embedding.backfill_batch_size\";\n    static final String PAUSE_SETTING = \"rag.embedding.backfill_pause_ms\";\n\n    private final WritingPromptVectorPort prompts;\n    private final EmbeddingPort embedding;\n    private final SettingsPort settings;\n    private final PacingPort pacing;\n\n    public PromptEmbeddingService(\n            WritingPromptVectorPort prompts,\n            EmbeddingPort embedding,\n            SettingsPort settings,\n            PacingPort pacing) {\n        this.prompts = Objects.requireNonNull(prompts, \"prompts port must not be null\");\n        this.embedding = Objects.requireNonNull(embedding, \"embedding port must not be null\");\n        this.settings = Objects.requireNonNull(settings, \"settings port must not be null\");\n        this.pacing = Objects.requireNonNull(pacing, \"pacing port must not be null\");\n    }\n\n    @Override\n    public PromptEmbedding embedForStorage(String promptText) {\n        Objects.requireNonNull(promptText, \"promptText must not be null\");\n        String model = settings.requiredString(MODEL_SETTING);\n        float[] vector = embedding.embed(promptText, TaskType.RETRIEVAL_DOCUMENT);\n        return new PromptEmbedding(vector, model);\n    }\n\n    @Override\n    public void reembed(UUID questionId) {\n        Objects.requireNonNull(questionId, \"questionId must not be null\");\n\n        String text = prompts.promptText(questionId)\n                .orElseThrow(() -> new NotFoundException(\"PROMPT_NOT_FOUND\", \"Writing prompt not found: \" + questionId, null));\n\n        PromptEmbedding promptEmbedding = embedForStorage(text);\n        prompts.storeEmbedding(questionId, promptEmbedding.vector(), promptEmbedding.model());\n    }\n\n    @Override\n    public BackfillResult backfill() {\n        BackfillConfig config = loadBackfillConfig();\n        BackfillTracker tracker = new BackfillTracker();\n        Set<UUID> attempted = new HashSet<>();\n\n        boolean isFirstBatch = true;\n        while (true) {\n            List<BackfillCandidate> batch = prompts.backfillCandidates(config.model(), config.batchSize(), attempted);\n            if (batch.isEmpty()) {\n                break;\n            }\n\n            if (!isFirstBatch) {\n                pacing.pause(config.pauseDuration());\n            }\n            isFirstBatch = false;\n\n            boolean rateLimited = processBatch(batch, config.model(), attempted, tracker);\n            if (rateLimited) {\n                log.warn(\"Prompt embedding backfill stopped by rate limit: {}\", tracker);\n                return tracker.toResult(true);\n            }\n        }\n\n        log.info(\"Prompt embedding backfill completed successfully: {}\", tracker);\n        return tracker.toResult(false);\n    }\n\n    private boolean processBatch(\n            List<BackfillCandidate> batch,\n            String model,\n            Set<UUID> attempted,\n            BackfillTracker tracker) {\n        for (BackfillCandidate candidate : batch) {\n            attempted.add(candidate.questionId());\n\n            float[] vector;\n            try {\n                vector = embedding.embed(candidate.questionText(), TaskType.RETRIEVAL_DOCUMENT);\n            } catch (AiCallException e) {\n                if (e.kind() == AiCallException.Kind.RATE_LIMITED) {\n                    return true; // Signals rate limit encountered\n                }\n                tracker.incrementFailed();\n                log.warn(\"Prompt embedding failed for questionId={}: kind={}\", candidate.questionId(), e.kind(), e);\n                continue;\n            }\n\n            storeCandidateEmbedding(candidate, vector, model, tracker);\n        }\n        return false;\n    }\n\n    private void storeCandidateEmbedding(\n            BackfillCandidate candidate,\n            float[] vector,\n            String model,\n            BackfillTracker tracker) {\n        if (candidate.pendingActivation()) {\n            if (prompts.storeEmbeddingAndActivate(candidate.questionId(), vector, model)) {\n                tracker.incrementActivated();\n            }\n        } else {\n            if (prompts.storeEmbedding(candidate.questionId(), vector, model)) {\n                tracker.incrementReembedded();\n            }\n        }\n    }\n\n    private BackfillConfig loadBackfillConfig() {\n        return new BackfillConfig(\n                settings.requiredString(MODEL_SETTING),\n                settings.requiredInt(BATCH_SIZE_SETTING),\n                Duration.ofMillis(settings.requiredInt(PAUSE_SETTING))\n        );\n    }\n\n    // --- Helper Value Objects ---\n\n    private record BackfillConfig(String model, int batchSize, Duration pauseDuration) {}\n\n    private static final class BackfillTracker {\n        private int reembedded;\n        private int activated;\n        private int failed;\n\n        void incrementReembedded() {\n            reembedded++;\n        }\n\n        void incrementActivated() {\n            activated++;\n        }\n\n        void incrementFailed() {\n            failed++;\n        }\n\n        BackfillResult toResult(boolean rateLimited) {\n            return new BackfillResult(reembedded, activated, failed, rateLimited);\n        }\n\n        @Override\n        public String toString() {\n            return \"reembedded=\" + reembedded + \", activated=\" + activated + \", failed=\" + failed;\n        }\n    }\n}\n```\n\n---\n\n### Key Improvements Made\n\n1. **Decomposed `backfill()` Method (Single Responsibility Principle)**:\n   - Extracted batch processing into `processBatch(...)` and storage handling into `storeCandidateEmbedding(...)`.\n   - The main loop in `backfill()` now clearly reads as high-level orchestration (fetch batch $\\rightarrow$ pace $\\rightarrow$ process batch $\\rightarrow$ stop if rate-limited).\n\n2. **Encapsulated Configuration and State**:\n   - Introduced `BackfillConfig` (a Java record) to group backfill parameters loaded from settings into a single immutable context.\n   - Introduced `BackfillTracker` to encapsulate mutable metrics (`reembedded`, `activated`, `failed`), removing scattered counter mutations and standardizing log output via `toString()`.\n\n3. **Defensive Programming & Fail-Fast**:\n   - Added `Objects.requireNonNull(...)` checks on constructor parameters and input arguments (`questionId`, `promptText`) to catch invalid states immediately.\n   - Enhanced the `NotFoundException` message to include the missing `questionId` to aid debugging.\n\n4. **Improved Logging and Observability**:\n   - Passed the exception `e` into `log.warn(...)` during failures to retain the stack trace for non-rate-limit errors.\n   - Simplified log message strings using `BackfillTracker.toString()`.",
+  "parsed": null,
+  "errors": [],
+  "status": "OK"
+}

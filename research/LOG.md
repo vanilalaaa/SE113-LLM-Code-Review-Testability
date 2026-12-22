@@ -269,3 +269,7 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Giữ một nhãn CTL-1 ở P01s dòng 32 (UUID sinh ra không được dùng) và OBS-3 ở P04s dòng 102.
 - P05s selectWords() sau khi thêm catch: 35 dòng, 3 nhánh, không phải CPX-1.
 - Có dùng agent AI để đối chiếu trước; người duyệt tự đọc và quyết định cuối.
+
+## 2026-12-22 — Thịnh: đợt 2 (lớp cấy smell × C1, C2, C3 × 3 lần; C1, C2 lớp cũ thêm 2 lần)
+- 2026-12-22 – Thịnh – chạy C1, C2 × P01, P04, P05 lần 2–3 (12 lần gọi; 5 lần đầu lỗi 429 hết quota, chạy bù bằng key nhóm) và C1, C2, C3 × P01s, P04s, P05s × 3 lần (27 lần gọi), gemini-3.8-flash, temperature 0 – 38/39 OK, 1 INVALID_OUTPUT (`P04s_C2_run2`: JSON hỏng, không chạy lại theo quy trình)
+- 2026-12-22 – Thịnh – chấm thử `score_smells.py score` (không commit `results/`, phần của Vy): lớp cấy C3 precision 100%, recall 100%/93,3%/93,3% (sót CPX-1@164 của P05s ở lần 2, 3); C2 precision 46–50%, recall 40%, nhưng đúng mã smell và lệch dòng 3–10 trên P04s, P05s do mã gửi không đánh số; C2 vẫn 0/8 CPX-1 tự nhiên; lớp cũ C2 lần 2–3 vẫn 0 finding. C1 chờ Uyên ánh xạ tay (15 file)
