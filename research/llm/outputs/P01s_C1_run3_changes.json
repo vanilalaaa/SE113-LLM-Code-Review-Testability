@@ -1,0 +1,74 @@
+{
+  "id": "P01s",
+  "condition": "C1",
+  "run": 3,
+  "extracted_by": "thinh",
+  "from": "P01s_C1_run3.json (raw answer, summary of changes)",
+  "line_reference": "research/subjects/seeded/P01s.java",
+  "note": "smell = null: to be mapped by Uyen (+ Van) into a rubric code or 'OTHER' / 'none'; save as P01s_C1_run3_mapped.json.",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Rename record P01s to LoginLockoutPolicy",
+      "method": "(class)",
+      "method_line": 11,
+      "line": 11,
+      "smell": null,
+      "reason": "Rename record P01s to LoginLockoutPolicy"
+    },
+    {
+      "change_id": "2",
+      "summary": "Remove import of RandomUuidGeneratorAdapter and the unused call new RandomUuidGeneratorAdapter().newId()",
+      "method": "onFailure",
+      "method_line": 19,
+      "line": 32,
+      "smell": null,
+      "reason": "Remove import of RandomUuidGeneratorAdapter and the unused call new RandomUuidGeneratorAdapter().newId()"
+    },
+    {
+      "change_id": "3",
+      "summary": "Remove the empty try / catch (Exception e) {} around current.isLockedAt(now)",
+      "method": "onFailure",
+      "method_line": 19,
+      "line": 25,
+      "smell": null,
+      "reason": "Remove the empty try / catch (Exception e) {} around current.isLockedAt(now)"
+    },
+    {
+      "change_id": "4",
+      "summary": "Add overload onFailure(LoginState current, Instant now) so the time can be passed in instead of Instant.now()",
+      "method": "onFailure",
+      "method_line": 19,
+      "line": 20,
+      "smell": null,
+      "reason": "Add overload onFailure(LoginState current, Instant now) so the time can be passed in instead of Instant.now()"
+    },
+    {
+      "change_id": "5",
+      "summary": "onSuccess returns LoginState.CLEAN instead of System.out.println(LoginState.CLEAN) (void -> LoginState)",
+      "method": "onSuccess",
+      "method_line": 38,
+      "line": 39,
+      "smell": null,
+      "reason": "onSuccess returns LoginState.CLEAN instead of System.out.println(LoginState.CLEAN) (void -> LoginState)"
+    },
+    {
+      "change_id": "6a",
+      "summary": "Objects.requireNonNull for window and lockDuration",
+      "method": "P01s (constructor)",
+      "method_line": 13,
+      "line": 14,
+      "smell": null,
+      "reason": "Objects.requireNonNull for window and lockDuration"
+    },
+    {
+      "change_id": "6b",
+      "summary": "Split the constructor validation into descriptive error messages per parameter",
+      "method": "P01s (constructor)",
+      "method_line": 13,
+      "line": 14,
+      "smell": null,
+      "reason": "Split the constructor validation into descriptive error messages per parameter"
+    }
+  ]
+}

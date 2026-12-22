@@ -1,0 +1,101 @@
+{
+  "id": "P05s",
+  "condition": "C1",
+  "run": 3,
+  "extracted_by": "thinh",
+  "from": "P05s_C1_run3.json (raw answer, summary of changes)",
+  "line_reference": "research/subjects/seeded/P05s.java",
+  "note": "smell = null: to be mapped by Uyen (+ Van) into a rubric code or 'OTHER' / 'none'; save as P05s_C1_run3_mapped.json.",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Rename class P05s to GradeWritingService",
+      "method": "(class)",
+      "method_line": 58,
+      "line": 58,
+      "smell": null,
+      "reason": "Rename class P05s to GradeWritingService"
+    },
+    {
+      "change_id": "2",
+      "summary": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 228,
+      "smell": null,
+      "reason": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()"
+    },
+    {
+      "change_id": "3",
+      "summary": "Replace System.out.println with log.info",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 230,
+      "smell": null,
+      "reason": "Replace System.out.println with log.info"
+    },
+    {
+      "change_id": "4",
+      "summary": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log",
+      "method": "selectWords",
+      "method_line": 235,
+      "line": 261,
+      "smell": null,
+      "reason": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log"
+    },
+    {
+      "change_id": "5",
+      "summary": "gradeDue uses clock.now() instead of Instant.now()",
+      "method": "gradeDue",
+      "method_line": 100,
+      "line": 101,
+      "smell": null,
+      "reason": "gradeDue uses clock.now() instead of Instant.now()"
+    },
+    {
+      "change_id": "6",
+      "summary": "Pass the exception e to log.error so the stack trace is kept",
+      "method": "gradeOne",
+      "method_line": 107,
+      "line": 130,
+      "smell": null,
+      "reason": "Pass the exception e to log.error so the stack trace is kept"
+    },
+    {
+      "change_id": "7",
+      "summary": "zoneOf: catch ZoneRulesException / IllegalArgumentException instead of Exception, constant DEFAULT_ZONE_ID",
+      "method": "zoneOf",
+      "method_line": 275,
+      "line": 278,
+      "smell": null,
+      "reason": "zoneOf: catch ZoneRulesException / IllegalArgumentException instead of Exception, constant DEFAULT_ZONE_ID"
+    },
+    {
+      "change_id": "8a",
+      "summary": "Rewrite the selectWords loop as .map().toList() with helper buildSuggestion()",
+      "method": "selectWords",
+      "method_line": 235,
+      "line": 255,
+      "smell": null,
+      "reason": "Rewrite the selectWords loop as .map().toList() with helper buildSuggestion()"
+    },
+    {
+      "change_id": "8b",
+      "summary": "Extract loadStarBands() from saveResult",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 209,
+      "smell": null,
+      "reason": "Extract loadStarBands() from saveResult"
+    },
+    {
+      "change_id": "8c",
+      "summary": "Replace claim(...).orElse(null) with Optional handling (isEmpty())",
+      "method": "gradeOne",
+      "method_line": 107,
+      "line": 112,
+      "smell": null,
+      "reason": "Replace claim(...).orElse(null) with Optional handling (isEmpty())"
+    }
+  ]
+}
