@@ -246,3 +246,20 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - File mới: `smells_recall.csv` (recall theo nhóm; smell cấy tách khỏi CPX-1 tự nhiên, phân biệt qua đầu `reason` "cấy:" / "tự nhiên") và `smells_stability.csv` (Jaccard trung bình giữa các cặp lần chạy, cùng quy tắc khớp ±3 dòng / cấp method).
 - C1 chưa ánh xạ hoặc còn mục trống: `PENDING_MAPPING`, không chấm (trước đây dùng tạm file gốc).
 - Chạy `score`, `score --strict-lines`, `make_tables.py`: C1, C2 v1 không đổi. C3 trên lớp cũ: TP 3, FP 0, FN 0 ở cả 3 lần, Jaccard 1,0 (cả hai chế độ khớp). Lớp cấy chưa có output; mới thử bằng output giả lập ngoài repo. Unit test: 25/25 pass.
+
+## 2026-12-22 — Vy: đo hành vi, coverage và mutation cho 9 bản C3 (đợt 1)
+- Script mới `measure_refactor.sh` (chép từng bản đè lên lớp gốc, biên dịch, chạy `pela_baseline.sh`, khôi phục lớp gốc) và `record_behavior.py` (đọc JUnit XML, ghi `behavior.csv`). Lệnh: `research/harness/measure_refactor.sh C3 "1 2 3" P01 P04 P05`, chạy tuần tự. Công cụ như entry 29/11 (Temurin 21.0.13, PIT 1.30.2, `--threads 1`).
+- `backend/` không đổi so với `e9e0a7e` nên dùng lại dòng `original` trong `metrics.csv`, không đo lại.
+- Kết quả: 9/9 biên dịch, 9/9 qua toàn bộ test cũ (condition ghi là `C3_run<k>`):
+  | id | lần | line / branch / mutation / strength | killed/total |
+  |---|---|---|---|
+  | P01 | 1, 2, 3 | 100 / 100 / 100 / 100 (= original) | 18/18 |
+  | P04 | 1 | 94,7 / 87,5 / 100 / 100 | 20/20 |
+  | P04 | 2 | 94,3 / 87,5 / 100 / 100 | 19/19 |
+  | P04 | 3 | 94,8 / 88,9 / 100 / 100 | 22/22 |
+  | P05 | 1 | 96,8 / 100 / 95,7 / 100 | 66/69 |
+  | P05 | 2 | 96,7 / 100 / 95,5 / 100 | 64/67 |
+  | P05 | 3 | 96,6 / 100 / 95,2 / 100 | 59/62 |
+- Mutation P05 tăng 0,6–1,1 điểm là do mẫu số lớn hơn (vẫn 3 mutant no_coverage), không phải test tốt hơn.
+- `make_tables.py`: bảng RQ2 thêm C3 và cột Killed/Total; hình mới `figures/delta_mutation.svg` (Fig. 2). `section4_draft_en.md`: thêm C3 vào IV-A, IV-D, IV-E, IV-F.
+- Lưu ý: prompt C3 viết sau khi biết C2 bỏ sót 3 smell của chính các lớp này (đã ghi vào Threats).

@@ -11,6 +11,7 @@
   paper/tables.tex                bảng LaTeX (booktabs) cho bản IEEE
   paper/figures/baseline.svg      biểu đồ cột baseline PELA (line, branch, mutation)
   paper/figures/delta_<C>.svg     Δ so với original, khi đã có dòng C1/C2 trong metrics.csv
+  paper/figures/delta_mutation.svg  Δmutation của C1, C2, C3; C3 là trung bình các lần chạy đo được (C3_run<k>)
 Mọi ô số đều lấy thẳng từ CSV; "—" là thiếu số đo (xem cột reason trong CSV).
 """
 
@@ -106,18 +107,19 @@ def rq1_table(smells: list[dict]):
 
 
 def rq2_table(metrics: list[dict], behavior: list[dict]):
-    header = ["Lớp", "Điều kiện", "Biên dịch", "Pass test cũ", "ΔLine", "ΔBranch", "ΔMutation"]
+    header = ["Lớp", "Điều kiện", "Biên dịch", "Pass test cũ", "ΔLine", "ΔBranch", "ΔMutation", "Killed/Total"]
     base = {m["id"]: m for m in metrics if m["condition"] == "original"}
     met = {(m["id"], m["condition"]): m for m in metrics}
     beh = {(b["id"], b["condition"]): b for b in behavior}
-    keys = sorted({k for k in list(met) + list(beh) if k[1] in ("C1", "C2")})
+    keys = sorted({k for k in list(met) + list(beh) if k[1] != "original"})
     rows = []
     for sid, cond in keys:
         b, m, o = beh.get((sid, cond), {}), met.get((sid, cond), {}), base.get(sid, {})
         passed = f"{b['tests_passed']}/{b['tests_total']}" if b.get("tests_total") else DASH
         rows.append([f"{sid} {CLASS_NAMES.get(sid, '')}".strip(), cond, b.get("compiles", DASH) or DASH, passed,
                      delta(m.get("line_cov"), o.get("line_cov")), delta(m.get("branch_cov"), o.get("branch_cov")),
-                     delta(m.get("mutation_score"), o.get("mutation_score"))])
+                     delta(m.get("mutation_score"), o.get("mutation_score")),
+                     f"{m['killed']}/{m['total']}" if m.get("total") else DASH])
     return header, rows
 
 
@@ -125,7 +127,8 @@ PALETTE = ["#4269d0", "#efb118", "#3ca951"]  # 3 series, đủ tương phản tr
 
 
 def bar_svg(title: str, groups: list[str], series: list[tuple[str, list[float | None]]],
-            y_min: float = 0.0, y_max: float = 100.0, unit: str = "%") -> str:
+            y_min: float = 0.0, y_max: float = 100.0, unit: str = "%",
+            digits: int = 0) -> str:
     """Biểu đồ cột nhóm, SVG thuần. Giá trị None vẽ thành nhãn "n/a" (không vẽ cột 0)."""
     w, h, ml, mr, mt, mb = 640, 300, 48, 12, 36, 64
     pw, ph = w - ml - mr, h - mt - mb
@@ -155,7 +158,7 @@ def bar_svg(title: str, groups: list[str], series: list[tuple[str, list[float | 
             top, bottom = (y(v), y(max(y_min, 0))) if v >= 0 else (y(0), y(v))
             out.append(f'<rect x="{x:.1f}" y="{top:.1f}" width="{bw - 2:.1f}" height="{max(0.5, bottom - top):.1f}" fill="{PALETTE[si]}"/>')
             ty = top - 3 if v >= 0 else bottom + 11
-            out.append(f'<text x="{x + bw / 2 - 1:.1f}" y="{ty:.1f}" text-anchor="middle" font-size="9">{v:.0f}</text>')
+            out.append(f'<text x="{x + bw / 2 - 1:.1f}" y="{ty:.1f}" text-anchor="middle" font-size="9">{v:.{digits}f}</text>')
         out.append(f'<text x="{ml + gi * gw + gw / 2:.1f}" y="{h - mb + 16}" text-anchor="middle">{g}</text>')
     lx = ml
     for si, (name, _) in enumerate(series):
@@ -164,6 +167,28 @@ def bar_svg(title: str, groups: list[str], series: list[tuple[str, list[float | 
         lx += 14 + 8 * len(name) + 18
     out.append("</svg>")
     return "\n".join(out)
+
+
+def mutation_deltas(metrics: list[dict], sid: str, cond: str) -> list[float]:
+    """Δmutation (điểm %) của mọi lần chạy đã đo của một điều kiện: "C3" gồm cả C3_run1, C3_run2, …"""
+    base = next((m["mutation_score"] for m in metrics if (m["id"], m["condition"]) == (sid, "original")), "")
+    return [(float(m["mutation_score"]) - float(base)) * 100 for m in metrics
+            if base and m["mutation_score"] and m["id"] == sid and m["condition"].split("_run")[0] == cond]
+
+
+def delta_mutation_figure(metrics: list[dict]) -> None:
+    ids = sorted({m["id"] for m in metrics if m["condition"] != "original"})
+    series = []
+    for cond in ("C1", "C2", "C3"):
+        runs = [mutation_deltas(metrics, i, cond) for i in ids]
+        if any(runs):
+            series.append((cond, [sum(r) / len(r) if r else None for r in runs]))
+    if not series:
+        return
+    lim = max([5.0] + [abs(v) for _, vals in series for v in vals if v is not None])
+    (PAPER / "figures" / "delta_mutation.svg").write_text(
+        bar_svg("Δ mutation score so với original (điểm %; C3: trung bình các lần chạy)", ids, series,
+                y_min=-lim, y_max=lim, unit="", digits=1), encoding="utf-8")
 
 
 def num(v: str) -> float | None:
@@ -221,6 +246,7 @@ def main() -> int:
             ("ΔMutation", [d(i, "mutation_score") for i in ids]),
         ], y_min=-lim, y_max=lim, unit="")
         (PAPER / "figures" / f"delta_{cond}.svg").write_text(svg, encoding="utf-8")
+    delta_mutation_figure(metrics)
     print(f"Ghi research/paper/tables.md, tables.tex, figures/ (metrics={len(metrics)}, "
           f"smells={len(smells)}, behavior={len(behavior)} dòng)")
     return 0

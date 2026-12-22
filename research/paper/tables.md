@@ -43,11 +43,20 @@ Nguồn: `research/results/smells.csv`
 
 Nguồn: `research/results/behavior.csv + metrics.csv`
 
-| Lớp | Điều kiện | Biên dịch | Pass test cũ | ΔLine | ΔBranch | ΔMutation |
-|---|---|---|---|---|---|---|
-| P01 LockoutPolicy | C1 | yes | 11/17 | — | — | — |
-| P01 LockoutPolicy | C2 | yes | 17/17 | +0.0 pp | +0.0 pp | +0.0 pp |
-| P04 PromptEmbeddingService | C1 | yes | 7/7 | +1.9 pp | +1.8 pp | -4.5 pp |
-| P04 PromptEmbeddingService | C2 | yes | 7/7 | +0.0 pp | +0.0 pp | +0.0 pp |
-| P05 WritingGradingService | C1 | yes | 24/24 | -3.2 pp | -8.9 pp | -5.3 pp |
-| P05 WritingGradingService | C2 | yes | 24/24 | +0.0 pp | +0.0 pp | +0.0 pp |
+| Lớp | Điều kiện | Biên dịch | Pass test cũ | ΔLine | ΔBranch | ΔMutation | Killed/Total |
+|---|---|---|---|---|---|---|---|
+| P01 LockoutPolicy | C1 | yes | 11/17 | — | — | — | — |
+| P01 LockoutPolicy | C2 | yes | 17/17 | +0.0 pp | +0.0 pp | +0.0 pp | 18/18 |
+| P01 LockoutPolicy | C3_run1 | yes | 17/17 | +0.0 pp | +0.0 pp | +0.0 pp | 18/18 |
+| P01 LockoutPolicy | C3_run2 | yes | 17/17 | +0.0 pp | +0.0 pp | +0.0 pp | 18/18 |
+| P01 LockoutPolicy | C3_run3 | yes | 17/17 | +0.0 pp | +0.0 pp | +0.0 pp | 18/18 |
+| P04 PromptEmbeddingService | C1 | yes | 7/7 | +1.9 pp | +1.8 pp | -4.5 pp | 21/22 |
+| P04 PromptEmbeddingService | C2 | yes | 7/7 | +0.0 pp | +0.0 pp | +0.0 pp | 14/14 |
+| P04 PromptEmbeddingService | C3_run1 | yes | 7/7 | +1.1 pp | +1.8 pp | +0.0 pp | 20/20 |
+| P04 PromptEmbeddingService | C3_run2 | yes | 7/7 | +0.7 pp | +1.8 pp | +0.0 pp | 19/19 |
+| P04 PromptEmbeddingService | C3_run3 | yes | 7/7 | +1.2 pp | +3.2 pp | +0.0 pp | 22/22 |
+| P05 WritingGradingService | C1 | yes | 24/24 | -3.2 pp | -8.9 pp | -5.3 pp | 50/56 |
+| P05 WritingGradingService | C2 | yes | 24/24 | +0.0 pp | +0.0 pp | +0.0 pp | 52/55 |
+| P05 WritingGradingService | C3_run1 | yes | 24/24 | +0.4 pp | +0.0 pp | +1.1 pp | 66/69 |
+| P05 WritingGradingService | C3_run2 | yes | 24/24 | +0.3 pp | +0.0 pp | +1.0 pp | 64/67 |
+| P05 WritingGradingService | C3_run3 | yes | 24/24 | +0.2 pp | +0.0 pp | +0.6 pp | 59/62 |

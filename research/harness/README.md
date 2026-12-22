@@ -92,6 +92,12 @@ class nào thiếu một điều kiện thì cả cặp bị loại. Vì vậy s
 Classpath test lấy qua init script `gradle/print-classpath.init.gradle.kts`, không sửa build file.
 Test bị skip hết (vd. thiếu Docker cho Testcontainers) thì dòng được ghi kèm `reason`, không ghi số 0.
 
+## Đo các bản refactor theo lần chạy — `measure_refactor.sh`
+
+`research/harness/measure_refactor.sh C3 "1 2 3" P01 P04 P05` (Git Bash, gốc repo): với mỗi bản, kiểm tra biên dịch, chạy test
+cũ, đo JaCoCo + PIT, rồi khôi phục lớp gốc. Ghi `results/behavior.csv` và `results/metrics.csv` với condition `C3_run<k>`.
+Đừng sửa `backend/` hay đổi nhánh khi script đang chạy.
+
 ## Chấm smell và sinh bảng
 
 - `python -I research/harness/score_smells.py agreement` — đồng thuận Uyên/Vy (`labels/<id>_uyen.json`, `_vy.json`).
