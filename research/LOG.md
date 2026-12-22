@@ -236,3 +236,7 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - 2026-11-30 – Uyên – ánh xạ tay 25 thay đổi C1 (`P0{1,4,5}_C1_mapped.json`) và chạy `score_smells.py score` + `--strict-lines` + `make_tables.py` – C1 (method-level): TP=3, FP=6, FN=0, precision=33,3% (3/9), recall=100,0% (3/3) (`n_unmapped=15`, `n_merged=1`); C1 (`--strict-lines`): TP=1, FP=9, FN=2, precision=10,0% (1/10), recall=33,3% (1/3); C2: TP=0, FP=0, FN=3, recall=0,0%
 - 2026-11-30 – Uyên – hoàn thiện bản nháp mục II (Background & Related Work) và điền số liệu thật cho mục V (Discussion & Threats, 622 từ) và mục VI (Conclusion & Future Work, 214 từ) kèm bảng nguồn số `uyen_numbers_sources.md` – thành công
 
+
+## 2026-12-22 — Thịnh: prompt C3, tham số lặp/đánh số dòng và đợt 1 (C3 × 3 lớp cũ × 3 lần)
+- 2026-12-22 – Thịnh – thêm `prompts/prompt_c3.txt` (C2 + CPX-1 "dài > 40 dòng HOẶC > 6 nhánh", bỏ vế trộn hạ tầng; mã gửi kèm số dòng) và tham số `--repeat`, `--first-run`, `--number-lines auto|on|off` cho `run_llm_review.py` (auto = chỉ C3 đánh số; prompt C1/C2 trùng hash với v1) – dry-run thành công
+- 2026-12-22 – Thịnh – chạy đợt 1: C3 × P01, P04, P05 × 3 lần (9 lần gọi, gemini-3.8-flash, temperature 0) – 9/9 OK, 0 INVALID_OUTPUT; findings giống nhau ở cả 3 lần: P01 không có, P04 CPX-1@60, P05 CPX-1@163 và CPX-1@187 – khớp đúng mã và dòng với 3/3 nhãn (sơ bộ: precision 3/3, recall 3/3, chưa chạy `score_smells.py`); P01 trả lại mã gốc ở cả 3 lần, mã P04/P05 khác nhau giữa các lần (chưa đo hành vi)
