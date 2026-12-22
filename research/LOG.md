@@ -263,3 +263,9 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Mutation P05 tăng 0,6–1,1 điểm là do mẫu số lớn hơn (vẫn 3 mutant no_coverage), không phải test tốt hơn.
 - `make_tables.py`: bảng RQ2 thêm C3 và cột Killed/Total; hình mới `figures/delta_mutation.svg` (Fig. 2). `section4_draft_en.md`: thêm C3 vào IV-A, IV-D, IV-E, IV-F.
 - Lưu ý: prompt C3 viết sau khi biết C2 bỏ sót 3 smell của chính các lớp này (đã ghi vào Threats).
+
+## 2026-12-22 — Uyên: duyệt chéo nhãn cấy smell (P01s, P04s, P05s)
+- Đọc 12 smell cấy và diff với bản gốc: 12/12 đồng ý. Lần 1 (bc95e03) phát hiện nhãn sai định dạng và thiếu 3 CPX-1 tự nhiên; Văn đã sửa trước khi merge PR #22.
+- Giữ một nhãn CTL-1 ở P01s dòng 32 (UUID sinh ra không được dùng) và OBS-3 ở P04s dòng 102.
+- P05s selectWords() sau khi thêm catch: 35 dòng, 3 nhánh, không phải CPX-1.
+- Có dùng agent AI để đối chiếu trước; người duyệt tự đọc và quyết định cuối.
