@@ -96,11 +96,12 @@ def baseline_table(metrics: list[dict]):
 
 
 def rq1_table(smells: list[dict]):
-    header = ["Lớp", "Điều kiện", "TP", "FP", "FN", "Precision", "Recall"]
+    header = ["Lớp", "Điều kiện", "Lần", "TP", "FP", "FN", "Precision", "Recall", "OTHER"]
     rows = []
     for r in smells:
-        name = "Tổng (micro)" if r["id"] == "ALL" else f"{r['id']} {CLASS_NAMES.get(r['id'], '')}".strip()
-        rows.append([name, r["condition"], r["tp"], r["fp"], r["fn"], pct(r["precision"]), pct(r["recall"])])
+        name = f"Tổng {r['dataset']} (micro, {r['n_classes']} lớp)" if r["id"] == "ALL" else f"{r['id']} {CLASS_NAMES.get(r['id'], '')}".strip()
+        rows.append([name, r["condition"], r["run"], r["tp"], r["fp"], r["fn"], pct(r["precision"]),
+                     pct(r["recall"]), r["n_unmapped"]])
     return header, rows
 
 
@@ -180,7 +181,7 @@ def main() -> int:
     md, tex = ["# Bảng kết quả (sinh tự động từ research/results — không sửa tay)\n"], []
     sections = [
         ("Baseline PELA (condition = original)", "tab:baseline", baseline_table(metrics), "metrics.csv"),
-        ("RQ1 — Phát hiện smell, C1 vs C2", "tab:rq1", rq1_table(smells), "smells.csv"),
+        ("RQ1 — Phát hiện smell, C1, C2, C3 theo từng lần chạy", "tab:rq1", rq1_table(smells), "smells.csv"),
         ("RQ2 — Giữ hành vi và thay đổi độ đo sau refactor", "tab:rq2", rq2_table(metrics, behavior),
          "behavior.csv + metrics.csv"),
     ]

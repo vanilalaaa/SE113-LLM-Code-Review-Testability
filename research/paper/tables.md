@@ -12,20 +12,32 @@ Nguồn: `research/results/metrics.csv`
 | P04 | PromptEmbeddingService | 93.6% | 85.7% | 100.0% | 100.0% | 14/14 |
 | P05 | WritingGradingService | 96.4% | 100.0% | 94.5% | 100.0% | 52/55 |
 
-## RQ1 — Phát hiện smell, C1 vs C2
+## RQ1 — Phát hiện smell, C1, C2, C3 theo từng lần chạy
 
 Nguồn: `research/results/smells.csv`
 
-| Lớp | Điều kiện | TP | FP | FN | Precision | Recall |
-|---|---|---|---|---|---|---|
-| P01 LockoutPolicy | C1 | 0 | 1 | 0 | 0.0% | — |
-| P01 LockoutPolicy | C2 | 0 | 0 | 0 | — | — |
-| P04 PromptEmbeddingService | C1 | 1 | 2 | 0 | 33.3% | 100.0% |
-| P04 PromptEmbeddingService | C2 | 0 | 0 | 1 | — | 0.0% |
-| P05 WritingGradingService | C1 | 2 | 3 | 0 | 40.0% | 100.0% |
-| P05 WritingGradingService | C2 | 0 | 0 | 2 | — | 0.0% |
-| Tổng (micro) | C1 | 3 | 6 | 0 | 33.3% | 100.0% |
-| Tổng (micro) | C2 | 0 | 0 | 3 | — | 0.0% |
+| Lớp | Điều kiện | Lần | TP | FP | FN | Precision | Recall | OTHER |
+|---|---|---|---|---|---|---|---|---|
+| P01 LockoutPolicy | C1 | 1 | 0 | 1 | 0 | 0.0% | — | 5 |
+| P01 LockoutPolicy | C2 | 1 | 0 | 0 | 0 | — | — | 0 |
+| P01 LockoutPolicy | C3 | 1 | 0 | 0 | 0 | — | — | 0 |
+| P01 LockoutPolicy | C3 | 2 | 0 | 0 | 0 | — | — | 0 |
+| P01 LockoutPolicy | C3 | 3 | 0 | 0 | 0 | — | — | 0 |
+| P04 PromptEmbeddingService | C1 | 1 | 1 | 2 | 0 | 33.3% | 100.0% | 3 |
+| P04 PromptEmbeddingService | C2 | 1 | 0 | 0 | 1 | — | 0.0% | 0 |
+| P04 PromptEmbeddingService | C3 | 1 | 1 | 0 | 0 | 100.0% | 100.0% | 0 |
+| P04 PromptEmbeddingService | C3 | 2 | 1 | 0 | 0 | 100.0% | 100.0% | 0 |
+| P04 PromptEmbeddingService | C3 | 3 | 1 | 0 | 0 | 100.0% | 100.0% | 0 |
+| P05 WritingGradingService | C1 | 1 | 2 | 3 | 0 | 40.0% | 100.0% | 7 |
+| P05 WritingGradingService | C2 | 1 | 0 | 0 | 2 | — | 0.0% | 0 |
+| P05 WritingGradingService | C3 | 1 | 2 | 0 | 0 | 100.0% | 100.0% | 0 |
+| P05 WritingGradingService | C3 | 2 | 2 | 0 | 0 | 100.0% | 100.0% | 0 |
+| P05 WritingGradingService | C3 | 3 | 2 | 0 | 0 | 100.0% | 100.0% | 0 |
+| Tổng original (micro, 3 lớp) | C1 | 1 | 3 | 6 | 0 | 33.3% | 100.0% | 15 |
+| Tổng original (micro, 3 lớp) | C2 | 1 | 0 | 0 | 3 | — | 0.0% | 0 |
+| Tổng original (micro, 3 lớp) | C3 | 1 | 3 | 0 | 0 | 100.0% | 100.0% | 0 |
+| Tổng original (micro, 3 lớp) | C3 | 2 | 3 | 0 | 0 | 100.0% | 100.0% | 0 |
+| Tổng original (micro, 3 lớp) | C3 | 3 | 3 | 0 | 0 | 100.0% | 100.0% | 0 |
 
 ## RQ2 — Giữ hành vi và thay đổi độ đo sau refactor
 

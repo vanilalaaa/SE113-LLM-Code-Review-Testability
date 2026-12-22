@@ -2,7 +2,8 @@
 
 Chỉ dùng thư viện chuẩn. Chạy từ gốc repo:
 
-    python -I research/harness/score_smells.py score       # -> research/results/smells.csv (+ smells_detail.csv)
+    python -I research/harness/score_smells.py score       # -> research/results/smells.csv, smells_detail.csv,
+                                                           #    smells_recall.csv, smells_stability.csv
     python -I research/harness/score_smells.py agreement   # -> research/results/label_agreement.csv
 
 Quy tắc khớp (mục 5):
@@ -12,14 +13,30 @@ Quy tắc khớp (mục 5):
   Mỗi nhãn chỉ khớp tối đa 1 finding (khớp 1-1, ưu tiên cặp lệch dòng ít nhất).
   Nhãn có "is_smell": false là ghi chú, không tính vào ground truth.
 
-Nguồn findings của LLM cho lớp <id>, điều kiện <C>:
-  research/llm/outputs/<id>_<C>_mapped.json nếu có (bắt buộc cho C1: danh sách thay đổi đã ánh xạ tay),
-  ngược lại research/llm/outputs/<id>_<C>.json (đầu ra C2 theo output_schema.json).
+Nguồn findings của LLM cho lớp <id>, điều kiện <C>, lần chạy <k> (trong research/llm/outputs/):
+  <id>_<C>_run<k>.json; riêng lần 1 có thể là file không hậu tố <id>_<C>.json (C1, C2 đợt v1). Có cả hai thì
+  dừng và báo lỗi, vì không biết file nào là lần 1.
+  C1 là văn bản tự do nên chỉ chấm file ánh xạ tay <id>_<C>_run<k>_mapped.json (lần 1 cũ: <id>_C1_mapped.json).
+  C1 chưa có file ánh xạ, hoặc còn mục để trống "smell", thì ghi PENDING_MAPPING vào detail và không chấm
+  (không tính là bỏ sót).
   Cả hai dạng: {"findings": [{"smell": ..., "line": ..., "reason": ...}, ...]}, hoặc file bọc của
   research/llm/run_llm_review.py ({"status": "OK", "parsed": {"findings": [...]}, ...}). File bọc có status
   khác OK (API_ERROR, INVALID_OUTPUT, DRY_RUN) thì bỏ qua lớp đó và ghi INVALID_OUTPUT vào detail.
   Nhóm lấy từ "smell", thiếu thì từ "code" (CTL-x/OBS-x/CPX-x).
-  Finding mà "smell" không quy về được nhóm nào (C1: thay đổi ngoài rubric) thì bỏ qua, ghi vào detail.
+  Finding mà "smell" không quy về được nhóm nào (C1: thay đổi ngoài rubric, "none"/"OTHER") không tính là FP;
+  số lượng báo ở cột n_unmapped (cả dòng từng lớp lẫn dòng ALL).
+
+Lớp cấy smell (nhãn có "annotator": "seeded"): mỗi nhãn là smell cấy hoặc smell tự nhiên có sẵn từ bản gốc, đọc
+từ trường "origin" (seeded/natural) nếu có, không thì từ đầu "reason" ("cấy:" / "tự nhiên").
+
+Kết quả của `score`:
+  - smells.csv: mỗi dòng là một (lớp, điều kiện, lần chạy); dòng ALL gộp theo (dataset, điều kiện, lần chạy),
+    lớp cũ (original) và lớp cấy (seeded) không trộn. n_classes < số lớp đã gán nhãn nghĩa là còn thiếu output.
+  - smells_recall.csv: recall theo dataset, nguồn gốc nhãn và nhóm smell. Recall của các smell cấy là các dòng
+    origin=seeded, group=ALL. run=ALL gộp mọi lần chạy.
+  - smells_stability.csv: độ ổn định giữa các lần chạy. Hai lần được so bằng đúng quy tắc khớp ở trên;
+    jaccard = số cặp khớp / số finding khác nhau gộp lại, lấy trung bình mọi cặp lần chạy (hai lần cùng không
+    báo gì = 1). Mục ngoài rubric (n_unmapped) không tham gia.
 
 Khớp theo độ hạt (granularity-aware, mặc định của `score`):
   - Controllability / Observability: cấp dòng, như trên (cùng nhóm, lệch <= 3 dòng).
@@ -39,14 +56,16 @@ import csv
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = ROOT / "research"
 TOLERANCE = 3
 GROUPS = ("Controllability", "Observability", "Complexity")
-CONDITIONS = ("C1", "C2")
+CONDITIONS = ("C1", "C2", "C3")
+ORIGINS = ("seeded", "natural")
 
 
 def to_group(smell: str | None) -> str | None:
@@ -69,10 +88,28 @@ class Item:
     line: int
     raw: str
     reason: str = ""
+    origin: str = "natural"  # chỉ có nghĩa với nhãn: "seeded" (smell cấy) hoặc "natural"
+
+
+def label_origin(path: Path, smell: dict) -> str:
+    """Nguồn gốc một nhãn trong file nhãn của lớp cấy. Không xác định được thì báo lỗi, không đoán."""
+    origin = smell.get("origin")
+    if origin is None:
+        reason = smell.get("reason", "").strip().lower()
+        origin = "seeded" if reason.startswith("cấy") else "natural" if reason.startswith("tự nhiên") else None
+    if origin not in ORIGINS:
+        raise ValueError(f"{path}: dòng {smell.get('line')}: không rõ smell cấy hay tự nhiên "
+                         '(cần "origin", hoặc "reason" bắt đầu bằng "cấy:" / "tự nhiên")')
+    return origin
+
+
+def is_seeded_file(path: Path) -> bool:
+    return json.loads(path.read_text(encoding="utf-8")).get("annotator") == "seeded"
 
 
 def load_labels(path: Path) -> list[Item]:
     data = json.loads(path.read_text(encoding="utf-8"))
+    seeded = data.get("annotator") == "seeded"
     out = []
     for s in data.get("smells", []):
         if s.get("is_smell", True) is False:
@@ -80,12 +117,17 @@ def load_labels(path: Path) -> list[Item]:
         g = to_group(s.get("code"))
         if g is None:
             raise ValueError(f"{path}: mã smell không hợp lệ: {s.get('code')!r}")
-        out.append(Item(g, int(s["line"]), s["code"], s.get("reason", "")))
+        out.append(Item(g, int(s["line"]), s["code"], s.get("reason", ""),
+                        label_origin(path, s) if seeded else "natural"))
     return out
 
 
 class LlmOutputError(Exception):
     """File output LLM không chấm được (gọi API lỗi, JSON sai schema, mới chạy khô)."""
+
+
+class PendingMappingError(Exception):
+    """C1 chưa ánh xạ tay xong nên chưa chấm được."""
 
 
 def load_findings(path: Path) -> tuple[list[Item], list[dict]]:
@@ -217,7 +259,7 @@ def to_method_level(items: list[Item], ranges: list[tuple[int, int]]) -> tuple[l
         if it.group == "Complexity" and it.line >= 0:
             m = enclosing_method_line(ranges, it.line)
             if m is not None:
-                it = Item(it.group, m, it.raw, it.reason)
+                it = replace(it, line=m)
             key = (it.group, it.line)
             if key in seen:
                 dups.append(it)
@@ -258,22 +300,87 @@ def subject_ids() -> list[str]:
     return sorted(p.stem for p in (RESEARCH / "labels").glob("*.json") if "_" not in p.stem)
 
 
-def findings_path(sid: str, cond: str) -> Path | None:
+def run_numbers(sid: str, cond: str) -> list[int]:
+    """Các lần chạy đã có file (output gốc hoặc ánh xạ) của một lớp và điều kiện."""
+    pat = re.compile(rf"{re.escape(sid)}_{re.escape(cond)}(?:_run(\d+))?(?:_mapped)?\.json")
+    found = (pat.fullmatch(p.name) for p in (RESEARCH / "llm" / "outputs").glob("*.json"))
+    return sorted({int(m.group(1) or 1) for m in found if m})
+
+
+def findings_path(sid: str, cond: str, run: int = 1) -> Path | None:
+    """File để chấm; ưu tiên bản ánh xạ tay. Lần 1 nhận cả tên không hậu tố của đợt v1."""
     out = RESEARCH / "llm" / "outputs"
-    for name in (f"{sid}_{cond}_mapped.json", f"{sid}_{cond}.json"):
-        if (out / name).exists():
-            return out / name
+    stems = [f"{sid}_{cond}_run{run}"] + ([f"{sid}_{cond}"] if run == 1 else [])
+    for suffix in ("_mapped.json", ".json"):
+        hits = [out / (stem + suffix) for stem in stems if (out / (stem + suffix)).exists()]
+        if len(hits) > 1:
+            raise SystemExit(f"{sid} {cond}: có cả {hits[0].name} và {hits[1].name}, không rõ file nào là lần chạy 1")
+        if hits:
+            return hits[0]
     return None
 
 
+def load_run(path: Path, cond: str) -> tuple[list[Item], list[dict]]:
+    """Đọc findings của một lần chạy; C1 chỉ nhận file đã ánh xạ tay đầy đủ."""
+    if cond == "C1":
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not path.name.endswith("_mapped.json"):
+            if data.get("status", "OK") != "OK":
+                raise LlmOutputError(f"{path.name}: status={data['status']}, errors={data.get('errors', [])}")
+            raise PendingMappingError(f"{path.name}: chưa có file _mapped.json")
+        blank = sum(1 for f in data.get("findings", []) if not (f.get("smell") or f.get("code")))
+        if blank:
+            raise PendingMappingError(f"{path.name}: còn {blank} mục để trống smell")
+    return load_findings(path)
+
+
+def stability_row(sid: str, cond: str, dataset: str, preds: dict[int, list[Item]], tol: int) -> dict:
+    scores = []
+    for a, b in combinations(preds.values(), 2):
+        pairs, only_b, only_a = match(a, b, tol)
+        union = len(pairs) + len(only_a) + len(only_b)
+        scores.append(len(pairs) / union if union else 1.0)
+    return {"id": sid, "dataset": dataset, "condition": cond, "n_runs": len(preds),
+            "runs": " ".join(map(str, preds)), "n_findings": " ".join(str(len(p)) for p in preds.values()),
+            "identical": "" if not scores else "yes" if min(scores) == 1 else "no",
+            "jaccard": "" if not scores else f"{sum(scores) / len(scores):.4f}"}
+
+
+def recall_rows(hits: list[tuple]) -> list[dict]:
+    """hits: (dataset, origin, group, condition, run, đã phát hiện?) cho mỗi nhãn ở mỗi lần chạy đã chấm."""
+    acc: dict[tuple, list[int]] = {}
+    for dataset, origin, group, cond, run, found in hits:
+        for g in (group, "ALL"):
+            for r in (run, "ALL"):
+                acc.setdefault((dataset, origin, g, cond, r), [0, 0])[0 if found else 1] += 1
+
+    def order(key):
+        dataset, origin, group, cond, run = key
+        return (dataset, ORIGINS.index(origin), cond, (*GROUPS, "ALL").index(group), run == "ALL", str(run).zfill(4))
+
+    return [{"dataset": k[0], "origin": k[1], "group": k[2], "condition": k[3], "run": k[4],
+             "tp": tp, "fn": fn, "n_labels": tp + fn, "recall": ratio(tp, tp + fn)}
+            for k, (tp, fn) in sorted(acc.items(), key=lambda kv: order(kv[0]))]
+
+
+SUM_FIELDS = ("tp", "fp", "fn", "n_labels", "n_findings", "n_unmapped", "n_merged")
+
+
+def write_csv(path: Path, fields: list[str], rows: list[dict]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+
+
 def cmd_score(args) -> int:
-    rows, detail = [], []
-    totals = {c: [0, 0, 0] for c in CONDITIONS}
+    rows, detail, stability, hits = [], [], [], []
     for sid in subject_ids():
         lab = RESEARCH / "labels" / f"{sid}.json"
         if not lab.exists():
             print(f"{sid}: chưa có labels/{sid}.json (nhãn cuối), bỏ qua", file=sys.stderr)
             continue
+        dataset = "seeded" if is_seeded_file(lab) else "original"
         truth = load_labels(lab)
         ranges: list[tuple[int, int]] = []
         if not args.strict_lines:
@@ -284,58 +391,69 @@ def cmd_score(args) -> int:
                 ranges = method_ranges(src)
             truth, _ = to_method_level(truth, ranges)
         for cond in CONDITIONS:
-            fp_path = findings_path(sid, cond)
-            if fp_path is None:
+            runs = run_numbers(sid, cond)
+            if not runs:
                 print(f"{sid} {cond}: chưa có output LLM, bỏ qua", file=sys.stderr)
-                continue
-            if cond == "C1" and not fp_path.name.endswith("_mapped.json"):
-                print(f"{sid} C1: dùng {fp_path.name}; C1 cần file _mapped.json ánh xạ tay", file=sys.stderr)
-            try:
-                pred, skipped = load_findings(fp_path)
-            except LlmOutputError as e:
-                print(f"{sid} {cond}: output LLM không chấm được, bỏ qua ({e})", file=sys.stderr)
-                detail.append([sid, cond, "INVALID_OUTPUT", "", "", "", "", str(e)[:200]])
-                continue
-            dups: list[Item] = []
-            if not args.strict_lines:
-                pred, dups = to_method_level(pred, ranges)
-            pairs, fp, fn = match(truth, pred, args.tolerance)
-            tp = len(pairs)
-            rows.append({"id": sid, "condition": cond, "tp": tp, "fp": len(fp), "fn": len(fn),
-                         "precision": ratio(tp, tp + len(fp)), "recall": ratio(tp, tp + len(fn)),
-                         "n_labels": len(truth), "n_findings": len(pred), "n_unmapped": len(skipped),
-                         "source": fp_path.name, "n_merged": len(dups)})
-            for p in dups:
-                detail.append([sid, cond, "DUPLICATE", p.group, "", p.line, "", p.raw])
-            for c, v in zip(("tp", "fp", "fn"), (tp, len(fp), len(fn))):
-                totals[cond][("tp", "fp", "fn").index(c)] += v
-            for t, p in pairs:
-                detail.append([sid, cond, "TP", t.group, t.line, p.line, t.raw, p.raw])
-            for p in fp:
-                detail.append([sid, cond, "FP", p.group, "", p.line, "", p.raw])
-            for t in fn:
-                detail.append([sid, cond, "FN", t.group, t.line, "", t.raw, ""])
-            for s in skipped:
-                detail.append([sid, cond, "UNMAPPED", "", "", s.get("line", ""), "", s.get("smell", "")])
-    for cond, (tp, fp, fn) in totals.items():
-        if any(r["condition"] == cond for r in rows):
-            rows.append({"id": "ALL", "condition": cond, "tp": tp, "fp": fp, "fn": fn,
-                         "precision": ratio(tp, tp + fp), "recall": ratio(tp, tp + fn),
-                         "n_labels": "", "n_findings": "", "n_unmapped": "", "source": "micro-average"})
+            preds: dict[int, list[Item]] = {}
+            for run in runs:
+                def log(outcome, group="", label_line="", llm_line="", code="", smell="", origin=""):
+                    detail.append({"id": sid, "condition": cond, "outcome": outcome, "group": group,
+                                   "label_line": label_line, "llm_line": llm_line, "label_code": code,
+                                   "llm_smell": smell, "run": run, "origin": origin})
+
+                path = findings_path(sid, cond, run)
+                try:
+                    pred, skipped = load_run(path, cond)
+                except (LlmOutputError, PendingMappingError) as e:
+                    print(f"{sid} {cond} lần {run}: chưa chấm được, bỏ qua ({e})", file=sys.stderr)
+                    log("PENDING_MAPPING" if isinstance(e, PendingMappingError) else "INVALID_OUTPUT",
+                        smell=str(e)[:200])
+                    continue
+                dups: list[Item] = []
+                if not args.strict_lines:
+                    pred, dups = to_method_level(pred, ranges)
+                preds[run] = pred
+                pairs, fp, fn = match(truth, pred, args.tolerance)
+                tp = len(pairs)
+                rows.append({"id": sid, "condition": cond, "tp": tp, "fp": len(fp), "fn": len(fn),
+                             "precision": ratio(tp, tp + len(fp)), "recall": ratio(tp, tp + len(fn)),
+                             "n_labels": len(truth), "n_findings": len(pred), "n_unmapped": len(skipped),
+                             "source": path.name, "n_merged": len(dups), "run": run, "dataset": dataset,
+                             "n_classes": 1})
+                for p in dups:
+                    log("DUPLICATE", p.group, llm_line=p.line, smell=p.raw)
+                for t, p in pairs:
+                    log("TP", t.group, t.line, p.line, t.raw, p.raw, t.origin)
+                    hits.append((dataset, t.origin, t.group, cond, run, True))
+                for p in fp:
+                    log("FP", p.group, llm_line=p.line, smell=p.raw)
+                for t in fn:
+                    log("FN", t.group, t.line, code=t.raw, origin=t.origin)
+                    hits.append((dataset, t.origin, t.group, cond, run, False))
+                for f in skipped:
+                    log("UNMAPPED", llm_line=f.get("line", ""), smell=f.get("smell", ""))
+            if preds:
+                stability.append(stability_row(sid, cond, dataset, preds, args.tolerance))
+    for dataset, cond, run in sorted({(r["dataset"], r["condition"], r["run"]) for r in rows}):
+        part = [r for r in rows if (r["dataset"], r["condition"], r["run"]) == (dataset, cond, run)]
+        s = {k: sum(r[k] for r in part) for k in SUM_FIELDS}
+        rows.append({"id": "ALL", "condition": cond, **s, "precision": ratio(s["tp"], s["tp"] + s["fp"]),
+                     "recall": ratio(s["tp"], s["tp"] + s["fn"]), "source": "micro-average",
+                     "run": run, "dataset": dataset, "n_classes": len(part)})
     res = RESEARCH / "results"
     res.mkdir(parents=True, exist_ok=True)
-    fields = ["id", "condition", "tp", "fp", "fn", "precision", "recall",
-              "n_labels", "n_findings", "n_unmapped", "source", "n_merged"]
     suffix = "_strict" if args.strict_lines else ""
-    with (res / f"smells{suffix}.csv").open("w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
-    with (res / f"smells_detail{suffix}.csv").open("w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["id", "condition", "outcome", "group", "label_line", "llm_line", "label_code", "llm_smell"])
-        w.writerows(detail)
-    print(f"Ghi {len(rows)} dòng vào research/results/smells{suffix}.csv")
+    write_csv(res / f"smells{suffix}.csv",
+              ["id", "condition", "tp", "fp", "fn", "precision", "recall", "n_labels", "n_findings", "n_unmapped",
+               "source", "n_merged", "run", "dataset", "n_classes"], rows)
+    write_csv(res / f"smells_detail{suffix}.csv",
+              ["id", "condition", "outcome", "group", "label_line", "llm_line", "label_code", "llm_smell", "run",
+               "origin"], detail)
+    write_csv(res / f"smells_recall{suffix}.csv",
+              ["dataset", "origin", "group", "condition", "run", "tp", "fn", "n_labels", "recall"], recall_rows(hits))
+    write_csv(res / f"smells_stability{suffix}.csv",
+              ["id", "dataset", "condition", "n_runs", "runs", "n_findings", "identical", "jaccard"], stability)
+    print(f"Ghi {len(rows)} dòng vào research/results/smells{suffix}.csv (kèm _detail, _recall, _stability)")
     return 0
 
 

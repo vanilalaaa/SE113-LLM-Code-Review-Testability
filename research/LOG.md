@@ -240,3 +240,9 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 ## 2026-12-22 — Thịnh: prompt C3, tham số lặp/đánh số dòng và đợt 1 (C3 × 3 lớp cũ × 3 lần)
 - 2026-12-22 – Thịnh – thêm `prompts/prompt_c3.txt` (C2 + CPX-1 "dài > 40 dòng HOẶC > 6 nhánh", bỏ vế trộn hạ tầng; mã gửi kèm số dòng) và tham số `--repeat`, `--first-run`, `--number-lines auto|on|off` cho `run_llm_review.py` (auto = chỉ C3 đánh số; prompt C1/C2 trùng hash với v1) – dry-run thành công
 - 2026-12-22 – Thịnh – chạy đợt 1: C3 × P01, P04, P05 × 3 lần (9 lần gọi, gemini-3.8-flash, temperature 0) – 9/9 OK, 0 INVALID_OUTPUT; findings giống nhau ở cả 3 lần: P01 không có, P04 CPX-1@60, P05 CPX-1@163 và CPX-1@187 – khớp đúng mã và dòng với 3/3 nhãn (sơ bộ: precision 3/3, recall 3/3, chưa chạy `score_smells.py`); P01 trả lại mã gốc ở cả 3 lần, mã P04/P05 khác nhau giữa các lần (chưa đo hành vi)
+
+## 2026-12-22 — Vy: `score_smells.py` chấm nhiều lần chạy, C3 và lớp cấy smell
+- Thêm C3; đọc `<id>_<C>_run<k>.json` và `<id>_C1_run<k>_mapped.json` (lần 1 của C1, C2 trên lớp cũ là file không hậu tố). `smells.csv` có một dòng mỗi lần chạy, dòng ALL tách lớp cũ và lớp cấy, có tổng `n_unmapped` (OTHER của C1, không tính FP).
+- File mới: `smells_recall.csv` (recall theo nhóm; smell cấy tách khỏi CPX-1 tự nhiên, phân biệt qua đầu `reason` "cấy:" / "tự nhiên") và `smells_stability.csv` (Jaccard trung bình giữa các cặp lần chạy, cùng quy tắc khớp ±3 dòng / cấp method).
+- C1 chưa ánh xạ hoặc còn mục trống: `PENDING_MAPPING`, không chấm (trước đây dùng tạm file gốc).
+- Chạy `score`, `score --strict-lines`, `make_tables.py`: C1, C2 v1 không đổi. C3 trên lớp cũ: TP 3, FP 0, FN 0 ở cả 3 lần, Jaccard 1,0 (cả hai chế độ khớp). Lớp cấy chưa có output; mới thử bằng output giả lập ngoài repo. Unit test: 25/25 pass.
