@@ -271,5 +271,13 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Có dùng agent AI để đối chiếu trước; người duyệt tự đọc và quyết định cuối.
 
 ## 2026-12-22 — Thịnh: đợt 2 (lớp cấy smell × C1, C2, C3 × 3 lần; C1, C2 lớp cũ thêm 2 lần)
-- 2026-12-22 – Thịnh – chạy C1, C2 × P01, P04, P05 lần 2–3 (12 lần gọi; 5 lần đầu lỗi 429 hết quota, chạy bù bằng key nhóm) và C1, C2, C3 × P01s, P04s, P05s × 3 lần (27 lần gọi), gemini-3.8-flash, temperature 0 – 38/39 OK, 1 INVALID_OUTPUT (`P04s_C2_run2`: JSON hỏng, không chạy lại theo quy trình)
-- 2026-12-22 – Thịnh – chấm thử `score_smells.py score` (không commit `results/`, phần của Vy): lớp cấy C3 precision 100%, recall 100%/93,3%/93,3% (sót CPX-1@164 của P05s ở lần 2, 3); C2 precision 46–50%, recall 40%, nhưng đúng mã smell và lệch dòng 3–10 trên P04s, P05s do mã gửi không đánh số; C2 vẫn 0/8 CPX-1 tự nhiên; lớp cũ C2 lần 2–3 vẫn 0 finding. C1 chờ Uyên ánh xạ tay (15 file)
+- 2026-12-22 – Thịnh – chạy C1, C2 × P01, P04, P05 lần 2–3 (12 lần gọi; 5 lần đầu lỗi 429 hết quota, chạy bù bằng key nhóm) và C1, C2, C3 × P01s, P04s, P05s × 3 lần (27 lần gọi), gemini-3.8-flash, temperature 0 – 38/39 OK theo định dạng (chưa xét biên dịch), 1 INVALID_OUTPUT (`P04s_C2_run2`: JSON hỏng, không chạy lại theo quy trình)
+- 2026-12-22 – Thịnh – chấm thử `score_smells.py score` (không commit `results/`, phần của Vy):
+  - Lớp cấy, C3: precision 100%, recall 15/15, 14/15, 14/15 (sót CPX-1@164 của P05s ở lần 2, 3).
+  - Lớp cấy, C2: recall 6/15, 4/10, 6/15. Lần 2 không tính P04s (INVALID_OUTPUT); nếu coi là bỏ sót thì 4/15 (26,7%). Lần 3 có 1 TP trùng ngẫu nhiên (OBS-2@231 của P05s, nhãn đúng 261, khớp nhầm OBS-3@230); bỏ TP này thì 5/15 (33,3%).
+  - C2 báo đúng mã smell nhưng lệch dòng vì mã gửi không đánh số: P04s lệch 2–10 dòng, P05s lệch 10–37 dòng (ví dụ `P05s_C2_run2` báo 88, 196, 198, 224; nhãn 101, 228, 230, 261).
+  - CPX-1 tự nhiên với C2: 0/8 theo quy tắc khớp vị trí; 1/8 nếu chỉ xét nhận đúng smell (`P04s_C2_run3` nêu `backfill()` nhưng ghi dòng 57 thay vì 61, bị tính FP + FN).
+  - Lớp cũ, C2 lần 2–3: vẫn 0 finding. C1 chờ Uyên ánh xạ tay (15 file).
+- 2026-12-22 – Thịnh – lưu ý cho bước đo hành vi (theo review của Vy):
+  - C1 đổi tên lớp ở cả 9 bản lớp cấy: P01s → `LoginLockoutPolicy`, P04s → `WritingPromptEmbeddingService`, P05s → `GradeWritingService`; chép đè lên `P0xs.java` sẽ lỗi biên dịch chỉ do tên file.
+  - 3 bản OK định dạng nhưng không biên dịch (javac 21, classpath backend, file đúng tên lớp): `P05s_C3_run1` (`getLogger(P05s)` thiếu `.class` dòng 68; kiểu `GradingResponse.AiIssueResponse` không tồn tại dòng 240), `P04s_C2_run3` (method static `rateLimited()` trùng accessor của record, dòng 134), `P05s_C1_run1` (khai báo record sai cú pháp `int taskAchievement()`, dòng 401). Chưa chạy test hành vi.
