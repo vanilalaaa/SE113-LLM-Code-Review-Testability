@@ -1,0 +1,17 @@
+dataset,origin,group,condition,run,tp,fn,n_labels,recall
+original,natural,Complexity,C1,1,3,0,3,1.0000
+original,natural,Complexity,C1,ALL,3,0,3,1.0000
+original,natural,ALL,C1,1,3,0,3,1.0000
+original,natural,ALL,C1,ALL,3,0,3,1.0000
+original,natural,Complexity,C2,1,0,3,3,0.0000
+original,natural,Complexity,C2,ALL,0,3,3,0.0000
+original,natural,ALL,C2,1,0,3,3,0.0000
+original,natural,ALL,C2,ALL,0,3,3,0.0000
+original,natural,Complexity,C3,1,3,0,3,1.0000
+original,natural,Complexity,C3,2,3,0,3,1.0000
+original,natural,Complexity,C3,3,3,0,3,1.0000
+original,natural,Complexity,C3,ALL,9,0,9,1.0000
+original,natural,ALL,C3,1,3,0,3,1.0000
+original,natural,ALL,C3,2,3,0,3,1.0000
+original,natural,ALL,C3,3,3,0,3,1.0000
+original,natural,ALL,C3,ALL,9,0,9,1.0000

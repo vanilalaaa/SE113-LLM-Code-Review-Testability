@@ -1,10 +1,19 @@
 id,condition,compiles,tests_passed,tests_total,error
 P01,original,yes,17,17,
-P01,C1,yes,11,17,"UT-AUTH-34..39 failed: AssertionFailedError expecting message 'Invalid lockout policy' (C1 changed IllegalArgumentException messages)"
+P01,C1,yes,11,17,UT-AUTH-34..39 failed: AssertionFailedError expecting message 'Invalid lockout policy' (C1 changed IllegalArgumentException messages)
 P01,C2,yes,17,17,
+P01,C3_run1,yes,17,17,
+P01,C3_run2,yes,17,17,
+P01,C3_run3,yes,17,17,
 P04,original,yes,7,7,
 P04,C1,yes,7,7,
 P04,C2,yes,7,7,
+P04,C3_run1,yes,7,7,
+P04,C3_run2,yes,7,7,
+P04,C3_run3,yes,7,7,
 P05,original,yes,24,24,
 P05,C1,yes,24,24,
 P05,C2,yes,24,24,
+P05,C3_run1,yes,24,24,
+P05,C3_run2,yes,24,24,
+P05,C3_run3,yes,24,24,

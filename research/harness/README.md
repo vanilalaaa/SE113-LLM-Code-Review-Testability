@@ -92,11 +92,23 @@ class nào thiếu một điều kiện thì cả cặp bị loại. Vì vậy s
 Classpath test lấy qua init script `gradle/print-classpath.init.gradle.kts`, không sửa build file.
 Test bị skip hết (vd. thiếu Docker cho Testcontainers) thì dòng được ghi kèm `reason`, không ghi số 0.
 
+## Đo các bản refactor theo lần chạy — `measure_refactor.sh`
+
+`research/harness/measure_refactor.sh C3 "1 2 3" P01 P04 P05` (Git Bash, gốc repo): với mỗi bản, kiểm tra biên dịch, chạy test
+cũ, đo JaCoCo + PIT, rồi khôi phục lớp gốc. Ghi `results/behavior.csv` và `results/metrics.csv` với condition `C3_run<k>`.
+Đừng sửa `backend/` hay đổi nhánh khi script đang chạy.
+
 ## Chấm smell và sinh bảng
 
 - `python -I research/harness/score_smells.py agreement` — đồng thuận Uyên/Vy (`labels/<id>_uyen.json`, `_vy.json`).
-- `python -I research/harness/score_smells.py score` — so `labels/<id>.json` với `llm/outputs/<id>_C2.json`
-  và `llm/outputs/<id>_C1_mapped.json` (C1 là văn bản tự do, phải ánh xạ tay sang dạng
-  `{"findings":[{"smell":"OBS-2","line":41,"reason":"..."}]}`).
+- `python -I research/harness/score_smells.py score` — so `labels/<id>.json` với từng lần chạy của C1, C2, C3:
+  - C2, C3: `llm/outputs/<id>_<C>_run<k>.json`; C1: `<id>_C1_run<k>_mapped.json` (văn bản tự do, phải ánh xạ tay sang
+    `{"findings":[{"smell":"OBS-2","line":41,"reason":"..."}]}`, `line` theo đúng file lớp đã gửi cho LLM; mục ngoài
+    rubric ghi `"OTHER"` hoặc `"none"`, không để trống). Lần 1 của C1, C2 trên lớp cũ là file không hậu tố.
+  - `results/smells.csv`: một dòng mỗi lần chạy; `ALL` tách lớp cũ (`original`) và lớp cấy (`seeded`); `n_unmapped` là
+    số mục OTHER (không tính FP). `n_classes` nhỏ hơn 3 nghĩa là còn thiếu output.
+  - `results/smells_recall.csv`: recall theo nhóm smell; 12 smell cấy là các dòng `origin=seeded, group=ALL`.
+  - `results/smells_stability.csv`: độ ổn định giữa các lần chạy (`identical`, `jaccard`).
+  - C1 chưa ánh xạ xong thì ghi `PENDING_MAPPING` trong `smells_detail.csv` và không chấm.
 - `python -I research/harness/make_tables.py` — bảng Markdown/LaTeX và SVG trong `research/paper/`.
 - `results/behavior.csv` (Văn) cần các cột: `id,condition,compiles,tests_passed,tests_total,error`.

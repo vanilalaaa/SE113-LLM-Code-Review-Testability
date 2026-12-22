@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <link rel="stylesheet" type="text/css" href="../style.css">
+</head>
+<body>
+
+
+<h1>LockoutPolicy.java</h1>
+
+<table class="src">
+
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_1'/>
+1
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_1'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>package com.pela.identity.domain;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_2'/>
+2
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_2'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_3'/>
+3
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_3'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.time.Duration;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_4'/>
+4
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_4'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import java.time.Instant;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_5'/>
+5
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_5'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_6'/>
+6
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_6'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>/**</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_7'/>
+7
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_7'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> * Auth.Login.Lockout (SEC-5): sai {@code maxAttempts} l&#7847;n li&#234;n ti&#7871;p trong {@code window} th&#236; kho&#225;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_8'/>
+8
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_8'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> * {@code lockDuration}. &#272;&#259;ng nh&#7853;p &#273;&#250;ng th&#236; xo&#225; b&#7897; &#273;&#7871;m. Ng&#432;&#7905;ng &#273;&#7885;c t&#7915; system_setting.</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_9'/>
+9
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_9'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> */</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_10'/>
+10
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_10'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>public record LockoutPolicy(int maxAttempts, Duration window, Duration lockDuration) {</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_11'/>
+11
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_11'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_12'/>
+12
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_12'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    public LockoutPolicy {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_13'/>
+13
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_13'>6</a>
+<span>
+
+1. &#60;init&#62; : negated conditional &rarr; KILLED<br/>
+
+2. &#60;init&#62; : negated conditional &rarr; KILLED<br/>
+
+3. &#60;init&#62; : negated conditional &rarr; KILLED<br/>
+
+4. &#60;init&#62; : negated conditional &rarr; KILLED<br/>
+
+5. &#60;init&#62; : negated conditional &rarr; KILLED<br/>
+
+6. &#60;init&#62; : changed conditional boundary &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        if (maxAttempts &#60; 1 || window.isNegative() || window.isZero() || lockDuration.isNegative() || lockDuration.isZero()) {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_14'/>
+14
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_14'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>            throw new IllegalArgumentException(&#34;Invalid lockout policy&#34;);</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_15'/>
+15
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_15'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>        }</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_16'/>
+16
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_16'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>    }</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_17'/>
+17
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_17'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_18'/>
+18
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_18'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    public LoginState onFailure(LoginState current, Instant now) {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_19'/>
+19
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_19'>1</a>
+<span>
+
+1. onFailure : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        if (current.isLockedAt(now)) {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_20'/>
+20
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_20'>1</a>
+<span>
+
+1. onFailure : replaced return value with null for com/pela/identity/domain/LockoutPolicy::onFailure &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>            return current;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_21'/>
+21
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_21'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>        }</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_22'/>
+22
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_22'>1</a>
+<span>
+
+1. onFailure : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        boolean windowOpen = current.windowStartedAt() != null</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_23'/>
+23
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_23'>1</a>
+<span>
+
+1. onFailure : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>                &#38;&#38; now.isBefore(current.windowStartedAt().plus(window));</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_24'/>
+24
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_24'>2</a>
+<span>
+
+1. onFailure : Replaced integer addition with subtraction &rarr; KILLED<br/>
+
+2. onFailure : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        int failures = windowOpen ? current.failedCount() + 1 : 1;</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_25'/>
+25
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_25'>1</a>
+<span>
+
+1. onFailure : negated conditional &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        Instant windowStart = windowOpen ? current.windowStartedAt() : now;</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_26'/>
+26
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_26'>2</a>
+<span>
+
+1. onFailure : negated conditional &rarr; KILLED<br/>
+
+2. onFailure : changed conditional boundary &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        if (failures &#62;= maxAttempts) {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_27'/>
+27
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_27'>1</a>
+<span>
+
+1. onFailure : replaced return value with null for com/pela/identity/domain/LockoutPolicy::onFailure &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>            return new LoginState(0, null, now.plus(lockDuration));</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_28'/>
+28
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_28'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>        }</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_29'/>
+29
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_29'>1</a>
+<span>
+
+1. onFailure : replaced return value with null for com/pela/identity/domain/LockoutPolicy::onFailure &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        return new LoginState(failures, windowStart, null);</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_30'/>
+30
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_30'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    }</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_31'/>
+31
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_31'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_32'/>
+32
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_32'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    public LoginState onSuccess() {</span></pre></td></tr>
+
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_33'/>
+33
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_33'>1</a>
+<span>
+
+1. onSuccess : replaced return value with null for com/pela/identity/domain/LockoutPolicy::onSuccess &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>        return LoginState.CLEAN;</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_34'/>
+34
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_34'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    }</span></pre></td></tr>
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@304bb45b_35'/>
+35
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_35'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>}</span></pre></td></tr>
+
+
+
+<tr><td></td><td></td><td><h2>Mutations</h2></td></tr>
+
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_13'>13</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_13'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#3]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#3]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>3.<span><b>3</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#3]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>4.<span><b>4</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#3]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>5.<span><b>5</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#3]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>6.<span><b>6</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:singleAttemptPolicyLocksOnFirstFailure()]</span></span> changed conditional boundary &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_19'>19</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_19'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:cleanStateFirstFailure()]</span></span> negated conditional &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_20'>20</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_20'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:failureWhileLockedKeepsLock()]</span></span> replaced return value with null for com/pela/identity/domain/LockoutPolicy::onFailure &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_22'>22</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_22'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:cleanStateFirstFailure()]</span></span> negated conditional &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_23'>23</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_23'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:fourthFailureWithinWindowDoesNotLock()]</span></span> negated conditional &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_24'>24</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_24'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:fourthFailureWithinWindowDoesNotLock()]</span></span> Replaced integer addition with subtraction &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:fourthFailureWithinWindowDoesNotLock()]</span></span> negated conditional &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_25'>25</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_25'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:cleanStateFirstFailure()]</span></span> negated conditional &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_26'>26</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_26'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:cleanStateFirstFailure()]</span></span> negated conditional &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:singleAttemptPolicyLocksOnFirstFailure()]</span></span> changed conditional boundary &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_27'>27</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_27'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:singleAttemptPolicyLocksOnFirstFailure()]</span></span> replaced return value with null for com/pela/identity/domain/LockoutPolicy::onFailure &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_29'>29</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_29'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onFailure<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:cleanStateFirstFailure()]</span></span> replaced return value with null for com/pela/identity/domain/LockoutPolicy::onFailure &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@304bb45b_33'>33</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@304bb45b_33'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>onSuccess<br/><b>Killed by : </b>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:successClearsEverything()]</span></span> replaced return value with null for com/pela/identity/domain/LockoutPolicy::onSuccess &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+</table>
+
+
+<h2>Active mutators</h2>
+<ul>
+
+<li class='mutator'>CONDITIONALS_BOUNDARY</li>
+
+<li class='mutator'>EMPTY_RETURNS</li>
+
+<li class='mutator'>FALSE_RETURNS</li>
+
+<li class='mutator'>INCREMENTS</li>
+
+<li class='mutator'>INVERT_NEGS</li>
+
+<li class='mutator'>MATH</li>
+
+<li class='mutator'>NEGATE_CONDITIONALS</li>
+
+<li class='mutator'>NULL_RETURNS</li>
+
+<li class='mutator'>PRIMITIVE_RETURNS</li>
+
+<li class='mutator'>TRUE_RETURNS</li>
+
+<li class='mutator'>VOID_METHOD_CALLS</li>
+
+</ul>
+
+<h2>Tests examined</h2>
+<ul>
+<li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:singleAttemptPolicyLocksOnFirstFailure()] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:fifthFailureAtLastSecondOfWindowLocks()] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:fifthFailureWithinWindowLocksFor15Minutes()] (133 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:cleanStateFirstFailure()] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:fourthFailureWithinWindowDoesNotLock()] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:failureAfterWindowStartsNewCount()] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:lockExpiredExactlyAtNowStartsNewWindow()] (1 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#3] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#2] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#5] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#4] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:successClearsEverything()] (0 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#6] (1 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:validPolicyFiveAttempts()] (1 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:validPolicyOneAttempt()] (1 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[test-template:invalidPolicyThrowsIllegalArgument(com.pela.identity.domain.LockoutPolicyTest$InvalidPolicyArgs)]/[test-template-invocation:#1] (14 ms)</li><li>com.pela.identity.domain.LockoutPolicyTest.[engine:junit-jupiter]/[class:com.pela.identity.domain.LockoutPolicyTest]/[method:failureWhileLockedKeepsLock()] (18 ms)</li>
+</ul>
+
+<br/>
+
+Report generated by <a href='https://pitest.org'>PIT</a> 1.30.2 <a href='https://github.com/sponsors/hcoles'>support</a>
+
+</body>
+</html>

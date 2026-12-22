@@ -261,5 +261,108 @@ class EndToEndTest(unittest.TestCase):
             self.assertEqual((s["tp"], s["fp"], s["fn"], s["n_merged"]), ("0", "2", "1", "0"))
 
 
+class MultiRunTest(unittest.TestCase):
+    """Nhiều lần chạy, C3, và lớp cấy smell (smell cấy tách khỏi smell tự nhiên)."""
+
+    def setUp(self):
+        import tempfile
+
+        import score_smells
+        self.mod = score_smells
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.r = Path(tmp.name)
+        (self.r / "labels").mkdir()
+        (self.r / "llm" / "outputs").mkdir(parents=True)
+        old = score_smells.RESEARCH
+        self.addCleanup(setattr, score_smells, "RESEARCH", old)
+        score_smells.RESEARCH = self.r
+
+    def write(self, rel, data):
+        import json
+        (self.r / rel).write_text(json.dumps(data), encoding="utf-8")
+
+    def out(self, name, *findings, **extra):
+        self.write(f"llm/outputs/{name}.json",
+                   {"findings": [{"smell": s, "line": n} for s, n in findings], **extra})
+
+    def seeded_labels(self):
+        self.write("labels/S1s.json", {"annotator": "seeded", "smells": [
+            {"code": "CTL-2", "line": 20, "reason": "cấy: now()"},
+            {"code": "OBS-2", "line": 40, "reason": "cấy: catch rỗng"},
+            {"code": "CPX-1", "line": 60, "reason": "tự nhiên (từ bản gốc)"}]})
+
+    def score(self):
+        self.mod.main(["score"])
+
+    def rows(self, name):
+        import csv
+        with (self.r / "results" / name).open(encoding="utf-8") as fh:
+            return list(csv.DictReader(fh))
+
+    def test_unsuffixed_file_is_run_one_and_runs_are_separate(self):
+        self.write("labels/S1.json", {"smells": [{"code": "CTL-2", "line": 20}]})
+        self.out("S1_C1_mapped", ("CTL-2", 20), ("OTHER", 3), ("none", 4))
+        self.out("S1_C1_run2_mapped", ("OTHER", 3))
+        self.out("S1_C1_changes", ("", 3))
+        self.out("S1_C3_run1", ("CTL-2", 21))
+        self.score()
+        got = {(x["id"], x["condition"], x["run"]): (x["tp"], x["fp"], x["fn"], x["n_unmapped"])
+               for x in self.rows("smells.csv")}
+        want = {("C1", "1"): ("1", "0", "0", "2"), ("C1", "2"): ("0", "0", "1", "1"), ("C3", "1"): ("1", "0", "0", "0")}
+        self.assertEqual(got, {(i, *k): v for i in ("S1", "ALL") for k, v in want.items()})
+
+    def test_c1_without_complete_mapping_is_pending_not_missed(self):
+        self.write("labels/S1.json", {"smells": [{"code": "CTL-2", "line": 20}]})
+        self.out("S1_C1_run1")
+        self.out("S1_C1_run2_mapped", ("CTL-2", 20), ("", 3))
+        self.out("S1_C1_run3", status="API_ERROR")
+        self.score()
+        self.assertEqual(self.rows("smells.csv"), [])
+        self.assertEqual([x["outcome"] for x in self.rows("smells_detail.csv")],
+                         ["PENDING_MAPPING", "PENDING_MAPPING", "INVALID_OUTPUT"])
+
+    def test_two_candidates_for_run_one_stop_the_script(self):
+        self.write("labels/S1.json", {"smells": []})
+        self.out("S1_C2")
+        self.out("S1_C2_run1")
+        with self.assertRaises(SystemExit):
+            self.score()
+
+    def test_seeded_recall_excludes_natural_smells(self):
+        self.seeded_labels()
+        self.write("labels/S1.json", {"smells": [{"code": "CPX-1", "line": 59}]})
+        self.out("S1_C3_run1", ("CPX-1", 59))
+        self.out("S1s_C3_run1", ("CTL-2", 20), ("CPX-1", 60))
+        self.out("S1s_C3_run2", ("CTL-2", 20), ("OBS-2", 40))
+        self.score()
+        rec = {(x["dataset"], x["origin"], x["group"], x["run"]): (x["tp"], x["n_labels"])
+               for x in self.rows("smells_recall.csv")}
+        self.assertEqual(rec[("seeded", "seeded", "ALL", "1")], ("1", "2"))
+        self.assertEqual(rec[("seeded", "seeded", "ALL", "2")], ("2", "2"))
+        self.assertEqual(rec[("seeded", "seeded", "ALL", "ALL")], ("3", "4"))
+        self.assertEqual(rec[("seeded", "seeded", "Observability", "ALL")], ("1", "2"))
+        self.assertEqual(rec[("seeded", "natural", "ALL", "ALL")], ("1", "2"))
+        self.assertEqual(rec[("original", "natural", "ALL", "ALL")], ("1", "1"))
+        totals = {(x["dataset"], x["run"]): x["tp"] for x in self.rows("smells.csv") if x["id"] == "ALL"}
+        self.assertEqual(totals, {("original", "1"): "1", ("seeded", "1"): "2", ("seeded", "2"): "2"})
+
+    def test_unknown_origin_in_seeded_file_is_an_error(self):
+        self.write("labels/S1s.json", {"annotator": "seeded", "smells": [{"code": "CTL-2", "line": 20}]})
+        with self.assertRaises(ValueError):
+            self.score()
+
+    def test_stability_uses_matching_rule(self):
+        self.write("labels/S1.json", {"smells": []})
+        for k, f in enumerate([[("CTL-2", 20)], [("CTL-2", 22)], [("CTL-2", 20), ("OBS-2", 50)]], 1):
+            self.out(f"S1_C3_run{k}", *f)
+            self.out(f"S1_C2_run{k}")
+        self.out("S1_C1_mapped", ("CTL-2", 20))
+        self.score()
+        st = {x["condition"]: (x["n_runs"], x["identical"], x["jaccard"]) for x in self.rows("smells_stability.csv")}
+        self.assertEqual(st, {"C1": ("1", "", ""), "C2": ("3", "yes", "1.0000"),
+                              "C3": ("3", "no", "0.6667")})  # (1 + 1/2 + 1/2) / 3
+
+
 if __name__ == "__main__":
     unittest.main()
