@@ -1,0 +1,144 @@
+{
+  "id": "P05s",
+  "condition": "C1",
+  "run": 2,
+  "extracted_by": "thinh",
+  "mapped_by": "uyen+van",
+  "from": "P05s_C1_run2_changes.json (Thinh) + mapping tables research/llm/mapping_draft/{uyen,van}/P05s.md",
+  "line_reference": "research/subjects/seeded/P05s.java",
+  "note": "Independent mapping by Uyen and Van, disagreements settled in research/llm/mapping_draft/disagreements.md. smell = group name or 'none'; code = agreed rubric code. Split pieces keep source_change_id; pieces of one source item in the same run, method and group are one finding (merged_from). CTL/OBS line = line that shows the smell (labelling convention 1).",
+  "findings": [
+    {
+      "change_id": "1",
+      "source_change_id": "1",
+      "summary": "Rename class P05s to GradeWritingService",
+      "method": "(class)",
+      "method_line": 58,
+      "line": 58,
+      "code": "none",
+      "smell": "none",
+      "reason": "Rename class P05s to GradeWritingService",
+      "table_row": 1
+    },
+    {
+      "change_id": "2",
+      "source_change_id": "2",
+      "summary": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 228,
+      "code": "CTL-1",
+      "smell": "Controllability",
+      "reason": "Inject WritingGradedEventPort through the constructor instead of new NoOpWritingGradedEventAdapter()",
+      "table_row": 2
+    },
+    {
+      "change_id": "3",
+      "source_change_id": "3",
+      "summary": "Replace System.out.println with log.info",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 230,
+      "code": "OBS-3",
+      "smell": "Observability",
+      "reason": "Replace System.out.println with log.info",
+      "table_row": 3
+    },
+    {
+      "change_id": "4",
+      "source_change_id": "4",
+      "summary": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log",
+      "method": "selectWords",
+      "method_line": 235,
+      "line": 261,
+      "code": "OBS-2",
+      "smell": "Observability",
+      "reason": "Replace the empty catch (Exception e) {} when pushing to reviewQueue with a warning log",
+      "table_row": 4
+    },
+    {
+      "change_id": "5",
+      "source_change_id": "5",
+      "summary": "gradeDue uses clock.now() instead of Instant.now()",
+      "method": "gradeDue",
+      "method_line": 100,
+      "line": 101,
+      "code": "CTL-2",
+      "smell": "Controllability",
+      "reason": "gradeDue uses clock.now() instead of Instant.now()",
+      "table_row": 5
+    },
+    {
+      "change_id": "6b",
+      "source_change_id": "6",
+      "summary": "zoneOf: static final DEFAULT_ZONE and null/blank check instead of catch (Exception)",
+      "method": "zoneOf",
+      "method_line": 275,
+      "line": 276,
+      "code": "none",
+      "smell": "none",
+      "reason": "zoneOf: static final DEFAULT_ZONE and null/blank check instead of catch (Exception)",
+      "table_row": 6,
+      "merged_from": [
+        "6a"
+      ],
+      "merged_lines": [
+        279
+      ]
+    },
+    {
+      "change_id": "6c",
+      "source_change_id": "6",
+      "summary": "zoneOf: static final DEFAULT_ZONE and null/blank check instead of catch (Exception)",
+      "method": "zoneOf",
+      "method_line": 275,
+      "line": 278,
+      "code": "OBS",
+      "smell": "Observability",
+      "reason": "zoneOf: static final DEFAULT_ZONE and null/blank check instead of catch (Exception)",
+      "table_row": 7
+    },
+    {
+      "change_id": "7a.1",
+      "source_change_id": "7a",
+      "summary": "Extract the criteria score calculation and AI feedback assembly from saveResult",
+      "method": "saveResult",
+      "method_line": 188,
+      "line": 209,
+      "code": "CPX-1",
+      "smell": "Complexity",
+      "reason": "Extract the criteria score calculation and AI feedback assembly from saveResult",
+      "table_row": 11,
+      "merged_from": [
+        "7a.2"
+      ],
+      "merged_lines": [
+        203
+      ]
+    },
+    {
+      "change_id": "7b",
+      "source_change_id": "7b",
+      "summary": "Extract the LLM prompt variable construction into helpers",
+      "method": "promptVariables",
+      "method_line": 164,
+      "line": 164,
+      "code": "none",
+      "smell": "none",
+      "reason": "Extract the LLM prompt variable construction into helpers",
+      "table_row": 15
+    },
+    {
+      "change_id": "7c",
+      "source_change_id": "7c",
+      "summary": "Group and document configuration keys as constants",
+      "method": "(class)",
+      "method_line": 58,
+      "line": 60,
+      "code": "none",
+      "smell": "none",
+      "reason": "Group and document configuration keys as constants",
+      "table_row": 16
+    }
+  ]
+}
