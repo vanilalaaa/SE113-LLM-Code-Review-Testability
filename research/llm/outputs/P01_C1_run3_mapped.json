@@ -1,0 +1,67 @@
+{
+  "id": "P01",
+  "condition": "C1",
+  "run": 3,
+  "extracted_by": "thinh",
+  "from": "P01_C1_run3.json (raw answer, summary of changes)",
+  "line_reference": "original class (backend source)",
+  "note": "AI-drafted mapping following research/llm/mapping_draft/quy_uoc_cu.md (same granularity as run 1; line and change_id unchanged). Not an independent human mapping.",
+  "mapped_by": "Claude (AI draft)",
+  "review_status": "reviewed by vy (2026-12-23), no changes",
+  "findings": [
+    {
+      "change_id": "1a",
+      "summary": "Objects.requireNonNull on window and lockDuration in the constructor",
+      "method": "LockoutPolicy (constructor)",
+      "method_line": 12,
+      "line": 13,
+      "smell": "none",
+      "reason": "Objects.requireNonNull on window and lockDuration in the constructor"
+    },
+    {
+      "change_id": "1b",
+      "summary": "Null checks for current and now in onFailure",
+      "method": "onFailure",
+      "method_line": 18,
+      "line": 18,
+      "smell": "none",
+      "reason": "Null checks for current and now in onFailure"
+    },
+    {
+      "change_id": "2",
+      "summary": "Replace the generic 'Invalid lockout policy' message with field-specific messages",
+      "method": "LockoutPolicy (constructor)",
+      "method_line": 12,
+      "line": 14,
+      "smell": "none",
+      "reason": "Replace the generic 'Invalid lockout policy' message with field-specific messages"
+    },
+    {
+      "change_id": "3",
+      "summary": "Extract private helper isWithinWindow(Instant, Instant) from onFailure",
+      "method": "onFailure",
+      "method_line": 18,
+      "line": 22,
+      "smell": "Complexity",
+      "reason": "Extract private helper isWithinWindow(Instant, Instant) from onFailure"
+    },
+    {
+      "change_id": "4",
+      "summary": "Rename failures to failureCount and windowOpen to withinWindow",
+      "method": "onFailure",
+      "method_line": 18,
+      "line": 22,
+      "smell": "none",
+      "reason": "Rename failures to failureCount and windowOpen to withinWindow"
+    },
+    {
+      "change_id": "5",
+      "summary": "Add Javadoc with @param / @return tags, keep the SEC-5 reference",
+      "method": "(class)",
+      "method_line": 10,
+      "line": 6,
+      "smell": "none",
+      "reason": "Add Javadoc with @param / @return tags, keep the SEC-5 reference"
+    }
+  ]
+}

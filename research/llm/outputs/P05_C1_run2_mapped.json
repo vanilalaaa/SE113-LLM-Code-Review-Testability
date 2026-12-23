@@ -1,0 +1,85 @@
+{
+  "id": "P05",
+  "condition": "C1",
+  "run": 2,
+  "extracted_by": "thinh",
+  "from": "P05_C1_run2.json (raw answer, summary of changes)",
+  "line_reference": "original class (backend source)",
+  "note": "AI-drafted mapping following research/llm/mapping_draft/quy_uoc_cu.md (same granularity as run 1; line and change_id unchanged). Not an independent human mapping.",
+  "mapped_by": "Claude (AI draft)",
+  "review_status": "reviewed by vy (2026-12-23), no changes",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Add safeList(...) so null issues / rewrites / vocabCandidates lists do not throw",
+      "method": "saveResult",
+      "method_line": 187,
+      "line": 193,
+      "smell": "none",
+      "reason": "Add safeList(...) so null issues / rewrites / vocabCandidates lists do not throw"
+    },
+    {
+      "change_id": "2",
+      "summary": "Split saveResult into buildIssues, buildAiFeedback and calculateStars",
+      "method": "saveResult",
+      "method_line": 187,
+      "line": 187,
+      "smell": "Complexity",
+      "reason": "Split saveResult into buildIssues, buildAiFeedback and calculateStars"
+    },
+    {
+      "change_id": "3a",
+      "summary": "Add .distinct() to candidate words before findCurated / wordsInReviewPool",
+      "method": "selectWords",
+      "method_line": 234,
+      "line": 236,
+      "smell": "none",
+      "reason": "Add .distinct() to candidate words before findCurated / wordsInReviewPool"
+    },
+    {
+      "change_id": "3b",
+      "summary": "Size the SuggestionToSave ArrayList with selected.size()",
+      "method": "selectWords",
+      "method_line": 234,
+      "line": 253,
+      "smell": "none",
+      "reason": "Size the SuggestionToSave ArrayList with selected.size()"
+    },
+    {
+      "change_id": "4",
+      "summary": "zoneOf: constant DEFAULT_ZONE, null/blank check, catch DateTimeException instead of Exception",
+      "method": "zoneOf",
+      "method_line": 270,
+      "line": 273,
+      "smell": "Observability",
+      "reason": "zoneOf: constant DEFAULT_ZONE, null/blank check, catch DateTimeException instead of Exception"
+    },
+    {
+      "change_id": "5a",
+      "summary": "Add log.warn before the retry in callWithOneRetry",
+      "method": "callWithOneRetry",
+      "method_line": 136,
+      "line": 139,
+      "smell": "Observability",
+      "reason": "Add log.warn before the retry in callWithOneRetry"
+    },
+    {
+      "change_id": "5b",
+      "summary": "Pass the exception e to log.error in gradeOne",
+      "method": "gradeOne",
+      "method_line": 106,
+      "line": 129,
+      "smell": "Observability",
+      "reason": "Pass the exception e to log.error in gradeOne"
+    },
+    {
+      "change_id": "6",
+      "summary": "Extract string literals 'auto_added', 'suggested', 'unknown (assume A2)', '(none)' to constants",
+      "method": "(class)",
+      "method_line": 57,
+      "line": 172,
+      "smell": "none",
+      "reason": "Extract string literals 'auto_added', 'suggested', 'unknown (assume A2)', '(none)' to constants"
+    }
+  ]
+}

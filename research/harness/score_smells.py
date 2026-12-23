@@ -33,7 +33,9 @@ Kết quả của `score`:
   - smells.csv: mỗi dòng là một (lớp, điều kiện, lần chạy); dòng ALL gộp theo (dataset, điều kiện, lần chạy),
     lớp cũ (original) và lớp cấy (seeded) không trộn. n_classes < số lớp đã gán nhãn nghĩa là còn thiếu output.
   - smells_recall.csv: recall theo dataset, nguồn gốc nhãn và nhóm smell. Recall của các smell cấy là các dòng
-    origin=seeded, group=ALL. run=ALL gộp mọi lần chạy.
+    origin=seeded, group=ALL. run=ALL gộp mọi lần chạy. Cột tp_code, recall_code là phép kiểm tra độ nhạy: đếm nhãn
+    có đúng mã smell trong câu trả lời, bỏ qua số dòng (cho biết LLM nhận ra smell nhưng ghi sai vị trí). Để trống
+    với C1 vì ánh xạ tay chỉ tới cấp nhóm. Không dùng thay recall chính.
   - smells_stability.csv: độ ổn định giữa các lần chạy. Hai lần được so bằng đúng quy tắc khớp ở trên;
     jaccard = số cặp khớp / số finding khác nhau gộp lại, lấy trung bình mọi cặp lần chạy (hai lần cùng không
     báo gì = 1). Mục ngoài rubric (n_unmapped) không tham gia.
@@ -56,6 +58,7 @@ import csv
 import json
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass, replace
 from itertools import combinations
 from pathlib import Path
@@ -89,6 +92,7 @@ class Item:
     raw: str
     reason: str = ""
     origin: str = "natural"  # chỉ có nghĩa với nhãn: "seeded" (smell cấy) hoặc "natural"
+    code: str = ""  # mã LLM báo (CTL-2, …), chỉ dùng cho recall_code
 
 
 def label_origin(path: Path, smell: dict) -> str:
@@ -146,7 +150,8 @@ def load_findings(path: Path) -> tuple[list[Item], list[dict]]:
             skipped.append(f)
             continue
         line = f.get("line")
-        kept.append(Item(g, -1 if line is None else int(line), f.get("smell", ""), f.get("reason", "")))
+        kept.append(Item(g, -1 if line is None else int(line), f.get("smell", ""), f.get("reason", ""),
+                         code=(f.get("code") or "").strip().upper()))
     return kept, skipped
 
 
@@ -346,21 +351,34 @@ def stability_row(sid: str, cond: str, dataset: str, preds: dict[int, list[Item]
             "jaccard": "" if not scores else f"{sum(scores) / len(scores):.4f}"}
 
 
+def code_hits(truth: list[Item], pred: list[Item]) -> dict[Item, bool]:
+    """Mỗi nhãn: câu trả lời có nêu đúng mã đó không (bỏ qua dòng; mỗi finding dùng cho tối đa 1 nhãn)."""
+    left, out = Counter(p.code for p in pred), {}
+    for t in truth:
+        out[t] = left[t.raw] > 0
+        left[t.raw] -= out[t]
+    return out
+
+
 def recall_rows(hits: list[tuple]) -> list[dict]:
-    """hits: (dataset, origin, group, condition, run, đã phát hiện?) cho mỗi nhãn ở mỗi lần chạy đã chấm."""
+    """hits: (dataset, origin, group, condition, run, đã phát hiện?, đúng mã? hoặc None) cho mỗi nhãn ở mỗi lần chạy đã chấm."""
     acc: dict[tuple, list[int]] = {}
-    for dataset, origin, group, cond, run, found in hits:
+    for dataset, origin, group, cond, run, found, by_code in hits:
         for g in (group, "ALL"):
             for r in (run, "ALL"):
-                acc.setdefault((dataset, origin, g, cond, r), [0, 0])[0 if found else 1] += 1
+                a = acc.setdefault((dataset, origin, g, cond, r), [0, 0, 0])
+                a[0 if found else 1] += 1
+                a[2] += bool(by_code)
 
     def order(key):
         dataset, origin, group, cond, run = key
         return (dataset, ORIGINS.index(origin), cond, (*GROUPS, "ALL").index(group), run == "ALL", str(run).zfill(4))
 
     return [{"dataset": k[0], "origin": k[1], "group": k[2], "condition": k[3], "run": k[4],
-             "tp": tp, "fn": fn, "n_labels": tp + fn, "recall": ratio(tp, tp + fn)}
-            for k, (tp, fn) in sorted(acc.items(), key=lambda kv: order(kv[0]))]
+             "tp": tp, "fn": fn, "n_labels": tp + fn, "recall": ratio(tp, tp + fn),
+             "tp_code": "" if k[3] == "C1" else by_code,
+             "recall_code": "" if k[3] == "C1" else ratio(by_code, tp + fn)}
+            for k, (tp, fn, by_code) in sorted(acc.items(), key=lambda kv: order(kv[0]))]
 
 
 SUM_FIELDS = ("tp", "fp", "fn", "n_labels", "n_findings", "n_unmapped", "n_merged")
@@ -409,6 +427,7 @@ def cmd_score(args) -> int:
                     log("PENDING_MAPPING" if isinstance(e, PendingMappingError) else "INVALID_OUTPUT",
                         smell=str(e)[:200])
                     continue
+                by_code = code_hits(truth, pred) if cond != "C1" else {}
                 dups: list[Item] = []
                 if not args.strict_lines:
                     pred, dups = to_method_level(pred, ranges)
@@ -424,12 +443,12 @@ def cmd_score(args) -> int:
                     log("DUPLICATE", p.group, llm_line=p.line, smell=p.raw)
                 for t, p in pairs:
                     log("TP", t.group, t.line, p.line, t.raw, p.raw, t.origin)
-                    hits.append((dataset, t.origin, t.group, cond, run, True))
+                    hits.append((dataset, t.origin, t.group, cond, run, True, by_code.get(t)))
                 for p in fp:
                     log("FP", p.group, llm_line=p.line, smell=p.raw)
                 for t in fn:
                     log("FN", t.group, t.line, code=t.raw, origin=t.origin)
-                    hits.append((dataset, t.origin, t.group, cond, run, False))
+                    hits.append((dataset, t.origin, t.group, cond, run, False, by_code.get(t)))
                 for f in skipped:
                     log("UNMAPPED", llm_line=f.get("line", ""), smell=f.get("smell", ""))
             if preds:
@@ -450,7 +469,8 @@ def cmd_score(args) -> int:
               ["id", "condition", "outcome", "group", "label_line", "llm_line", "label_code", "llm_smell", "run",
                "origin"], detail)
     write_csv(res / f"smells_recall{suffix}.csv",
-              ["dataset", "origin", "group", "condition", "run", "tp", "fn", "n_labels", "recall"], recall_rows(hits))
+              ["dataset", "origin", "group", "condition", "run", "tp", "fn", "n_labels", "recall", "tp_code",
+               "recall_code"], recall_rows(hits))
     write_csv(res / f"smells_stability{suffix}.csv",
               ["id", "dataset", "condition", "n_runs", "runs", "n_findings", "identical", "jaccard"], stability)
     print(f"Ghi {len(rows)} dòng vào research/results/smells{suffix}.csv (kèm _detail, _recall, _stability)")
