@@ -299,3 +299,28 @@ git sha của code đầu vào, đường dẫn kết quả, và bất thường
 - Sinh 9 file `research/llm/outputs/P0{1,4,5}s_C1_run{1,2,3}_mapped.json`: đủ 70/70 mục gốc (tính cả `merged_from`), không mục nào thiếu `smell`; `smell` là tên nhóm hoặc `none`, giữ `code`, `change_id`, `method`, `reason`, `line` là số nguyên.
 - 61 thay đổi C1 có trong code nhưng C1 không tự liệt kê (`research/llm/mapping_draft/van/bo_sot.md`) không đưa vào ánh xạ nên không tính.
 - Có dùng trợ lý AI để lập bảng, kiểm tra mã và gợi ý phương án cho 4 dòng bất đồng; mã chốt do Uyên và Văn quyết định.
+
+## 2026-12-22 — Vy: chấm đợt 2 (C2, C3 trên lớp cấy; C2 lần 2–3 trên lớp cũ)
+- Lệnh: `score_smells.py score`, `score --strict-lines`, `make_tables.py` trên develop `915bdf7`. Unit test 26/26 pass.
+- Lớp cấy, 12 smell cấy (recall lần 1 / 2 / 3): C3 12/12, 12/12, 12/12; C2 6/12, 4/8, 6/12 (lần 2 không có `P04s_C2_run2`, INVALID_OUTPUT; coi là bỏ sót thì 4/12).
+- Lớp cấy, 3 CPX-1 tự nhiên: C3 3/3, 2/3, 2/3 (sót `promptVariables()` của P05s); C2 0/3, 0/2, 0/3.
+- Lớp cấy, FP: C3 0 ở cả 3 lần; C2 6, 4, 7. Khớp với lần chấm thử của Thịnh.
+- Thêm cột `tp_code`, `recall_code` trong `smells_recall.csv` (đúng mã, bỏ qua dòng; chỉ là phép kiểm tra độ nhạy): C2 nêu đúng mã 32/32 smell cấy ở các lần chấm được, nên recall 50% chủ yếu do ghi sai dòng (mã gửi cho C2 không đánh số dòng). CPX-1 tự nhiên: C2 chỉ 1/8.
+- Độ ổn định (Jaccard): C3 1,0 ở 5 lớp, 0,89 ở P05s; C2 1,0 ở lớp cũ và P01s, 0,80 ở P04s (2 lần), 0,25 ở P05s. `smells_strict.csv` của lớp cấy giống `smells.csv`.
+- `make_tables.py` thêm bảng recall lớp cấy (bảng VII) và bảng độ ổn định; `section4_draft_en.md` thêm phần lớp cấy.
+- C1 chưa chấm ở bước này (chờ ánh xạ), xem mục 23/12 bên dưới.
+
+## 2026-12-23 — Vy: chấm C1 trên lớp cấy
+- Dùng 9 file `P0{1,4,5}s_C1_run{1,2,3}_mapped.json` của Uyên + Văn (PR #27, develop `f0c737a`). Lệnh như entry trước. Số C2, C3 không đổi.
+- Smell cấy: 11/12 ở cả 3 lần (luôn sót CTL-2 dòng 62 của P04s). CPX-1 tự nhiên: 3/3, 2/3, 1/3.
+- Mọi nhãn (TP/FP/FN): 14/2/1, 13/1/2, 12/3/3 → precision 87,5 / 92,9 / 80,0%, recall 93,3 / 86,7 / 80,0%. `n_unmapped`: 12, 12, 13.
+- `--strict-lines`: recall 11/15 ở cả 3 lần; precision 68,8 / 78,6 / 73,3%.
+- Jaccard: P01s 1,0; P04s 0,83; P05s 0,76.
+- Lưu ý khi so sánh: dòng của C1 do người ánh xạ đặt, dòng của C2 do LLM tự báo, nên không so trực tiếp recall C1 với C2 (đã ghi trong bài).
+- 6 file ánh xạ C1 lần 2–3 trên lớp cũ: xem entry dưới.
+
+## 2026-12-23 — Vy: ánh xạ (bản nháp do AI) và chấm C1 lần 2–3 trên lớp cũ
+- 39 mục của `P0{1,4,5}_C1_run{2,3}_changes.json` do Claude (AI) ánh xạ theo `mapping_draft/quy_uoc_cu.md`, đã đối chiếu với code C1, giữ nguyên `line` và `change_id`, không tách mục (cùng độ hạt với lần 1). KHÔNG phải ánh xạ độc lập của Uyên/Văn; trong file ghi `mapped_by: Claude (AI draft)`, `review_status`. Vy duyệt ngày 23/12, không đổi mục nào.
+- 2 mục phải phán đoán (có `mapping_note`): P04 run 2 mục 2a (Complexity, không ảnh hưởng điểm); P05 run 3 mục 3 (none; nếu gán Complexity thì thêm 1 FP, precision lần 3 còn 3/9).
+- Kết quả TP/FP/FN: lần 2 2/5/1 (precision 28,6%, recall 66,7%), lần 3 3/5/0 (37,5%, 100%); lần 1 không đổi 3/6/0. `n_unmapped` 11 và 10. `--strict-lines`: 2/7/1 ở cả hai lần.
+- Jaccard qua 3 lần: P01 1,0; P04 0,78; P05 0,87. Không còn `PENDING_MAPPING`.

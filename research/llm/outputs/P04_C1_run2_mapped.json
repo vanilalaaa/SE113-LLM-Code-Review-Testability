@@ -1,0 +1,68 @@
+{
+  "id": "P04",
+  "condition": "C1",
+  "run": 2,
+  "extracted_by": "thinh",
+  "from": "P04_C1_run2.json (raw answer, summary of changes)",
+  "line_reference": "original class (backend source)",
+  "note": "AI-drafted mapping following research/llm/mapping_draft/quy_uoc_cu.md (same granularity as run 1; line and change_id unchanged). Not an independent human mapping.",
+  "mapped_by": "Claude (AI draft)",
+  "review_status": "reviewed by vy (2026-12-23), no changes",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Split backfill into processBatch(...) and storeCandidateEmbedding(...)",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 60,
+      "smell": "Complexity",
+      "reason": "Split backfill into processBatch(...) and storeCandidateEmbedding(...)"
+    },
+    {
+      "change_id": "2a",
+      "summary": "Introduce record BackfillConfig for the settings read by backfill",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 61,
+      "smell": "Complexity",
+      "reason": "Introduce record BackfillConfig for the settings read by backfill",
+      "mapping_note": "Phán đoán: không có tiền lệ đúng loại. Chọn Complexity vì việc đọc cấu hình được tách khỏi backfill() thành loadBackfillConfig(), gần với tiền lệ P04-2 (đối tượng phụ). Không đổi kết quả chấm: gộp cùng method với mục 1."
+    },
+    {
+      "change_id": "2b",
+      "summary": "Introduce class BackfillTracker for the counters reembedded / activated / failed and the log text",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 60,
+      "smell": "Complexity",
+      "reason": "Introduce class BackfillTracker for the counters reembedded / activated / failed and the log text"
+    },
+    {
+      "change_id": "3a",
+      "summary": "Objects.requireNonNull on constructor parameters and on questionId / promptText",
+      "method": "PromptEmbeddingService (constructor)",
+      "method_line": 37,
+      "line": 37,
+      "smell": "none",
+      "reason": "Objects.requireNonNull on constructor parameters and on questionId / promptText"
+    },
+    {
+      "change_id": "3b",
+      "summary": "Include questionId in the NotFoundException message",
+      "method": "reembed",
+      "method_line": 52,
+      "line": 54,
+      "smell": "none",
+      "reason": "Include questionId in the NotFoundException message"
+    },
+    {
+      "change_id": "4",
+      "summary": "Pass the exception to log.warn when one candidate fails",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 90,
+      "smell": "Observability",
+      "reason": "Pass the exception to log.warn when one candidate fails"
+    }
+  ]
+}

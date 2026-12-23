@@ -106,6 +106,28 @@ def rq1_table(smells: list[dict]):
     return header, rows
 
 
+def seeded_recall_table(recall: list[dict]):
+    """Recall trên lớp cấy: smell cấy theo nhóm, và smell tự nhiên (CPX-1) để riêng."""
+    header = ["Điều kiện", "Lần", "Cấy: Controllability", "Cấy: Observability", "Cấy: tổng", "Tự nhiên: CPX-1",
+              "Cấy: đúng mã, bỏ qua dòng"]
+    cols = [("seeded", "Controllability"), ("seeded", "Observability"), ("seeded", "ALL"), ("natural", "Complexity")]
+    cell = {(r["condition"], r["run"], r["origin"], r["group"]): f"{r['tp']}/{r['n_labels']} ({pct(r['recall'])})"
+            for r in recall if r["dataset"] == "seeded"}
+    by_code = {(r["condition"], r["run"]): f"{r['tp_code']}/{r['n_labels']} ({pct(r['recall_code'])})" for r in recall
+               if (r["dataset"], r["origin"], r["group"]) == ("seeded", "seeded", "ALL") and r["tp_code"]}
+    keys = sorted({k[:2] for k in cell}, key=lambda k: (k[0], k[1] == "ALL", k[1]))
+    return header, [[c, "gộp" if run == "ALL" else run, *(cell.get((c, run, *col), DASH) for col in cols),
+                     by_code.get((c, run), DASH)]
+                    for c, run in keys]
+
+
+def stability_table(stability: list[dict]):
+    header = ["Lớp", "Điều kiện", "Số lần chấm được", "Finding mỗi lần", "Giống hệt", "Jaccard TB"]
+    return header, [[r["id"], r["condition"], r["n_runs"],
+                     r["n_findings"].replace(" ", " / "), r["identical"], f"{float(r['jaccard']):.2f}"]
+                    for r in stability if r["jaccard"]]
+
+
 def rq2_table(metrics: list[dict], behavior: list[dict]):
     header = ["Lớp", "Điều kiện", "Biên dịch", "Pass test cũ", "ΔLine", "ΔBranch", "ΔMutation", "Killed/Total"]
     base = {m["id"]: m for m in metrics if m["condition"] == "original"}
@@ -207,6 +229,10 @@ def main() -> int:
     sections = [
         ("Baseline PELA (condition = original)", "tab:baseline", baseline_table(metrics), "metrics.csv"),
         ("RQ1 — Phát hiện smell, C1, C2, C3 theo từng lần chạy", "tab:rq1", rq1_table(smells), "smells.csv"),
+        ("RQ1 — Recall trên lớp cấy smell", "tab:seeded", seeded_recall_table(read_csv("smells_recall.csv")),
+         "smells_recall.csv"),
+        ("RQ1 — Độ ổn định giữa các lần chạy", "tab:stability", stability_table(read_csv("smells_stability.csv")),
+         "smells_stability.csv"),
         ("RQ2 — Giữ hành vi và thay đổi độ đo sau refactor", "tab:rq2", rq2_table(metrics, behavior),
          "behavior.csv + metrics.csv"),
     ]

@@ -1,10 +1,19 @@
 id,dataset,condition,n_runs,runs,n_findings,identical,jaccard
-P01,original,C1,1,1,1,,
-P01,original,C2,1,1,0,,
+P01,original,C1,3,1 2 3,1 1 1,yes,1.0000
+P01,original,C2,3,1 2 3,0 0 0,yes,1.0000
 P01,original,C3,3,1 2 3,0 0 0,yes,1.0000
-P04,original,C1,1,1,3,,
-P04,original,C2,1,1,0,,
+P04,original,C1,3,1 2 3,3 2 2,no,0.7778
+P04,original,C2,3,1 2 3,0 0 0,yes,1.0000
 P04,original,C3,3,1 2 3,1 1 1,yes,1.0000
-P05,original,C1,1,1,5,,
-P05,original,C2,1,1,0,,
+P05,original,C1,3,1 2 3,5 4 5,no,0.8667
+P05,original,C2,3,1 2 3,0 0 0,yes,1.0000
 P05,original,C3,3,1 2 3,2 2 2,yes,1.0000
+P01s,seeded,C1,3,1 2 3,4 4 4,yes,1.0000
+P01s,seeded,C2,3,1 2 3,4 4 4,yes,1.0000
+P01s,seeded,C3,3,1 2 3,4 4 4,yes,1.0000
+P04s,seeded,C1,3,1 2 3,4 4 3,no,0.8333
+P04s,seeded,C2,2,1 3,4 5,no,0.8000
+P04s,seeded,C3,3,1 2 3,5 5 5,yes,1.0000
+P05s,seeded,C1,3,1 2 3,8 6 8,no,0.7593
+P05s,seeded,C2,3,1 2 3,4 4 4,no,0.2476
+P05s,seeded,C3,3,1 2 3,6 5 5,no,0.8889

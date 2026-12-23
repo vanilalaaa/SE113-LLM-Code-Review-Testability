@@ -347,6 +347,16 @@ class MultiRunTest(unittest.TestCase):
         totals = {(x["dataset"], x["run"]): x["tp"] for x in self.rows("smells.csv") if x["id"] == "ALL"}
         self.assertEqual(totals, {("original", "1"): "1", ("seeded", "1"): "2", ("seeded", "2"): "2"})
 
+    def test_recall_by_code_ignores_line_and_counts_each_finding_once(self):
+        self.write("labels/S1.json", {"smells": [{"code": "CPX-1", "line": 20}, {"code": "CPX-1", "line": 60},
+                                                 {"code": "OBS-3", "line": 80}]})
+        self.write("llm/outputs/S1_C2.json", {"findings": [
+            {"code": "CPX-1", "smell": "Complexity", "line": 40}, {"code": "OBS-2", "smell": "Observability", "line": 80}]})
+        self.score()
+        row = next(x for x in self.rows("smells_recall.csv") if (x["group"], x["run"]) == ("ALL", "1"))
+        self.assertEqual((row["tp"], row["tp_code"], row["n_labels"]), ("1", "1", "3"))
+        # OBS-2 cùng dòng, cùng nhóm với OBS-3: tính TP theo quy tắc chính, nhưng không đúng mã.
+
     def test_unknown_origin_in_seeded_file_is_an_error(self):
         self.write("labels/S1s.json", {"annotator": "seeded", "smells": [{"code": "CTL-2", "line": 20}]})
         with self.assertRaises(ValueError):
