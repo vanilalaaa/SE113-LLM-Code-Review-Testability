@@ -96,8 +96,7 @@ jobs:
       - name: Test + coverage
         run: ./gradlew test jacocoTestCoverageVerification --no-daemon
 
-      # Mutation testing (PIT) chưa chạy ở đây: plugin Gradle của PIT chưa hợp với Gradle 9.8.2.
-      # Chủ phần này là Huynh Tinh Van — xem ghi chú trong backend/build.gradle.kts.
+      # Mutation testing (PIT) chạy ở job mutation bên dưới.
 
       # Mọi số liệu phải ghi kèm lệnh, commit và ngày (Test Plan §3.1.1.5).
       - name: Ghi lệnh, commit và ngày vào báo cáo
@@ -119,4 +118,82 @@ jobs:
           path: |
             backend/build/reports/jacoco/
             backend/build/reports/measurement-context.txt
+          if-no-files-found: warn
+
+  mutation:
+    name: Mutation testing (PIT)
+    # AT-CI-02, Test Spec §3.4. PIT chạy bằng command line vì plugin Gradle của PIT chưa hợp với Gradle 9
+    # (ghi chú trong backend/build.gradle.kts). Job ĐỎ khi mutation score dưới 70%.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Tải PIT 1.30.2 và kiểm SHA-1
+        run: |
+          mkdir -p build/pit-tools && cd build/pit-tools
+          base=https://repo1.maven.org/maven2
+          curl -fsSLO "$base/org/pitest/pitest/1.30.2/pitest-1.30.2.jar"
+          curl -fsSLO "$base/org/pitest/pitest-entry/1.30.2/pitest-entry-1.30.2.jar"
+          curl -fsSLO "$base/org/pitest/pitest-command-line/1.30.2/pitest-command-line-1.30.2.jar"
+          curl -fsSLO "$base/org/pitest/pitest-junit5-plugin/1.2.3/pitest-junit5-plugin-1.2.3.jar"
+          curl -fsSLO "$base/org/apache/commons/commons-text/1.14.0/commons-text-1.14.0.jar"
+          curl -fsSLO "$base/org/apache/commons/commons-lang3/3.17.0/commons-lang3-3.17.0.jar"
+          sha1sum -c - <<'SUMS'
+          0b92db832a2a763ec99ae3e1a26c6710322e1f0b  pitest-1.30.2.jar
+          0a31e5d001e83901e360c9c509096237dad3f064  pitest-entry-1.30.2.jar
+          8eb6d006b9992a880c5f719aeb092e5e4600f030  pitest-command-line-1.30.2.jar
+          525abdb471bd08a2e82d6932ea390e8e58201362  pitest-junit5-plugin-1.2.3.jar
+          adcb0d4c67eabc79682604b47eb852aaff21138a  commons-text-1.14.0.jar
+          b17d2136f0460dcc0d2016ceefca8723bdf4ee70  commons-lang3-3.17.0.jar
+          SUMS
+
+      - name: Biên dịch và lấy classpath test
+        run: |
+          ./gradlew -q --no-daemon -I ../research/harness/gradle/print-classpath.init.gradle.kts printTestClasspath
+          tr ':' '\n' < build/test-classpath.txt > build/test-classpath.lst
+
+      # Các lớp Wave 1 trong Test Spec §3.4
+      - name: Chạy PIT
+        run: |
+          mockito=$(grep -m1 'mockito-core-' build/test-classpath.lst)
+          java -cp "build/pit-tools/*" org.pitest.mutationtest.commandline.MutationCoverageReport \
+            --reportDir build/reports/pitest \
+            --targetClasses 'com.pela.identity.domain.LockoutPolicy*,com.pela.identity.application.usecase.AccountStanding*,com.pela.rag.application.usecase.DuplicatePromptService*,com.pela.rag.application.usecase.PromptEmbeddingService*,com.pela.writing.application.usecase.WritingGradingService*,com.pela.writing.domain.WritingGrading*' \
+            --targetTests 'com.pela.identity.domain.*,com.pela.identity.application.*,com.pela.rag.application.*,com.pela.writing.application.*,com.pela.writing.domain.*' \
+            --excludedTestClasses '*IT,*IT$*' \
+            --sourceDirs src/main/java \
+            --classPathFile build/test-classpath.lst \
+            --outputFormats XML,HTML \
+            --timestampedReports=false \
+            --threads 4 \
+            --mutationThreshold 70 \
+            --jvmArgs "-javaagent:$mockito,-Xmx768m" | tee build/pit.log
+
+      - name: Ghi lệnh, commit, ngày và điểm mutation
+        if: always()
+        run: |
+          mkdir -p build/reports/pitest
+          {
+            echo "command: org.pitest.mutationtest.commandline.MutationCoverageReport (PIT 1.30.2)"
+            echo "commit:  ${{ github.sha }}"
+            echo "date:    $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            grep -E '^>> (Line Coverage|Generated|Mutations with no coverage)' build/pit.log || true
+          } | tee build/reports/pitest/measurement-context.txt
+
+      - name: Upload báo cáo PIT
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pit-report
+          path: backend/build/reports/pitest/
           if-no-files-found: warn
