@@ -143,14 +143,15 @@ jobs:
           curl -fsSLO $M/org/apache/commons/commons-lang3/3.17.0/commons-lang3-3.17.0.jar
           cd ..
           tr ':' '\n' < backend/build/test-classpath.txt > cp.lst
+          cd backend
           D=com.pela.writing.domain
           run() {
-            java -cp "$(ls -d pit-tools/*.jar | paste -sd:)" org.pitest.mutationtest.commandline.MutationCoverageReport \
-              --reportDir "pit/$1" --targetClasses "$D.TextAnalysis,$D.TextAnalysis\$*" --targetTests "$2" \
-              --sourceDirs backend/src/main/java --classPathFile cp.lst --outputFormats XML,HTML \
+            java -cp "$(ls -d ../pit-tools/*.jar | paste -sd:)" org.pitest.mutationtest.commandline.MutationCoverageReport \
+              --reportDir "../pit/$1" --targetClasses "$D.TextAnalysis,$D.TextAnalysis\$*" --targetTests "$2" \
+              --sourceDirs src/main/java --classPathFile ../cp.lst --outputFormats XML,HTML \
               --timestampedReports=false --threads 2
-            echo "== $1"; grep -o "status='[A-Z_]*'" "pit/$1/mutations.xml" | sort | uniq -c
-            grep -E "status='(SURVIVED|NO_COVERAGE)'" "pit/$1/mutations.xml" || true
+            echo "== $1"; grep -o "status='[A-Z_]*'" "../pit/$1/mutations.xml" | sort | uniq -c
+            grep -E "status='(SURVIVED|NO_COVERAGE)'" "../pit/$1/mutations.xml" || true
           }
           run before "$D.TextAnalysisTest"
           run after "$D.TextAnalysisTest,$D.TextAnalysisDataFlowTest,$D.TextAnalysisCsvTest,$D.TextAnalysisParameterizedTest"
