@@ -170,6 +170,7 @@ jobs:
             --reportDir build/reports/pitest \
             --targetClasses 'com.pela.identity.domain.LockoutPolicy*,com.pela.identity.application.usecase.AccountStanding*,com.pela.rag.application.usecase.DuplicatePromptService*,com.pela.rag.application.usecase.PromptEmbeddingService*,com.pela.writing.application.usecase.WritingGradingService*,com.pela.writing.domain.WritingGrading*' \
             --targetTests 'com.pela.identity.domain.*,com.pela.identity.application.*,com.pela.rag.application.*,com.pela.writing.application.*,com.pela.writing.domain.*' \
+            --excludedClasses '*Test,*Test$*' \
             --excludedTestClasses '*IT,*IT$*' \
             --sourceDirs src/main/java \
             --classPathFile build/test-classpath.lst \
