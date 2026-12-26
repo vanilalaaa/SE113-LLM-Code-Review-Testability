@@ -12,6 +12,8 @@ import static org.mockito.Mockito.when;
 
 import com.pela.identity.application.port.in.GetCurrentUserUseCase;
 import com.pela.identity.domain.UserAccount;
+import com.pela.notification.application.port.in.NotifyUseCase;
+import com.pela.notification.domain.NotificationType;
 import com.pela.roadmap.application.port.in.VocabularyCatalogUseCase;
 import com.pela.roadmap.application.port.in.VocabularyCatalogUseCase.CatalogEntry;
 import com.pela.shared.application.port.out.AiCallException;
@@ -21,6 +23,7 @@ import com.pela.shared.application.port.out.ContentFilterPort.ContentCheck;
 import com.pela.shared.application.port.out.LlmPort;
 import com.pela.shared.application.port.out.LlmPort.LlmResult;
 import com.pela.shared.application.port.out.SettingsPort;
+import com.pela.srs.application.port.in.PromoteMisusedWordsUseCase;
 import com.pela.srs.application.port.in.ReviewQueueUseCase;
 import com.pela.writing.application.port.out.WritingGradedEventPort;
 import com.pela.writing.application.port.out.WritingGradedEventPort.WritingGraded;
@@ -33,7 +36,6 @@ import com.pela.writing.application.usecase.GradingResponse.Issue;
 import com.pela.writing.application.usecase.GradingResponse.VocabCandidate;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,14 +52,16 @@ class WritingGradingServiceTest {
     private static final UUID USER = UUID.randomUUID();
     private static final String TEXT = "I goes to school every day. My school is big. I like my school very much.";
     private static final Map<String, String> SETTINGS = Map.of(
-            "ai.grading_timeout_ms", "8000",
+            "ai.grading_timeout_ms", "20000",
             "writing.grading_max_attempts", "3",
             "writing.grading_retry_delay_minutes", "5",
             "writing.repetition_min_count", "3",
             "writing.vocab_suggestions_max", "3",
             "star.writing_bands",
             "[{\"min_score\":90,\"stars\":5},{\"min_score\":75,\"stars\":4},{\"min_score\":60,\"stars\":3},"
-                    + "{\"min_score\":40,\"stars\":2},{\"min_score\":20,\"stars\":1}]");
+                    + "{\"min_score\":40,\"stars\":2},{\"min_score\":20,\"stars\":1}]",
+            "ai.rate_limit.max_retry_after_ms", "30000",
+            "ai.quota_reset_timezone", "\"America/Los_Angeles\"");
 
     private final WritingSubmissionPort submissions = mock(WritingSubmissionPort.class);
     private final WritingPromptPort prompts = mock(WritingPromptPort.class);
@@ -65,7 +69,9 @@ class WritingGradingServiceTest {
     private final GetCurrentUserUseCase users = mock(GetCurrentUserUseCase.class);
     private final VocabularyCatalogUseCase vocabulary = mock(VocabularyCatalogUseCase.class);
     private final ReviewQueueUseCase reviewQueue = mock(ReviewQueueUseCase.class);
+    private final PromoteMisusedWordsUseCase promoteWords = mock(PromoteMisusedWordsUseCase.class);
     private final WritingGradedEventPort events = mock(WritingGradedEventPort.class);
+    private final NotifyUseCase notifications = mock(NotifyUseCase.class);
     private final SettingsPort settings = key -> Optional.ofNullable(SETTINGS.get(key));
     /** Chặn mọi đoạn có chữ "badword". */
     private final ContentFilterPort filter = text -> text.contains("badword")
@@ -75,8 +81,9 @@ class WritingGradingServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new WritingGradingService(submissions, prompts, llm, filter, users, vocabulary, reviewQueue, settings,
-                () -> NOW, UUID::randomUUID, events);
+        service = new WritingGradingService(submissions, prompts, llm, filter, users, vocabulary, reviewQueue, promoteWords, settings,
+                () -> NOW, UUID::randomUUID, events, notifications,
+                new com.pela.shared.application.usecase.AiRetry(settings, d -> { }, () -> NOW, () -> 0.0));
         UserAccount learner = mock(UserAccount.class);
         when(learner.cefrLevel()).thenReturn("B1");
         when(learner.timezone()).thenReturn("Asia/Ho_Chi_Minh");
@@ -127,6 +134,8 @@ class WritingGradingServiceTest {
         assertThat(g.aiFeedback()).containsEntry("comment", "Bài viết tốt.")
                 .containsEntry("rewrites", List.of("I go to school every day."));
         verify(events).writingGraded(new WritingGraded(SUBMISSION, USER, 4, NOW));
+        verify(notifications).notify(USER, NotificationType.WRITING_GRADED, Map.of("submissionId", SUBMISSION.toString()),
+                "writing_graded:" + SUBMISSION);
     }
 
     @Test
@@ -205,7 +214,7 @@ class WritingGradingServiceTest {
         UUID adviceId = UUID.randomUUID();
         UUID cardId = UUID.randomUUID();
         when(vocabulary.findCurated(any())).thenReturn(Map.of("advice", new CatalogEntry(adviceId, "A2")));
-        when(reviewQueue.pushForReviewToday(USER, adviceId, LocalDate.of(2026, 11, 2))).thenReturn(cardId);
+        when(promoteWords.promote(USER, adviceId)).thenReturn(cardId);
         llmReturns(response(List.of(), List.of(),
                 List.of(new VocabCandidate("advices", "advice", "wrong_form", "lời khuyên", "A2"),
                         new VocabCandidate("recieve", "receive", "misspelled", "nhận", "B1"),
@@ -221,7 +230,7 @@ class WritingGradingServiceTest {
         assertThat(g.suggestions().get(0).reviewCardId()).isEqualTo(cardId);
         assertThat(g.suggestions().get(1).status()).isEqualTo("suggested");
         assertThat(g.suggestions().get(1).vocabId()).isNull();
-        verify(reviewQueue, times(1)).pushForReviewToday(any(), any(), any());
+        verify(promoteWords, times(1)).promote(any(), any());
     }
 
     @Test
@@ -273,6 +282,49 @@ class WritingGradingServiceTest {
     }
 
     @Test
+    void rateLimitQueuesAtOnceWithoutRetryAndWithoutUsingAnAttempt() {
+        claimed(3);
+        when(llm.generateJson(any(), anyMap(), any(), any()))
+                .thenThrow(new AiCallException(Kind.RATE_LIMITED, "429", null, Duration.ofMinutes(9), false));
+
+        service.gradeOne(SUBMISSION);
+
+        // Không thử lại trong lúc người dùng chờ; hẹn theo RetryInfo (9 phút > writing.grading_retry_delay_minutes)
+        verify(llm, times(1)).generateJson(any(), anyMap(), any(), any());
+        verify(submissions).markRateLimited(SUBMISSION, NOW.plus(Duration.ofMinutes(9)));
+        verify(submissions, never()).markFailed(any());
+        verify(submissions, never()).markRetryQueued(any(), any());
+        verify(events, never()).writingGraded(any());
+    }
+
+    @Test
+    void dailyQuotaWaitsForTheProviderReset() {
+        claimed(1);
+        when(llm.generateJson(any(), anyMap(), any(), any()))
+                .thenThrow(new AiCallException(Kind.RATE_LIMITED, "429", null, null, true));
+
+        service.gradeOne(SUBMISSION);
+
+        ArgumentCaptor<Instant> next = ArgumentCaptor.forClass(Instant.class);
+        verify(submissions).markRateLimited(eq(SUBMISSION), next.capture());
+        assertThat(next.getValue()).isAfter(NOW.plus(Duration.ofHours(1)));
+    }
+
+    @Test
+    void br15AlsoFiltersTheSuggestedWordAndReason() {
+        claimed(1);
+        llmReturns(response(List.of(), List.of(),
+                List.of(new VocabCandidate("badword", "badword", "misspelled", "nghĩa", "B1"),
+                        new VocabCandidate("buisness", "business", "badword reason", "kinh doanh", "A2"),
+                        new VocabCandidate("recieve", "receive", "misspelled", "nhận", "B1")),
+                "Ok."));
+
+        service.gradeOne(SUBMISSION);
+
+        assertThat(saved().suggestions()).extracting(sv -> sv.word().word()).containsExactly("receive");
+    }
+
+    @Test
     void unexpectedErrorCountsAsFailedAttempt() {
         claimed(1);
         when(llm.generateJson(any(), anyMap(), any(), any())).thenThrow(new IllegalStateException("no active prompt"));
@@ -298,6 +350,6 @@ class WritingGradingServiceTest {
 
         service.gradeOne(SUBMISSION);
 
-        verify(submissions).claim(SUBMISSION, NOW, NOW.plusMillis(16000).plusSeconds(60));
+        verify(submissions).claim(SUBMISSION, NOW, NOW.plusMillis(40000).plusSeconds(60));
     }
 }

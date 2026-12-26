@@ -11,6 +11,8 @@ import type { components, operations, paths } from './schema';
 
 export type { components, operations, paths };
 export type { Middleware };
+/** Client có kiểu cho một bộ đường dẫn bất kỳ (vd. DTO tạm chưa có trong openapi). */
+export type { Client };
 
 /** Schema theo tên trong `components.schemas` (vd. `Schemas['TokenResponse']`). */
 export type Schemas = components['schemas'];
@@ -36,3 +38,5 @@ export function createPelaClient(
   for (const m of middleware) client.use(m);
   return client;
 }
+
+export * from './http';

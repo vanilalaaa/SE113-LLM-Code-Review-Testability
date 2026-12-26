@@ -1,55 +1,70 @@
 package com.pela.gamification.application.usecase;
 
+import com.pela.gamification.application.port.in.StreakUseCase;
+import com.pela.gamification.application.port.out.GamificationStorePort;
 import com.pela.gamification.domain.StreakPolicy;
 import com.pela.gamification.domain.StreakState;
-import com.pela.gamification.domain.StreakStatus;
-import com.pela.shared.application.port.out.ClockPort;
-import java.time.ZoneId;
-import java.util.Objects;
+import com.pela.shared.application.port.out.SettingsPort;
+import com.pela.shared.application.port.out.TransactionPort;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
 
-/**
- * Gamify.Streak use case (BR-11, BR-27): lấy ngày local qua {@link ClockPort} rồi giao luật cho
- * {@link StreakPolicy}.
- *
- * <p>Thời gian đi qua {@code ClockPort} chứ không gọi {@code LocalDate.now()}, nên test cố định
- * được ngày bằng {@code com.pela.support.MutableClock}.
- *
- * @implNote Bản tham chiếu cho SE113. Chưa có port lưu trữ: {@code StreakState} được truyền vào và
- *     trả ra. Khi backend làm module gamification thật thì thêm {@code StreakRepositoryPort} và
- *     adapter đọc/ghi bảng {@code streak} + {@code streak_day}, rồi gọi lại đúng các hàm dưới đây.
- */
-public class StreakService {
+@Service
+public class StreakService implements StreakUseCase {
 
-    private final ClockPort clock;
-    private final StreakPolicy policy;
+    static final String RESTORES_SETTING = "streak.restores_per_month";
 
-    public StreakService(ClockPort clock, StreakPolicy policy) {
-        this.clock = Objects.requireNonNull(clock, "clock");
-        this.policy = Objects.requireNonNull(policy, "policy");
+    private final GamificationStorePort store;
+    private final GamificationClock clock;
+    private final SettingsPort settings;
+    private final TransactionPort tx;
+
+    public StreakService(GamificationStorePort store, GamificationClock clock, SettingsPort settings,
+            TransactionPort tx) {
+        this.store = store;
+        this.clock = clock;
+        this.settings = settings;
+        this.tx = tx;
     }
 
-    /** BR-11 — learner vừa hoàn thành một learning session. */
-    public StreakState onLearningSessionCompleted(StreakState state, ZoneId zone) {
-        return policy.recordActivity(state, clock.today(zone));
+    @Override
+    public StreakView streak(UUID userId) {
+        return view(store.findStreak(userId), clock.learnerToday(userId));
     }
 
-    /** Trạng thái streak để hiển thị (Figure A-15). */
-    public StreakStatus status(StreakState state, ZoneId zone) {
-        return policy.statusOn(state, clock.today(zone));
+    @Override
+    public StreakView restore(UUID userId) {
+        LocalDate today = clock.learnerToday(userId);
+        int limit = settings.requiredInt(RESTORES_SETTING);
+        StreakState restored = tx.inTransaction(() -> {
+            StreakState before = store.lockStreak(userId);
+            LocalDate missed = StreakPolicy.restorableDay(before, today);
+            StreakState after = StreakPolicy.restore(before, today, limit);
+            store.saveStreak(userId, after);
+            store.markStreakDay(userId, missed, "restored");
+            return after;
+        });
+        return view(restored, today);
     }
 
-    /** BR-27 — nút khôi phục có bật được hay không. */
-    public boolean canRestore(StreakState state, ZoneId zone) {
-        return policy.canRestore(state, clock.today(zone));
+    @Override
+    public StreakHistory history(UUID userId, YearMonth requested) {
+        YearMonth month = requested != null ? requested : YearMonth.from(clock.learnerToday(userId));
+        List<StreakDay> days = store.streakDays(userId, month.atDay(1), month.atEndOfMonth()).stream()
+                .map(e -> new StreakDay(e.getKey(), e.getValue()))
+                .toList();
+        return new StreakHistory(month, days);
     }
 
-    /** BR-27 — số lượt khôi phục còn lại trong tháng. */
-    public int restoresLeft(StreakState state, ZoneId zone) {
-        return policy.restoresLeft(state, clock.today(zone));
-    }
-
-    /** BR-27 — learner bấm khôi phục streak. */
-    public StreakState restore(StreakState state, ZoneId zone) {
-        return policy.restore(state, clock.today(zone));
+    private StreakView view(StreakState s, LocalDate today) {
+        int limit = settings.requiredInt(RESTORES_SETTING);
+        int used = StreakPolicy.restoresUsedIn(s, today);
+        LocalDate missed = StreakPolicy.restorableDay(s, today);
+        return new StreakView(StreakPolicy.currentAt(s, today), s.longest(), s.lastActiveDate(),
+                today.equals(s.lastActiveDate()),
+                new RestoreInfo(missed != null && used < limit, missed, used, limit));
     }
 }

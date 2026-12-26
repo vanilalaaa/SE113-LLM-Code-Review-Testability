@@ -10,6 +10,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -239,10 +240,17 @@ class IdentityIT extends PostgresIntegrationTest {
 
     @Test
     void forgotPasswordIsAlwaysAccepted() throws Exception {
+        when(supabase.issueRecoveryCode("someone@example.test")).thenReturn("123456");
         mvc.perform(post("/v1/auth/password/forgot").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"someone@example.test\"}"))
                 .andExpect(status().isAccepted());
-        verify(supabase).resetPasswordForEmail("someone@example.test");
+        verify(supabase, org.mockito.Mockito.timeout(5000)).issueRecoveryCode("someone@example.test");
+        // Xin lại ngay: 429 như nhau dù email có tài khoản hay không
+        mvc.perform(post("/v1/auth/password/forgot").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"Someone@example.test\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.error.code").value("OTP_RESEND_TOO_SOON"));
     }
 
     private String accountStatus(UUID id) {
@@ -357,5 +365,26 @@ class IdentityIT extends PostgresIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error.code").value("INVALID_RESET_TOKEN"));
         verify(supabase, times(1)).updatePassword(anyString(), anyString());
+    }
+
+    @Test
+    void resendVerificationAndSocialLoginArePublic() throws Exception {
+        UUID id = createUser("learner", "unverified");
+        mvc.perform(post("/v1/auth/resend-verification").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"" + email(id) + "\"}"))
+                .andExpect(status().isAccepted());
+        verify(supabase).resendSignupVerification(email(id));
+
+        when(supabase.signInWithIdToken("google", "google-id-token", null)).thenReturn(session(id, true));
+        mvc.perform(post("/v1/auth/social-login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"provider\":\"google\",\"idToken\":\"google-id-token\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").value("access-" + id));
+        assertThat(jdbc.queryForObject("SELECT status FROM users WHERE user_id = ?", String.class, id))
+                .isEqualTo("active");
+
+        mvc.perform(post("/v1/auth/social-login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"provider\":\"facebook\",\"idToken\":\"x\"}"))
+                .andExpect(status().is4xxClientError());
     }
 }

@@ -21,8 +21,6 @@ class StreakDataDrivenTest {
 
     private static final String NO_DATE = "NONE";
 
-    private final StreakPolicy policy = StreakPolicy.withDefaults();
-
     @ParameterizedTest(name = "{0} / {1} / nhánh {2} — {7}")
     @CsvFileSource(resources = "/streak-cases.csv", numLinesToSkip = 1)
     void streakRulesFromCsv(
@@ -35,11 +33,12 @@ class StreakDataDrivenTest {
             int expectedStreak,
             String ghiChu) {
 
-        StreakState state = StreakState.of(currentStreak, parseDate(lastActiveDate));
+        StreakState state = new StreakState(currentStreak, currentStreak, parseDate(lastActiveDate), 0, null, null,
+                null);
 
-        StreakState after = policy.recordActivity(state, LocalDate.parse(today));
+        StreakState after = StreakPolicy.recordActivity(state, LocalDate.parse(today));
 
-        assertThat(after.currentStreak())
+        assertThat(after.current())
                 .as("%s (%s, nhánh %s): %s", tcId, br, nhanh, ghiChu)
                 .isEqualTo(expectedStreak);
     }

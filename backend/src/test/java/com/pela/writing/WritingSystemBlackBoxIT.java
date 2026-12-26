@@ -282,7 +282,7 @@ class WritingSystemBlackBoxIT extends PostgresIntegrationTest {
         UUID id = submitAndGrade(learner);
 
         verify(llm, times(2)).generateJson(eq("writing_grading"), anyMap(), eq(GradingResponse.class),
-                eq(Duration.ofMillis(8000)));
+                eq(Duration.ofMillis(20000)));
         getAs(learner, "/v1/practice/writing/submissions/" + id).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("graded"))
                 .andExpect(jsonPath("$.score").value(80));

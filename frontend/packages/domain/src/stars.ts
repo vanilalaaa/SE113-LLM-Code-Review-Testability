@@ -1,16 +1,24 @@
 /**
- * Quy đổi kết quả phiên học sang Star.
- * Server là trọng tài (BR-23); bản TS chỉ để hiển thị tạm thời khi offline, và phải khớp với
- * backend Java qua test vector `@pela/fixtures/star-cases.json`.
+ * Quy đổi kết quả phiên học sang Star (BR-16, BR-17, BR-36, AS-4, AS-6).
+ * Server là trọng tài (BR-23); bản TS chỉ để hiển thị sao tạm tính khi offline.
+ * Ngưỡng là cấu hình (MNT-3): truyền vào, không hard-code.
  */
 
 export type SessionKind = 'lesson' | 'listening' | 'daily_challenge' | 'weekly_challenge';
 
 export interface SessionResult {
   kind: SessionKind;
+  /** Lesson: số câu đúng ngay lần đầu (không tính flashcard). */
   correctCount: number;
+  /** Lesson: tổng số câu hỏi (không tính flashcard). */
   totalCount: number;
 }
+
+/**
+ * Ngưỡng % tối thiểu cho 1..5 sao, tăng dần (mặc định SRS: 20, 40, 60, 80, 100).
+ * Weekly: đúng 100% được thêm 1 sao (tối đa 6).
+ */
+export type StarBands = readonly [number, number, number, number, number];
 
 /** 0–5 sao/phiên, Weekly Challenge tối đa 6. */
 export const MAX_STARS: Record<SessionKind, number> = {
@@ -20,67 +28,22 @@ export const MAX_STARS: Record<SessionKind, number> = {
   weekly_challenge: 6,
 };
 
-/**
- * Mốc phần trăm đúng cho 4, 3, 2 và 1 sao (BR-16). Mốc 5 sao luôn là đúng 100%.
- * Giá trị chính thức đọc từ SYSTEM_SETTING (MNT-3); đây là mặc định theo SRS v4.3.
- */
-export const ACCURACY_BANDS = {
-  fourStar: 80,
-  threeStar: 60,
-  twoStar: 40,
-  oneStar: 20,
-} as const;
-
-/**
- * Số sao của một phiên (BR-16), cộng 1 sao thưởng cho Weekly Challenge khi đúng 100% (BR-17).
- *
- * Không làm tròn tỉ lệ đúng: so sánh `correctCount * 100` với `mốc * totalCount`, nên 11/15 =
- * 73,3% nằm dưới mốc 80% và được 3 sao. Backend Java dùng đúng phép so sánh này.
- */
-export function starsForSession(result: SessionResult): number {
-  const { kind, correctCount, totalCount } = result;
-  if (!Number.isInteger(totalCount) || totalCount <= 0) {
-    throw new Error('totalCount must be a positive integer');
-  }
-  if (!Number.isInteger(correctCount) || correctCount < 0 || correctCount > totalCount) {
-    throw new Error('correctCount must be an integer between 0 and totalCount');
-  }
-
-  const perfect = correctCount === totalCount;
-  const base = perfect ? 5 : baseStars(correctCount, totalCount);
-
-  return kind === 'weekly_challenge' && perfect ? base + 1 : base;
+/** Tỉ lệ đúng theo % (0–100); tổng 0 → 0. Không làm tròn để không vượt ngưỡng nhầm (79.9% ≠ 80%). */
+export function accuracyPercent(correctCount: number, totalCount: number): number {
+  if (totalCount <= 0) return 0;
+  const c = Math.min(Math.max(correctCount, 0), totalCount);
+  return (c / totalCount) * 100;
 }
 
-function baseStars(correctCount: number, totalCount: number): number {
-  if (atLeastPercent(correctCount, totalCount, ACCURACY_BANDS.fourStar)) return 4;
-  if (atLeastPercent(correctCount, totalCount, ACCURACY_BANDS.threeStar)) return 3;
-  if (atLeastPercent(correctCount, totalCount, ACCURACY_BANDS.twoStar)) return 2;
-  if (atLeastPercent(correctCount, totalCount, ACCURACY_BANDS.oneStar)) return 1;
-  return 0;
+export function starsForSession(result: SessionResult, bands: StarBands): number {
+  const pct = accuracyPercent(result.correctCount, result.totalCount);
+  let stars = 0;
+  for (const min of bands) if (pct >= min) stars += 1;
+  if (result.kind === 'weekly_challenge' && result.totalCount > 0 && result.correctCount >= result.totalCount) stars += 1;
+  return Math.min(stars, MAX_STARS[result.kind]);
 }
 
-/** `correct / total >= percent / 100` nhưng không chia, nên không làm tròn. */
-function atLeastPercent(correctCount: number, totalCount: number, percent: number): boolean {
-  return correctCount * 100 >= percent * totalCount;
+/** BR-36: làm lại Lesson/bài nghe chỉ cộng phần tăng so với kết quả tốt nhất. */
+export function starsToAward(previousBest: number | null, current: number): number {
+  return Math.max(current - (previousBest ?? 0), 0);
 }
-
-/**
- * BR-36: làm lại Lesson hoặc bài nghe chỉ cộng phần tăng so với kết quả tốt nhất trước đó.
- * Làm lại kém hơn thì cộng 0, không bao giờ trừ.
- */
-export function starsToAward(previousBest: number, current: number): number {
-  if (!Number.isInteger(previousBest) || !Number.isInteger(current)) {
-    throw new Error('star ratings must be integers');
-  }
-  if (previousBest < 0 || current < 0) {
-    throw new Error('star ratings must not be negative');
-  }
-  return Math.max(0, current - previousBest);
-}
-
-/** Final Test: 3 lượt, trượt hết thì khoá; cần 30 sao để mở 1 lượt (BR-20). */
-export const FINAL_TEST_RULES = {
-  attempts: 3,
-  starsToUnlockAttempt: 30,
-} as const;

@@ -1,15 +1,29 @@
 package com.pela.gamification.application.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import com.pela.gamification.application.port.in.StreakUseCase.StreakView;
+import com.pela.gamification.application.port.out.GamificationStorePort;
 import com.pela.gamification.domain.StreakPolicy;
 import com.pela.gamification.domain.StreakState;
-import com.pela.gamification.domain.StreakStatus;
+import com.pela.identity.application.port.in.GetCurrentUserUseCase;
+import com.pela.identity.domain.UserAccount;
+import com.pela.shared.application.port.out.SettingsPort;
+import com.pela.shared.application.port.out.TransactionPort;
 import com.pela.support.MutableClock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -22,85 +36,118 @@ import org.junit.jupiter.api.Test;
  */
 class StreakServiceTest {
 
-    private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final UUID USER = UUID.randomUUID();
 
     /** 2026-11-10 08:00 giờ VN. */
     private static final Instant MORNING_10_NOV = Instant.parse("2026-11-10T01:00:00Z");
 
+    private final GamificationStorePort store = mock(GamificationStorePort.class);
+    private final MutableClock clock = new MutableClock(MORNING_10_NOV);
+    private final SettingsPort settings = key ->
+            StreakService.RESTORES_SETTING.equals(key) ? Optional.of("3") : Optional.empty();
+    private final TransactionPort tx = new TransactionPort() {
+        @Override
+        public <T> T inTransaction(Supplier<T> work) {
+            return work.get();
+        }
+    };
+
+    private GamificationClock learnerClock;
+    private StreakService service;
+    private StreakState stored = StreakState.empty();
+
+    @BeforeEach
+    void setUp() {
+        UserAccount learner = mock(UserAccount.class);
+        when(learner.timezone()).thenReturn("Asia/Ho_Chi_Minh");
+        GetCurrentUserUseCase users = mock(GetCurrentUserUseCase.class);
+        when(users.currentUser(USER)).thenReturn(learner);
+        when(store.findStreak(USER)).thenAnswer(i -> stored);
+        when(store.lockStreak(USER)).thenAnswer(i -> stored);
+        doAnswer(i -> stored = i.getArgument(1)).when(store).saveStreak(eq(USER), any());
+        learnerClock = new GamificationClock(users, clock, settings);
+        service = new StreakService(store, learnerClock, settings, tx);
+    }
+
+    /** Learner hoàn thành một phiên vào ngày local hiện tại. */
+    private void study() {
+        stored = StreakPolicy.recordActivity(stored, learnerClock.learnerToday(USER));
+    }
+
     @Test
     @DisplayName("TC-M2-050 / BR-11: học buổi đầu tiên thì streak = 1 theo ngày local")
     void firstSessionUsesLocalDate() {
-        MutableClock clock = new MutableClock(MORNING_10_NOV);
-        StreakService service = new StreakService(clock, StreakPolicy.withDefaults());
+        study();
 
-        StreakState after = service.onLearningSessionCompleted(StreakState.NEW, VN);
+        StreakView view = service.streak(USER);
 
-        assertThat(after.currentStreak()).isEqualTo(1);
-        assertThat(after.lastActiveDate()).isEqualTo(LocalDate.of(2026, 11, 10));
+        assertThat(view.currentStreak()).isEqualTo(1);
+        assertThat(view.lastActiveDate()).isEqualTo(LocalDate.of(2026, 11, 10));
+        assertThat(view.activeToday()).isTrue();
     }
 
     @Test
     @DisplayName("TC-M2-051 / BR-11: tua đồng hồ sang ngày kế tiếp thì streak + 1")
     void advancingOneDayIncrementsStreak() {
-        MutableClock clock = new MutableClock(MORNING_10_NOV);
-        StreakService service = new StreakService(clock, StreakPolicy.withDefaults());
-        StreakState state = service.onLearningSessionCompleted(StreakState.NEW, VN);
-
+        study();
         clock.advance(Duration.ofDays(1));
-        StreakState after = service.onLearningSessionCompleted(state, VN);
+        assertThat(service.streak(USER).activeToday()).isFalse();
 
-        assertThat(after.currentStreak()).isEqualTo(2);
+        study();
+
+        assertThat(service.streak(USER).currentStreak()).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("TC-M2-052 / BR-27: tua 2 ngày thì BROKEN và còn khôi phục được")
+    @DisplayName("TC-M2-052 / BR-27: tua 2 ngày thì chuỗi đứt và còn khôi phục được")
     void twoDaysLaterIsBrokenAndRestorable() {
-        MutableClock clock = new MutableClock(MORNING_10_NOV);
-        StreakService service = new StreakService(clock, StreakPolicy.withDefaults());
-        StreakState state = service.onLearningSessionCompleted(StreakState.NEW, VN);
-
+        study();
         clock.advance(Duration.ofDays(2));
 
-        assertThat(service.status(state, VN)).isEqualTo(StreakStatus.BROKEN);
-        assertThat(service.canRestore(state, VN)).isTrue();
-        assertThat(service.restoresLeft(state, VN)).isEqualTo(3);
+        StreakView view = service.streak(USER);
+
+        assertThat(view.currentStreak()).isZero();
+        assertThat(view.restore().available()).isTrue();
+        assertThat(view.restore().missedDate()).isEqualTo(LocalDate.of(2026, 11, 11));
+        assertThat(view.restore().restoresUsed()).isZero();
+        assertThat(view.restore().restoresPerMonth()).isEqualTo(3);
     }
 
     @Test
     @DisplayName("TC-M2-053 / BR-27: khôi phục rồi học hôm nay thì chuỗi liền mạch")
     void restoreThenStudyKeepsChain() {
-        MutableClock clock = new MutableClock(MORNING_10_NOV);
-        StreakService service = new StreakService(clock, StreakPolicy.withDefaults());
-        StreakState state = new StreakState(5, 5, 0, null, null, null, LocalDate.of(2026, 11, 8));
+        stored = new StreakState(5, 5, LocalDate.of(2026, 11, 8), 0, null, null, null);
 
-        StreakState restored = service.restore(state, VN);
-        StreakState after = service.onLearningSessionCompleted(restored, VN);
+        StreakView restored = service.restore(USER);
+        study();
 
+        assertThat(restored.currentStreak()).isEqualTo(5);
         assertThat(restored.lastActiveDate()).isEqualTo(LocalDate.of(2026, 11, 9));
-        assertThat(after.currentStreak()).isEqualTo(6);
+        verify(store).markStreakDay(USER, LocalDate.of(2026, 11, 9), "restored");
+        assertThat(service.streak(USER).currentStreak()).isEqualTo(6);
     }
 
     @Test
     @DisplayName("TC-M2-054 / BR-5, BR-11: 23:30 giờ VN vẫn là ngày hôm nay")
     void lateEveningStillCountsAsTheSameLocalDay() {
-        // 2026-11-10 23:30 giờ VN = 16:30Z cùng ngày
-        MutableClock clock = new MutableClock(Instant.parse("2026-11-10T16:30:00Z"));
-        StreakService service = new StreakService(clock, StreakPolicy.withDefaults());
+        study();
+        // 08:00 + 15h30 = 23:30 giờ VN cùng ngày
+        clock.advance(Duration.ofHours(15).plusMinutes(30));
 
-        StreakState after = service.onLearningSessionCompleted(StreakState.NEW, VN);
-
-        assertThat(after.lastActiveDate()).isEqualTo(LocalDate.of(2026, 11, 10));
+        assertThat(service.streak(USER).activeToday()).isTrue();
     }
 
     @Test
     @DisplayName("TC-M2-055 / BR-5, BR-11: qua 00:00 giờ VN là đã sang ngày mới, dù UTC chưa")
     void pastLocalMidnightIsTheNextDayEvenWhenUtcIsNot() {
+        study();
         // 2026-11-11 00:30 giờ VN = 2026-11-10 17:30Z — theo UTC vẫn là ngày 10
-        MutableClock clock = new MutableClock(Instant.parse("2026-11-10T17:30:00Z"));
-        StreakService service = new StreakService(clock, StreakPolicy.withDefaults());
+        clock.advance(Duration.ofHours(16).plusMinutes(30));
+        assertThat(service.streak(USER).activeToday()).isFalse();
 
-        StreakState after = service.onLearningSessionCompleted(StreakState.NEW, VN);
+        study();
 
-        assertThat(after.lastActiveDate()).isEqualTo(LocalDate.of(2026, 11, 11));
+        assertThat(service.streak(USER).lastActiveDate()).isEqualTo(LocalDate.of(2026, 11, 11));
+        assertThat(service.streak(USER).currentStreak()).isEqualTo(2);
     }
 }

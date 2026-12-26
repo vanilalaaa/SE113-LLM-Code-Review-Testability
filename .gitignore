@@ -16,6 +16,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
+# Phiếu rà nội dung, tạo bằng tools/content/check_roadmap_csv.py --review-sheet
+tools/content/review-sheet.csv
+
 # Backend (Gradle / Java)
 backend/.gradle/
 backend/build/
@@ -43,6 +46,9 @@ frontend/apps/mobile/ios/
 *.aab
 *.ipa
 
+# Python
+__pycache__/
+
 # Claude Code — chỉ file cá nhân (AGENTS.md, CLAUDE.md, .claude/settings.json được commit)
 .claude/settings.local.json
 CLAUDE.local.md
@@ -51,3 +57,7 @@ CLAUDE.local.md
 # research: jar công cụ tải về, không commit
 research/harness/tools/
 __pycache__/
+
+# Khoá service account Firebase (FCM_SERVICE_ACCOUNT_PATH)
+*service-account*.json
+*firebase-adminsdk*.json

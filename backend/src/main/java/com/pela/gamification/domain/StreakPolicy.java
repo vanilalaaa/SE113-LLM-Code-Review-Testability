@@ -1,131 +1,113 @@
 package com.pela.gamification.domain;
 
+import com.pela.shared.domain.exception.ConflictException;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+import java.util.Map;
 
 /**
- * Gamify.Streak: tăng, đứt và khôi phục streak (BR-11, BR-27; Figure A-15).
- *
- * <p>BR-11 — streak tăng 1 cho mỗi ngày local liên tiếp mà learner hoàn thành ít nhất một
- * learning session trước 00:00. Lỡ một ngày thì streak về 0, trừ khi khôi phục theo BR-27.
- *
- * <p>BR-27 — khôi phục được tối đa {@code restoresPerMonth} lượt mỗi tháng local (bộ đếm reset
- * ngày 01), chỉ khi lỡ <em>đúng</em> một ngày, và phải dùng trước 23:59 của ngày kế tiếp. Ngày lỡ
- * được đánh dấu "restored"; learner vẫn phải hoàn thành một hoạt động hôm nay để streak tăng.
- * Lỡ từ 2 ngày trở lên thì streak về 0.
- *
- * <p>Ngưỡng {@code restoresPerMonth} đọc từ {@code system_setting} khoá
- * {@code streak.restores_per_month} (mặc định 3), giống cách {@code LockoutPolicy} nhận ngưỡng.
- *
- * <p>Lớp thuần Java: không gọi {@code LocalDate.now()}, người gọi truyền {@code today} vào
- * (ArchitectureTest kiểm tra điều này).
+ * BR-11 tăng/ngắt streak theo ngày local của learner; BR-27 khôi phục: chỉ khi lỡ đúng 1 ngày, trước 23:59 ngày hôm
+ * sau, tối đa N lần/tháng (đặt lại ngày 1, giờ local). Ngày khôi phục được đánh dấu "restored" và chỉ nối chuỗi, không
+ * cộng thêm; learner vẫn phải học hôm nay thì streak mới tăng.
  */
-public record StreakPolicy(int restoresPerMonth) {
+public final class StreakPolicy {
 
-    /** Giá trị mặc định của {@code streak.restores_per_month} trong V1__init.sql. */
-    public static final int DEFAULT_RESTORES_PER_MONTH = 3;
+    public static final String RESTORE_NOT_AVAILABLE = "STREAK_RESTORE_NOT_AVAILABLE";
+    public static final String RESTORE_LIMIT_REACHED = "STREAK_RESTORE_LIMIT_REACHED";
 
-    public StreakPolicy {
-        if (restoresPerMonth < 0) {
-            throw new IllegalArgumentException("restoresPerMonth must not be negative");
-        }
+    private StreakPolicy() {
     }
 
-    public static StreakPolicy withDefaults() {
-        return new StreakPolicy(DEFAULT_RESTORES_PER_MONTH);
+    /** Streak đang hiển thị hôm nay: chuỗi đứt (lỡ ≥ 1 ngày chưa khôi phục) thì 0. */
+    public static int currentAt(StreakState s, LocalDate today) {
+        if (s.lastActiveDate() == null || s.lastActiveDate().isBefore(today.minusDays(1))) {
+            return 0;
+        }
+        return s.current();
     }
 
-    /** Trạng thái streak tính tại ngày {@code today} (Figure A-15). */
-    public StreakStatus statusOn(StreakState state, LocalDate today) {
-        requireNotBeforeLastActivity(state, today);
-        if (state.lastActiveDate() == null) {
-            return StreakStatus.RESET;
+    /** Số lượt khôi phục đã dùng trong tháng của {@code today}. */
+    public static int restoresUsedIn(StreakState s, LocalDate today) {
+        return today.withDayOfMonth(1).equals(s.restoresMonth()) ? s.restoresUsed() : 0;
+    }
+
+    /** Ngày bị lỡ có thể khôi phục hôm nay (null nếu không có): đúng ngày hôm qua, chuỗi trước đó > 0. */
+    public static LocalDate restorableDay(StreakState s, LocalDate today) {
+        LocalDate yesterday = today.minusDays(1);
+        if (s.lastActiveDate() == null) {
+            return null;
         }
-        long missed = daysMissed(state.lastActiveDate(), today);
-        if (missed <= 0) {
-            return StreakStatus.ACTIVE;
+        // Chưa học hôm nay: chuỗi dừng ở hôm kia
+        if (s.lastActiveDate().equals(today.minusDays(2)) && s.current() > 0) {
+            return yesterday;
         }
-        if (missed == 1) {
-            return StreakStatus.BROKEN;
+        // Đã học hôm nay sau khi lỡ hôm qua: chuỗi cũ được giữ ở brokenStreak
+        if (s.lastActiveDate().equals(today) && yesterday.equals(s.brokenOn()) && s.brokenStreak() != null
+                && s.brokenStreak() > 0) {
+            return yesterday;
         }
-        return StreakStatus.RESET;
+        return null;
+    }
+
+    /** BR-11: hoàn thành ít nhất một phiên trong ngày {@code day} (giờ local). */
+    public static StreakState recordActivity(StreakState s, LocalDate day) {
+        LocalDate last = s.lastActiveDate();
+        if (last != null && !day.isAfter(last)) {
+            return s; // cùng ngày hoặc dữ liệu cũ (job tạo bù): không đổi chuỗi
+        }
+        int current;
+        Integer brokenStreak = null;
+        LocalDate brokenOn = null;
+        if (last != null && last.equals(day.minusDays(1))) {
+            current = s.current() + 1;
+        } else {
+            current = 1;
+            if (last != null && last.equals(day.minusDays(2)) && s.current() > 0) {
+                brokenStreak = s.current();
+                brokenOn = day.minusDays(1);
+            }
+        }
+        return new StreakState(current, Math.max(s.longest(), current), day, s.restoresUsed(), s.restoresMonth(),
+                brokenStreak, brokenOn);
     }
 
     /**
-     * BR-11 — ghi nhận learner hoàn thành một learning session trong ngày {@code today}.
+     * BR-11 cho phiên thuộc một ngày trước {@code lastActiveDate} (làm offline, đồng bộ sau): đếm lại chuỗi ngày liền nhau
+     * kết thúc ở {@code lastActiveDate}. Ngày "restored" nối chuỗi nhưng không được đếm. Không bao giờ làm giảm streak.
      *
-     * <p>Gọi nhiều lần trong cùng một ngày không cộng trùng.
+     * @param days ngày đã học (gồm ngày vừa ghi) → "active" hoặc "restored"
      */
-    public StreakState recordActivity(StreakState state, LocalDate today) {
-        requireNotBeforeLastActivity(state, today);
-        if (today.equals(state.lastActiveDate())) {
-            return state;
+    public static StreakState recordLateActivity(StreakState s, Map<LocalDate, String> days) {
+        int run = 0;
+        LocalDate day = s.lastActiveDate();
+        while (days.containsKey(day)) {
+            if (!"restored".equals(days.get(day))) {
+                run++;
+            }
+            day = day.minusDays(1);
         }
-        if (state.lastActiveDate() == null) {
-            return activatedWith(state, 1, today);
+        int current = Math.max(s.current(), run);
+        boolean gapFilled = s.brokenOn() != null && days.containsKey(s.brokenOn());
+        return new StreakState(current, Math.max(s.longest(), current), s.lastActiveDate(), s.restoresUsed(),
+                s.restoresMonth(), gapFilled ? null : s.brokenStreak(), gapFilled ? null : s.brokenOn());
+    }
+
+    /** BR-27. Ném 409 STREAK_RESTORE_NOT_AVAILABLE / STREAK_RESTORE_LIMIT_REACHED. */
+    public static StreakState restore(StreakState s, LocalDate today, int restoresPerMonth) {
+        LocalDate missed = restorableDay(s, today);
+        if (missed == null) {
+            throw new ConflictException(RESTORE_NOT_AVAILABLE,
+                    "Streak can be restored only when exactly one day was missed, before the end of the next day", null);
         }
-        long gap = ChronoUnit.DAYS.between(state.lastActiveDate(), today);
-        int next = gap == 1 ? state.currentStreak() + 1 : 1;
-        return activatedWith(state, next, today);
-    }
-
-    /** BR-27 — số lượt khôi phục còn lại trong tháng của ngày {@code today}. */
-    public int restoresLeft(StreakState state, LocalDate today) {
-        int used = firstDayOfMonth(today).equals(state.restoresMonth()) ? state.restoresUsed() : 0;
-        return Math.max(0, restoresPerMonth - used);
-    }
-
-    /** BR-27 — hôm nay có khôi phục được chuỗi đã đứt hay không. */
-    public boolean canRestore(StreakState state, LocalDate today) {
-        return statusOn(state, today) == StreakStatus.BROKEN && restoresLeft(state, today) > 0;
-    }
-
-    /**
-     * BR-27 — dùng một lượt khôi phục. Ngày lỡ được đánh dấu "restored" nên chuỗi liền mạch tới
-     * ngày đó; {@code currentStreak} chưa tăng, learner còn phải học hôm nay.
-     *
-     * @throws IllegalStateException khi {@link #canRestore} trả về false
-     */
-    public StreakState restore(StreakState state, LocalDate today) {
-        if (!canRestore(state, today)) {
-            throw new IllegalStateException("Streak is not restorable on " + today);
+        int used = restoresUsedIn(s, today);
+        if (used >= restoresPerMonth) {
+            throw new ConflictException(RESTORE_LIMIT_REACHED, "No streak restores left this month",
+                    java.util.Map.of("restoresPerMonth", restoresPerMonth));
         }
-        LocalDate month = firstDayOfMonth(today);
-        int used = month.equals(state.restoresMonth()) ? state.restoresUsed() + 1 : 1;
-        LocalDate restoredDay = state.lastActiveDate().plusDays(1);
-        return new StreakState(
-                state.currentStreak(),
-                state.longestStreak(),
-                used,
-                month,
-                null,
-                null,
-                restoredDay);
-    }
-
-    private static StreakState activatedWith(StreakState state, int streak, LocalDate today) {
-        return new StreakState(
-                streak,
-                Math.max(state.longestStreak(), streak),
-                state.restoresUsed(),
-                state.restoresMonth(),
-                null,
-                null,
-                today);
-    }
-
-    /** Số ngày bị lỡ giữa hai mốc: cùng ngày hoặc liền ngày là 0 ngày lỡ. */
-    private static long daysMissed(LocalDate lastActive, LocalDate today) {
-        return ChronoUnit.DAYS.between(lastActive, today) - 1;
-    }
-
-    private static LocalDate firstDayOfMonth(LocalDate day) {
-        return day.withDayOfMonth(1);
-    }
-
-    private static void requireNotBeforeLastActivity(StreakState state, LocalDate today) {
-        if (state.lastActiveDate() != null && today.isBefore(state.lastActiveDate())) {
-            throw new IllegalArgumentException("today must not be before lastActiveDate");
+        LocalDate month = today.withDayOfMonth(1);
+        if (s.lastActiveDate().equals(today)) {
+            int current = s.brokenStreak() + s.current();
+            return new StreakState(current, Math.max(s.longest(), current), today, used + 1, month, null, null);
         }
+        return new StreakState(s.current(), s.longest(), missed, used + 1, month, null, null);
     }
 }
