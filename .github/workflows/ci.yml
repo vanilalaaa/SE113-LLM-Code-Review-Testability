@@ -8,6 +8,10 @@ on:
   schedule:
     - cron: '0 18 * * *'
   workflow_dispatch:
+    inputs:
+      mutation_threshold:
+        description: Ngưỡng mutation score (%); đặt cao hơn điểm hiện tại để thử job có đỏ không
+        default: '70'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -163,12 +167,16 @@ jobs:
           tr ':' '\n' < build/test-classpath.txt > build/test-classpath.lst
 
       # Các lớp Wave 1 trong Test Spec §3.4
+      # shell: bash bật pipefail, nếu không tee che mất mã lỗi của PIT và job vẫn xanh khi dưới ngưỡng
       - name: Chạy PIT
+        shell: bash
+        env:
+          MUTATION_THRESHOLD: ${{ inputs.mutation_threshold || '70' }}
         run: |
           mockito=$(grep -m1 'mockito-core-' build/test-classpath.lst)
           java -cp "build/pit-tools/*" org.pitest.mutationtest.commandline.MutationCoverageReport \
             --reportDir build/reports/pitest \
-            --targetClasses 'com.pela.identity.domain.LockoutPolicy*,com.pela.identity.application.usecase.AccountStanding*,com.pela.rag.application.usecase.DuplicatePromptService*,com.pela.rag.application.usecase.PromptEmbeddingService*,com.pela.writing.application.usecase.WritingGradingService*,com.pela.writing.domain.WritingGrading*' \
+            --targetClasses 'com.pela.identity.domain.LockoutPolicy*,com.pela.identity.application.usecase.AccountStanding*,com.pela.rag.application.usecase.DuplicatePromptService*,com.pela.rag.application.usecase.PromptEmbeddingService*,com.pela.writing.application.usecase.WritingGradingService*,com.pela.writing.domain.WritingGrading*,com.pela.writing.domain.TextAnalysis*' \
             --targetTests 'com.pela.identity.domain.*,com.pela.identity.application.*,com.pela.rag.application.*,com.pela.writing.application.*,com.pela.writing.domain.*' \
             --excludedClasses '*Test,*Test$*' \
             --excludedTestClasses '*IT,*IT$*' \
@@ -177,7 +185,7 @@ jobs:
             --outputFormats XML,HTML \
             --timestampedReports=false \
             --threads 4 \
-            --mutationThreshold 70 \
+            --mutationThreshold "$MUTATION_THRESHOLD" \
             --jvmArgs "-javaagent:$mockito,-Xmx768m" | tee build/pit.log
 
       - name: Ghi lệnh, commit, ngày và điểm mutation
