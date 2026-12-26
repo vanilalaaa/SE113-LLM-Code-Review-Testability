@@ -41,7 +41,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Lab 1, Wave 2: TC-RAG-01..05, 07..15 (UC-24, bảng quyết định R1-R6) trên pgvector thật, ngưỡng lấy từ system_setting.
+ * Lab 1, Wave 2: TC-RAG-01..05, 07..15 và TC-AI-03 (UC-24, bảng quyết định R1-R6) trên pgvector thật, ngưỡng lấy từ system_setting.
  * LLM, embedding và bộ lọc nội dung là stub, không gọi Gemini. Vector được dựng để có đúng độ tương đồng cần kiểm; ở biên
  * "bằng ngưỡng" cộng thêm {@link #EPS} vì pgvector lưu float4 nên không biểu diễn đúng tuyệt đối 0.92/0.65/0.95 (so sánh
  * bằng đúng ngưỡng ở mức số thực có trong RagDecisionPolicyTest).
@@ -326,6 +326,41 @@ class RagWave2IT extends PostgresIntegrationTest {
 
         verify(embedding).embed("Writing prompt. Topic: " + topic + ". CEFR level: B1. Learner interests: food, music.",
                 TaskType.RETRIEVAL_QUERY);
+    }
+
+    @Test
+    @DisplayName("TC-AI-03 (PER-4) 50 lỗi giả lập, mỗi loại 10: 50/50 nhận đề kho và có nhật ký đúng lý do")
+    void everyInjectedFailureServesACuratedPrompt() {
+        double[] bankVector = mix(QUERY, 0.8);
+        UUID bank = bankPrompt("Bank", bankVector);
+
+        llmThrows(Kind.TIMEOUT);
+        failTenTimes(bank, "TIMEOUT");
+        llmThrows(Kind.INVALID_JSON);
+        failTenTimes(bank, "INVALID_JSON");
+        llmReturns();
+        when(embedding.embed(anyString(), eq(TaskType.RETRIEVAL_QUERY))).thenReturn(at(bankVector, 0.60));
+        failTenTimes(bank, "BELOW_THRESHOLD");
+        when(embedding.embed(anyString(), eq(TaskType.RETRIEVAL_QUERY))).thenReturn(floats(QUERY));
+        when(filter.check(AI_TEXT)).thenReturn(new ContentCheck(false, List.of("x")));
+        failTenTimes(bank, "FILTERED");
+        when(filter.check(AI_TEXT)).thenReturn(new ContentCheck(true, List.of()));
+        when(embedding.embed(anyString(), eq(TaskType.RETRIEVAL_DOCUMENT))).thenReturn(at(bankVector, 0.97));
+        failTenTimes(bank, "INVALID_OUTPUT"); // gần trùng đề kho
+
+        Map<String, Integer> logged = new java.util.HashMap<>();
+        jdbc.query("SELECT outcome || ':' || reason AS k, count(*) AS n FROM rag_generation_log WHERE user_id = ? "
+                + "GROUP BY 1", rs -> {
+            logged.put(rs.getString("k"), rs.getInt("n"));
+        }, learner);
+        assertThat(logged).isEqualTo(Map.of("fallback:TIMEOUT", 10, "fallback:INVALID_JSON", 10,
+                "fallback:BELOW_THRESHOLD", 10, "fallback:FILTERED", 10, "fallback:INVALID_OUTPUT", 10));
+    }
+
+    private void failTenTimes(UUID bank, String reason) {
+        for (int i = 0; i < 10; i++) {
+            assertFallback(request(null), bank, reason);
+        }
     }
 
     // ------------------------------------------------------------------ hỗ trợ
