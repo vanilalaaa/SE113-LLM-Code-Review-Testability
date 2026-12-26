@@ -1,0 +1,6 @@
+id,text,expectedSentences,expectedIndexes,type
+A01,"Mr. Smith left.","Mr. Smith left.",0,N
+A02,"Dr. Lee met Mr. Tran.","Dr. Lee met Mr. Tran.",0,N
+A03,"I met Dr. Lee. He left.","I met Dr. Lee.|He left.",0|1,N
+A04,"It is late. Go home.","It is late.|Go home.",0|1,N
+A05,"Mr.","Mr.",0,B
