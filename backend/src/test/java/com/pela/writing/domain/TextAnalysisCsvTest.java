@@ -25,7 +25,8 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 class TextAnalysisCsvTest {
 
     private static final String DIR = "/se113/thinh/";
-    private static final List<String> FILES = List.of("split_sentences.csv", "abbreviation_cases.csv", "whitespace_cases.csv");
+    private static final List<String> FILES = List.of(
+            "split_sentences.csv", "abbreviation_cases.csv", "whitespace_cases.csv", "mutation_cases.csv");
     private static final String HEADER = "id,text,expectedSentences,expectedIndexes,type";
 
     @ParameterizedTest(name = "{0}")
@@ -43,6 +44,13 @@ class TextAnalysisCsvTest {
     @ParameterizedTest(name = "{0}")
     @CsvFileSource(resources = DIR + "whitespace_cases.csv", numLinesToSkip = 1)
     void whitespace_fromCsv(String id, String text, String expectedSentences, String expectedIndexes, String type) {
+        check(text, expectedSentences, expectedIndexes);
+    }
+
+    /** Mỗi dòng diệt một mutant PIT còn sống sau ba file trên (AT-WR-11). */
+    @ParameterizedTest(name = "{0}")
+    @CsvFileSource(resources = DIR + "mutation_cases.csv", numLinesToSkip = 1)
+    void mutation_fromCsv(String id, String text, String expectedSentences, String expectedIndexes, String type) {
         check(text, expectedSentences, expectedIndexes);
     }
 
