@@ -1,0 +1,4 @@
+id,text,expectedSentences,expectedIndexes,type
+M01,"\nHello there.","Hello there.",0,B
+M02,"Hello there  ","Hello there",0,B
+M03,"Wait. ? Yes.","Wait.|?|Yes.",0|1|2,A

@@ -1,0 +1,12 @@
+id,text,expectedSentences,expectedIndexes,type
+S01,"I like apples.","I like apples.",0,N
+S02,"I like apples. Do you like pears?","I like apples.|Do you like pears?",0|1,N
+S03,"Mr. Smith lives in Hanoi.","Mr. Smith lives in Hanoi.",0,N
+S04,"I met Dr. Lee. He was kind.","I met Dr. Lee.|He was kind.",0|1,N
+S05,"I like apples","I like apples",0,B
+S06,"  Hello there.   \n  How are you?  ","Hello there.|How are you?",0|1,N
+S07,"",,,B
+S08,"   ",,,B
+S09,"Wait!! Really?","Wait!!|Really?",0|1,N
+S10,"Hello!","Hello!",0,N
+S11,"Really? Yes. Fine!","Really?|Yes.|Fine!",0|1|2,N
