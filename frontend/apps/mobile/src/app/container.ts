@@ -5,53 +5,94 @@
  *
  * Mock hay API cho từng tính năng: `config/dataSources.ts` + EXPO_PUBLIC_DATA_SOURCE.
  */
+import { Platform } from 'react-native';
 import type { Database } from '@nozbe/watermelondb';
 import { initI18n } from '../core/infrastructure/i18n';
 import { createSqliteDatabase } from '../core/infrastructure/database';
+import type { PelaClient } from '@pela/api-contract';
 import { createApiClient, readApiBaseUrl, type ApiClient } from '../core/infrastructure/http';
 import { createSecureTokenStore } from '../core/infrastructure/http/secureTokenStore';
 import { createRememberableTokenStore } from '../core/infrastructure/http/rememberableTokenStore';
 import { createSecureKeyValueStore } from '../core/infrastructure/storage/secureKeyValueStore';
 import type { UseCases } from './UseCasesContext';
-import { createAuthUseCases } from '../features/auth/application';
+import { createAuthUseCases, createPasswordResetCodes, nativeGoogleEnabled, type GoogleIdentityPort } from '../features/auth/application';
+import { createMemoryResendCooldownStore } from '../features/auth/infrastructure/memoryResendCooldownStore';
 import { createApiAuthRepository } from '../features/auth/infrastructure/ApiAuthRepository';
-import { createMockAuthRepository } from '../features/auth/infrastructure/MockAuthRepository';
-import { createWritingUseCases } from '../features/writing/application';
+import { createNativeGoogleIdentity } from '../features/auth/infrastructure/NativeGoogleIdentity';
+import { applyDraftSyncFate, createWritingDraftUseCases, createWritingUseCases } from '../features/writing/application';
+import { createWatermelonDraftSyncState } from '../features/writing/infrastructure/draftOutbox';
 import { createApiWritingRepository } from '../features/writing/infrastructure/ApiWritingRepository';
-import { createMockWritingRepository } from '../features/writing/infrastructure/MockWritingRepository';
+import { createWatermelonWritingDraftStore } from '../features/writing/infrastructure/WatermelonWritingDraftStore';
 import { createOnboardingUseCases } from '../features/onboarding/application/onboardingUseCases';
-import { createMockOnboardingRepository } from '../features/onboarding/infrastructure/MockOnboardingRepository';
-import { createWatermelonPlacementProgressStore } from '../features/placement/infrastructure/WatermelonPlacementProgressStore';
 import { createWatermelonSurveyDraftStore } from '../features/onboarding/infrastructure/WatermelonSurveyDraftStore';
-import { INITIAL_ONBOARDING, writeMockOnboarding } from '../core/infrastructure/mock';
 import { parseSessionSnapshot, type SessionSnapshotStore } from './session/sessionSnapshot';
 import { createCryptoIdGenerator } from '../core/infrastructure/id/cryptoIdGenerator';
 import type { IdGeneratorPort } from '../core/application/idGenerator';
 import { createPlacementUseCases } from '../features/placement/application/placementUseCases';
-import { createMockPlacementRepository, resetMockPlacement } from '../features/placement/infrastructure/MockPlacementRepository';
-import { createRoadmapUseCases } from '../features/roadmap/application/roadmapUseCases';
-import { createMockRoadmapRepository } from '../features/roadmap/infrastructure/MockRoadmapRepository';
+import { createWatermelonPlacementProgressStore } from '../features/placement/infrastructure/WatermelonPlacementProgressStore';
+import { createRoadmapUseCases, parseRoadmap } from '../features/roadmap/application/roadmapUseCases';
+import { createHomeUseCases, parseHomeSummary } from '../features/home/application/homeUseCases';
+import { createWatermelonSnapshotStore } from '../core/infrastructure/storage/watermelonSnapshotStore';
 import { createLessonUseCases } from '../features/lesson/application/lessonUseCases';
-import { createMockLessonRepository } from '../features/lesson/infrastructure/MockLessonRepository';
+import {
+  createWatermelonLessonContentCache,
+  createWatermelonLessonOutbox,
+  createWatermelonLessonProgressStore,
+} from '../features/lesson/infrastructure/WatermelonLessonStores';
+import { wipeLocalUserData } from '../features/profile/application/localWipe';
+import { resetLocalDatabase } from '../core/infrastructure/database/resetDatabase';
+import { clearDownloadedAudio, createExpoAudioPlayer, createExpoAudioPrefetch } from '../core/infrastructure/audio/expoAudioPlayer';
 import { createFinalTestUseCases } from '../features/finalTest/application/finalTestUseCases';
-import { createMockFinalTestRepository } from '../features/finalTest/infrastructure/MockFinalTestRepository';
+import { createWatermelonFinalTestProgressStore } from '../features/finalTest/infrastructure/WatermelonFinalTestProgressStore';
 import { createChallengeUseCases } from '../features/challenge/application/challengeUseCases';
-import { createMockChallengeRepository } from '../features/challenge/infrastructure/MockChallengeRepository';
+import { parseChallengeProgress, parseChallengeSession } from '../features/challenge/application/challengeSession';
+import { createWatermelonChallengeOutbox } from '../features/challenge/infrastructure/WatermelonChallengeOutbox';
+import { createWatermelonOfflineChallengeSource } from '../features/challenge/infrastructure/WatermelonOfflineChallengeSource';
+import { parsePracticeHub } from '../features/challenge/application/practiceHub';
+import { createApiChallengeRepository } from '../features/challenge/infrastructure/ApiChallengeRepository';
+import { createApiHomeRepository } from '../features/home/infrastructure/ApiHomeRepository';
+import { createApiRoadmapRepository } from '../features/roadmap/infrastructure/ApiRoadmapRepository';
+import { createApiLessonRepository } from '../features/lesson/infrastructure/ApiLessonRepository';
+import { createApiFinalTestRepository } from '../features/finalTest/infrastructure/ApiFinalTestRepository';
 import { createListeningUseCases } from '../features/listening/application/listeningUseCases';
-import { createMockListeningRepository } from '../features/listening/infrastructure/MockListeningRepository';
-import { createProfileUseCases } from '../features/profile/application/profileUseCases';
-import { createMockProfileRepository } from '../features/profile/infrastructure/MockProfileRepository';
-import { createSocialUseCases } from '../features/social/application/socialUseCases';
-import { createMockSocialRepository } from '../features/social/infrastructure/MockSocialRepository';
+import { createApiListeningRepository } from '../features/listening/infrastructure/ApiListeningRepository';
+import { createWatermelonListeningContentCache, createWatermelonListeningOutbox } from '../features/listening/infrastructure/WatermelonListeningStores';
+import { createApiProfileRepository } from '../features/profile/infrastructure/ApiProfileRepository';
+import { createProfileUseCases, parseProfile } from '../features/profile/application/profileUseCases';
+import { createApiAccountRepository } from '../features/profile/infrastructure/ApiAccountRepository';
+import { createApiSocialRepository } from '../features/social/infrastructure/ApiSocialRepository';
+import { createApiOnboardingRepository } from '../features/onboarding/infrastructure/ApiOnboardingRepository';
+import { createApiPlacementRepository } from '../features/placement/infrastructure/ApiPlacementRepository';
+import { createApiLevelRepository } from '../features/level/infrastructure/ApiLevelRepository';
+import { createAccountUseCases } from '../features/profile/application/accountUseCases';
+import { patchSnapshotResources, resetSnapshotResources } from './hooks/useSnapshotResource';
+import { createExpoImagePicker, createExpoImageProcessor, toUploadFile } from '../core/infrastructure/image/expoImage';
+import { createSocialUseCases, parseFriendsSnapshot } from '../features/social/application/socialUseCases';
 import { createGamificationUseCases } from '../features/gamification/application/gamificationUseCases';
-import { createMockGamificationRepository } from '../features/gamification/infrastructure/MockGamificationRepository';
+import { createStreakUseCases } from '../features/streak/application/streakUseCases';
+import { createApiStreakRepository } from '../features/streak/infrastructure/ApiStreakRepository';
+import { createLeaderboardUseCases, parseLeaderboard } from '../features/gamification/application/leaderboardUseCases';
+import { createWatermelonAppReportOutbox } from '../features/settings/infrastructure/WatermelonAppReportOutbox';
+import { createApiSettingsRepository } from '../features/settings/infrastructure/ApiSettingsRepository';
+import { createApiGamificationRepository } from '../features/gamification/infrastructure/ApiGamificationRepository';
+import { createApiLeaderboardRepository } from '../features/gamification/infrastructure/ApiLeaderboardRepository';
 import { createSettingsUseCases } from '../features/settings/application/settingsUseCases';
-import { createMockSettingsRepository } from '../features/settings/infrastructure/MockSettingsRepository';
 import { createLevelUseCases } from '../features/level/application/levelUseCases';
-import { createMockLevelRepository } from '../features/level/infrastructure/MockLevelRepository';
+import { createWatermelonLevelProgressStore } from '../features/level/infrastructure/WatermelonLevelProgressStore';
+import { useSession } from './session/sessionStore';
+import { onlineManager } from '@tanstack/react-query';
 import { createSyncUseCases } from '../features/sync/application/syncUseCases';
-import { createMockSyncRepository } from '../features/sync/infrastructure/MockSyncRepository';
+import { createSyncOutbox } from '../features/sync/application/outboxRecords';
+import { createApiSyncPushSource } from '../features/sync/infrastructure/ApiSyncPushSource';
+import { createWatermelonDeviceIdStore } from '../features/sync/infrastructure/WatermelonDeviceIdStore';
+import { createWatermelonOutboxRows } from '../features/sync/infrastructure/WatermelonOutboxRows';
+import { createWatermelonSyncRejections } from '../features/sync/infrastructure/WatermelonSyncRejections';
+import { applyCanonical } from '../core/application/canonical';
+import { createApiSyncPullSource } from '../features/sync/infrastructure/ApiSyncPullSource';
+import { createWatermelonLocalRoadmap, createWatermelonSyncStore } from '../features/sync/infrastructure/WatermelonSyncStore';
 import { FEATURES, resolveDataSource, type DataSource, type FeatureName } from './config/dataSources';
+import { createMockWiring } from './mockWiring';
+import type { DevMockTools } from './mockWiringTypes';
 
 let databasePromise: Promise<Database> | null = null;
 
@@ -111,16 +152,24 @@ export function resolvedDataSources(): Record<FeatureName, DataSource> {
 /** Hạ tầng dùng chung để tạo Api<Feature>Repository (bước c). */
 export const infrastructure = { apiClient, tokenStore } as const;
 
+/** Base URL chắc chắn không tới được (TLD .invalid): bản production chưa cấu hình backend thì báo lỗi mạng. */
+const UNCONFIGURED_API_BASE_URL = 'http://api.not-configured.invalid/v1';
+let unconfiguredClient: PelaClient | null = null;
+
 /**
- * Chọn repository theo nguồn dữ liệu. Tính năng chưa có Api repository (chưa có endpoint, xem
- * docs/api-requests.md) luôn dùng mock dù bảng ghi 'api'.
+ * Client cho tính năng đã chuyển sang `Api<Feature>Repository`: backend thật khi nguồn là 'api', server giả của
+ * mockWiring khi nguồn là 'mock' (chỉ bản dev). Cùng một repository và bộ chuyển DTO cho cả hai chế độ.
  */
-function pick<R>(feature: FeatureName, mock: () => R, api?: (client: ApiClient['client']) => R): R {
-  if (dataSourceOf(feature) === 'api' && api && apiClient) return api(apiClient.client);
-  if (__DEV__ && dataSourceOf(feature) === 'api' && !api) {
-    console.warn(`[container] ${feature}: chưa có Api repository, dùng mock`);
-  }
-  return mock();
+function clientFor(feature: FeatureName): PelaClient {
+  if (dataSourceOf(feature) === 'api' && apiClient) return apiClient.client;
+  if (mockWiring) return mockWiring.client;
+  if (apiClient) return apiClient.client;
+  unconfiguredClient ??= createApiClient({
+    baseUrl: UNCONFIGURED_API_BASE_URL,
+    tokenStore,
+    onSessionExpired: () => sessionExpiredListeners.forEach((listener) => listener()),
+  }).client;
+  return unconfiguredClient;
 }
 
 /** Bộ sinh id phía client (outbox, answer_id, report_id) — expo-crypto randomUUID. */
@@ -145,38 +194,203 @@ export const sessionSnapshots: SessionSnapshotStore = {
 
 /** Bản nháp khảo sát (ROB-1) trên WatermelonDB localStorage. */
 const surveyDrafts = createWatermelonSurveyDraftStore(getDatabase);
+const syncRejections = createWatermelonSyncRejections(getDatabase);
+
+/** Server giả và công cụ dev; null ở bản production (metro.config.js thay bằng mockWiring.stub.ts). */
+const mockWiring = createMockWiring({
+  mockStore,
+  tokenStore,
+  onSessionExpired: () => sessionExpiredListeners.forEach((listener) => listener()),
+  getDatabase,
+  getUseCases: () => useCases,
+});
+
+const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || null;
 
 /**
- * Chỉ dùng ở DevUiKit (__DEV__): đưa onboarding mock về surveyPending và xoá nháp khảo sát, giữ phiên.
- * Caller tự chuyển session sang nhánh Onboarding.
+ * Google Sign-In cùng nguồn với `clientFor('auth')`: server giả thì dùng Google giả của mockWiring (không gọi Google thật);
+ * backend thật thì dùng Google native, cần EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID và Android (thiếu hoặc iOS chưa cấu hình, GAP-134 → null,
+ * nút Google tắt).
  */
-export async function resetMockOnboardingForDev(): Promise<void> {
-  if (!__DEV__) return;
-  await writeMockOnboarding(mockStore, INITIAL_ONBOARDING);
-  await resetMockPlacement(mockStore);
-  await surveyDrafts.clear();
-  await createWatermelonPlacementProgressStore(getDatabase).clear();
+function googleIdentityForAuth(): GoogleIdentityPort | null {
+  const usesBackend = dataSourceOf('auth') === 'api' && apiClient !== null;
+  if (!usesBackend && mockWiring) return mockWiring.googleIdentity;
+  return googleWebClientId && nativeGoogleEnabled(Platform.OS, googleWebClientId) ? createNativeGoogleIdentity(googleWebClientId) : null;
 }
+
+/** Công cụ cho DevUiKit; null ở bản production. */
+export const devMock: DevMockTools | null = __DEV__ ? (mockWiring?.dev ?? null) : null;
+
+/** Chỉ dùng ở DevUiKit (__DEV__): xoá ảnh chụp Home/Roadmap để thử trạng thái chưa có dữ liệu. */
+export async function clearLearningSnapshotsForDev(): Promise<void> {
+  if (!__DEV__) return;
+  await Promise.all([
+    useCases.home.snapshots.clear(),
+    useCases.roadmap.snapshots.clear(),
+    useCases.challenge.clear(),
+    useCases.leaderboard.clear(),
+  ]);
+}
+
+const authUseCases = createAuthUseCases(createApiAuthRepository(clientFor('auth')), tokenStore, googleIdentityForAuth());
 
 /** Use case của mọi tính năng, đã tiêm repository (mock hoặc API). */
 export const useCases: UseCases = {
-  auth: createAuthUseCases(pick('auth', createMockAuthRepository, createApiAuthRepository), tokenStore),
-  onboarding: createOnboardingUseCases(pick('onboarding', () => createMockOnboardingRepository(mockStore)), surveyDrafts),
+  auth: authUseCases,
+  passwordResetCodes: createPasswordResetCodes(authUseCases, createMemoryResendCooldownStore()),
+  onboarding: createOnboardingUseCases(createApiOnboardingRepository(clientFor('onboarding')), surveyDrafts),
   placement: createPlacementUseCases(
-    pick('placement', () => createMockPlacementRepository(mockStore)),
+    createApiPlacementRepository(clientFor('placement')),
     createWatermelonPlacementProgressStore(getDatabase),
     () => Date.now(),
   ),
-  roadmap: createRoadmapUseCases(pick('roadmap', createMockRoadmapRepository)),
-  lesson: createLessonUseCases(pick('lesson', createMockLessonRepository)),
-  finalTest: createFinalTestUseCases(pick('finalTest', createMockFinalTestRepository)),
-  challenge: createChallengeUseCases(pick('challenge', createMockChallengeRepository)),
-  writing: createWritingUseCases(pick('writing', createMockWritingRepository, createApiWritingRepository)),
-  listening: createListeningUseCases(pick('listening', createMockListeningRepository)),
-  profile: createProfileUseCases(pick('profile', createMockProfileRepository)),
-  social: createSocialUseCases(pick('social', createMockSocialRepository)),
-  gamification: createGamificationUseCases(pick('gamification', createMockGamificationRepository)),
-  settings: createSettingsUseCases(pick('settings', createMockSettingsRepository)),
-  sync: createSyncUseCases(pick('sync', createMockSyncRepository)),
-  level: createLevelUseCases(pick('level', createMockLevelRepository)),
+  home: createHomeUseCases(
+    createApiHomeRepository(clientFor('home')),
+    createWatermelonSnapshotStore(getDatabase, 'home.snapshot', parseHomeSummary),
+  ),
+  roadmap: createRoadmapUseCases(
+    createApiRoadmapRepository(clientFor('roadmap')),
+    createWatermelonSnapshotStore(getDatabase, 'roadmap.snapshot', parseRoadmap),
+  ),
+  lesson: createLessonUseCases(
+    createApiLessonRepository(clientFor('lesson')),
+    {
+      content: createWatermelonLessonContentCache(getDatabase),
+      progress: createWatermelonLessonProgressStore(getDatabase),
+      outbox: createWatermelonLessonOutbox(getDatabase),
+    },
+    idGenerator,
+    () => new Date(),
+    createExpoAudioPrefetch(),
+  ),
+  audio: createExpoAudioPlayer(),
+  finalTest: createFinalTestUseCases(
+    createApiFinalTestRepository(clientFor('finalTest')),
+    createWatermelonFinalTestProgressStore(getDatabase),
+  ),
+  challenge: createChallengeUseCases(
+    createApiChallengeRepository(clientFor('challenge')),
+    {
+      hub: createWatermelonSnapshotStore(getDatabase, 'practiceHub.snapshot', parsePracticeHub),
+      session: createWatermelonSnapshotStore(getDatabase, 'challenge.session', parseChallengeSession),
+      progress: createWatermelonSnapshotStore(getDatabase, 'challenge.progress', parseChallengeProgress),
+      outbox: createWatermelonChallengeOutbox(getDatabase),
+      // UC-21 A1, UC-22: Daily (Weekly vào Chủ nhật) sinh trên máy từ dữ liệu pull của đúng learner đang đăng nhập.
+      offline: createWatermelonOfflineChallengeSource(getDatabase, async (userId) => {
+        const s = useSession.getState();
+        const me = s.status === 'signedIn' && s.me?.userId === userId ? s.me : null;
+        const state = await createWatermelonSyncStore(getDatabase).readState();
+        const config = state?.userId === userId ? state.config?.values ?? null : null;
+        return {
+          level: me?.cefrLevel ?? null,
+          config: config && {
+            dailySizeByMinutes: config.dailySizeByMinutes,
+            generatorVersion: config.generatorVersion,
+            weeklySizeByMinutes: config.weeklySizeByMinutes,
+            weeklyMinWords: config.weeklyMinWords,
+            // API-88: config lưu trước #60 thiếu hai trường này → undefined, giữ cách tính cũ.
+            dailyGoalMinutes: config.dailyGoalMinutes,
+            weakErrorCount: config.weakErrorCount,
+          },
+        };
+      }),
+    },
+  ),
+  writing: createWritingUseCases(createApiWritingRepository(clientFor('writing'))),
+  // Nháp Writing lưu trên máy và đồng bộ qua outbox (UC-14, K31).
+  writingDrafts: createWritingDraftUseCases(createWatermelonWritingDraftStore(getDatabase), idGenerator, () => new Date()),
+  listening: createListeningUseCases(
+    createApiListeningRepository(clientFor('listening')),
+    { content: createWatermelonListeningContentCache(getDatabase), outbox: createWatermelonListeningOutbox(getDatabase) },
+    createExpoAudioPrefetch(),
+    idGenerator,
+    () => new Date(),
+  ),
+  profile: createProfileUseCases(
+    createApiProfileRepository(clientFor('profile'), toUploadFile),
+    createWatermelonSnapshotStore(getDatabase, 'profile.snapshot', parseProfile),
+    createExpoImageProcessor(),
+  ),
+  imagePicker: createExpoImagePicker(),
+  account: createAccountUseCases(
+    createApiAccountRepository(clientFor('account')),
+    {
+      // Xóa tài khoản xong: xóa token, toàn bộ WatermelonDB (bảng, outbox, localStorage), audio đã tải, bộ nhớ đệm (BR-33).
+      onDeleted: async () => {
+        await wipeLocalUserData([
+          { name: 'token', run: () => tokenStore.clear() },
+          { name: 'database', run: async () => resetLocalDatabase(await getDatabase()) },
+          { name: 'audio', run: clearDownloadedAudio },
+          { name: 'snapshots', run: () => sessionSnapshots.clear() },
+          { name: 'memory', run: async () => resetSnapshotResources() },
+        ]);
+      },
+    },
+  ),
+  social: createSocialUseCases(
+    createApiSocialRepository(clientFor('social')),
+    createWatermelonSnapshotStore(getDatabase, 'friends.snapshot', parseFriendsSnapshot),
+    idGenerator,
+  ),
+  gamification: createGamificationUseCases(createApiGamificationRepository(clientFor('gamification'))),
+  streak: createStreakUseCases(createApiStreakRepository(clientFor('streak'))),
+  leaderboard: createLeaderboardUseCases(createApiLeaderboardRepository(clientFor('leaderboard')), (key) =>
+    createWatermelonSnapshotStore(getDatabase, `leaderboard.${key}`, parseLeaderboard),
+  ),
+  settings: createSettingsUseCases(createApiSettingsRepository(clientFor('settings')), createWatermelonAppReportOutbox(getDatabase), idGenerator),
+  sync: createSyncUseCases({
+    source: createApiSyncPullSource(clientFor('sync')),
+    // Nháp Writing bị pull đổi khi trên máy còn nội dung server chưa có: giữ thành nháp riêng và báo (UC-14 E1).
+    store: createWatermelonSyncStore(getDatabase, { newId: () => idGenerator.newId(), now: () => new Date(), notices: syncRejections }),
+    now: () => Date.now(),
+    isOnline: () => onlineManager.isOnline(),
+    push: {
+      source: createApiSyncPushSource(clientFor('sync')),
+      deviceId: createWatermelonDeviceIdStore(getDatabase, () => idGenerator.newId()),
+      outbox: createSyncOutbox(createWatermelonOutboxRows(getDatabase), {
+        lesson: (userId, input, fate) => useCases.lesson.applySyncFate(userId, input, fate),
+        challenge: (userId, submission, fate) => useCases.challenge.applySyncFate(userId, submission, fate),
+        listening: (userId, input, fate) => useCases.listening.applySyncFate(userId, input, fate),
+        report: (userId, input, fate) => useCases.settings.applyReportFate(userId, input, fate),
+        writingDraft: (userId, sent, fate) =>
+          applyDraftSyncFate(
+            createWatermelonDraftSyncState(getDatabase),
+            {
+              ids: idGenerator,
+              now: () => new Date(),
+              submittedText: async (_userId, id) => (await useCases.writing.getSubmission(id)).submittedText,
+            },
+            userId,
+            sent,
+            fate,
+          ),
+      }, syncRejections),
+    },
+    rejections: syncRejections,
+    // Đăng xuất xong me = null; người khác đăng nhập thì me đổi: lượt đồng bộ của người trước dừng lại (SEC-4).
+    isCurrentUser: (userId) => {
+      const s = useSession.getState();
+      return s.status === 'signedIn' && s.me?.userId === userId;
+    },
+    onCanonical: (userId, canonical) => patchSnapshotResources(['home', 'profile'], userId, (data) => applyCanonical(data, canonical)),
+    lessons: {
+      readRoadmap: createWatermelonLocalRoadmap(getDatabase),
+      hasContent: (userId, lessonId) => useCases.lesson.hasContent(userId, lessonId),
+      prefetch: (userId, lessonId) => useCases.lesson.prefetch(userId, lessonId),
+    },
+  }),
+  level: createLevelUseCases(
+    createApiLevelRepository(clientFor('level')),
+    createWatermelonLevelProgressStore(getDatabase),
+    () => Date.now(),
+    async () => {
+      await Promise.all([
+        useCases.home.snapshots.clear(),
+        useCases.roadmap.snapshots.clear(),
+        useCases.profile.snapshots.clear(),
+        useCases.challenge.clear(),
+        useCases.leaderboard.clear(),
+      ]);
+    },
+  ),
 };

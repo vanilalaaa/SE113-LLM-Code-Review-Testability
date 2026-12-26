@@ -16,8 +16,13 @@ Quy tắc chung của repo nằm ở [`/AGENTS.md`](../../../AGENTS.md) và đư
 npx expo install <package>   # luôn dùng để thêm thư viện — chọn phiên bản tương thích SDK
 npx expo run:android         # tạo và chạy dev build (không dùng Expo Go)
 pnpm --filter mobile start   # Metro cho dev build
-pnpm --filter mobile typecheck
 npx expo-doctor
+```
+
+Kiểm tra trước mỗi commit, chạy từ `frontend/`, giống CI (lint gồm cả `react-hooks/rules-of-hooks` của oxlint):
+
+```bash
+pnpm typecheck && pnpm lint && pnpm --filter mobile test && pnpm depcruise
 ```
 
 ## Cấu trúc
@@ -39,6 +44,8 @@ npx expo-doctor
 - Không sửa tay `packages/api-contract/src/schema.d.ts`; đổi API thì sửa OpenAPI rồi `pnpm gen:api`.
 - Endpoint thiếu so với SRS: ghi vào [`docs/api-requests.md`](../../../docs/api-requests.md), không tự đoán; tính năng đó dùng mock.
 - Chọn mock hay API cho từng tính năng ở `src/app/config/dataSources.ts`; `EXPO_PUBLIC_DATA_SOURCE=mock` ép mọi tính năng dùng mock.
+- Chạy với backend thật cần `EXPO_PUBLIC_API_BASE_URL` (vd. `http://localhost:8080`, app tự thêm `/v1`). Thiếu biến này thì bản dev chạy mọi tính năng bằng mock dù `dataSources.ts` đặt `api` (bản production không có mock nên báo lỗi mạng). Máy thật cắm USB: `adb reverse tcp:8080 tcp:8080`; máy ảo dùng `http://10.0.2.2:8080`. Biến truyền từ dòng lệnh khi `expo start` được ưu tiên hơn `.env`. Đăng nhập Google ở chế độ API cần thêm `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (thiếu thì nút Google tắt).
+- Ngoại lệ của luật outbox (AGENTS.md gốc, mục 5): **nộp bài Writing không xếp hàng offline**. Chấm bài cần server và AI, lượt chấm tính theo ngày (BR-29), nên khi offline app chặn nút Nộp, báo "Vui lòng kết nối mạng để nộp bài." và giữ nháp trên máy (`writing_draft`). Nháp chỉ lưu trên máy nên cũng không đi qua outbox (API-4). Ngoại lệ khác phải ghi vào đây.
 
 ## Quy tắc UI
 
@@ -55,6 +62,12 @@ npx expo-doctor
 - UI không tự tính Sao, streak hay quy tắc tiến độ; chỉ hiển thị giá trị từ use case hoặc server (BR-23). Giá trị có thể chỉnh (MNT-3) không hard-code.
 - Hỏi trước khi thêm bất kỳ dependency nào; thêm bằng `npx expo install`.
 - Số liệu trên Figma (điểm, số câu, số sao) và nút Apple chỉ là placeholder.
+
+## Giọng văn và chính tả (chuỗi hiển thị tiếng Việt)
+
+- Giọng thông báo của ứng dụng: trung tính, không văn nói (bỏ "mình", "nha", "nhé", "!"), không dùng cách nói "mới … được", "bớt … trước", "chưa … được"; báo lỗi dạng "Không thể …", đề nghị dạng "Vui lòng …".
+- Dấu thanh **kiểu cũ**: với vần mở oa, oe, uy, dấu đặt trên nguyên âm đầu. Dùng: xóa, khóa, hòa, tọa · khỏe, lòe · hủy, thủy, lũy. Không dùng: xoá, khoá, hoà, toạ · khoẻ, loè · huỷ, thuỷ, luỹ. (Vần có âm cuối như "hoàn", "khoản", "thoát" giữ nguyên; "qu" là phụ âm nên "quý", "quà" giữ nguyên.) Chỉ áp dụng cho nhãn hiển thị, không đổi khóa i18n. Test `viSpelling.test.ts` quét `vi.json` để chặn đổi ngược.
+- Nhãn tiếng Việt khi Figma ghi kiểu mới ("Huỷ", "Xoá"): theo quy tắc này và ghi vào `docs/ui/design-gaps.md`; Figma do nhóm tự cập nhật.
 
 ## Thiếu sót thiết kế
 

@@ -1,5 +1,6 @@
 package com.pela.listening.domain;
 
+import com.pela.shared.domain.text.CsvReader;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -41,13 +42,15 @@ class ListeningDomainTest {
     @Test
     void fingerprintChangesWithTranscriptOrVoicesButNotTranslation() {
         List<ClipSpec.Line> lines = List.of(new ClipSpec.Line(2, "Linh", "Hello.", "Xin chào."));
-        String base = AudioFingerprint.of(lines, Map.of("Linh", "Kore"));
+        String base = AudioFingerprint.of(lines, Map.of("Linh", "Kore"), "A1");
 
         assertThat(AudioFingerprint.of(List.of(new ClipSpec.Line(null, "Linh", " Hello. ", "Chào bạn.")),
-                Map.of("Linh", "Kore", "Unused", "Puck"))).isEqualTo(base);
+                Map.of("Linh", "Kore", "Unused", "Puck"), " a1 ")).isEqualTo(base);
         assertThat(AudioFingerprint.of(List.of(new ClipSpec.Line(2, "Linh", "Hello!", "Xin chào.")),
-                Map.of("Linh", "Kore"))).isNotEqualTo(base);
-        assertThat(AudioFingerprint.of(lines, Map.of("Linh", "Puck"))).isNotEqualTo(base);
+                Map.of("Linh", "Kore"), "A1")).isNotEqualTo(base);
+        assertThat(AudioFingerprint.of(lines, Map.of("Linh", "Puck"), "A1")).isNotEqualTo(base);
+        // AS-16: cách đọc theo cấp nên đổi cấp phải sinh lại audio
+        assertThat(AudioFingerprint.of(lines, Map.of("Linh", "Kore"), "B1")).isNotEqualTo(base);
     }
 
     @Test

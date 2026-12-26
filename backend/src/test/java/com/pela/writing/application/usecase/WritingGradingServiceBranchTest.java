@@ -10,12 +10,15 @@ import static org.mockito.Mockito.when;
 
 import com.pela.identity.application.port.in.GetCurrentUserUseCase;
 import com.pela.identity.domain.UserAccount;
+import com.pela.notification.application.port.in.NotifyUseCase;
 import com.pela.roadmap.application.port.in.VocabularyCatalogUseCase;
 import com.pela.shared.application.port.out.ContentFilterPort;
 import com.pela.shared.application.port.out.ContentFilterPort.ContentCheck;
 import com.pela.shared.application.port.out.LlmPort;
 import com.pela.shared.application.port.out.LlmPort.LlmResult;
 import com.pela.shared.application.port.out.SettingsPort;
+import com.pela.shared.application.usecase.AiRetry;
+import com.pela.srs.application.port.in.PromoteMisusedWordsUseCase;
 import com.pela.srs.application.port.in.ReviewQueueUseCase;
 import com.pela.writing.application.port.out.WritingGradedEventPort;
 import com.pela.writing.application.port.out.WritingPromptPort;
@@ -64,6 +67,8 @@ class WritingGradingServiceBranchTest {
     private final GetCurrentUserUseCase users = mock(GetCurrentUserUseCase.class);
     private final VocabularyCatalogUseCase vocabulary = mock(VocabularyCatalogUseCase.class);
     private final ReviewQueueUseCase reviewQueue = mock(ReviewQueueUseCase.class);
+    private final PromoteMisusedWordsUseCase promoteWords = mock(PromoteMisusedWordsUseCase.class);
+    private final NotifyUseCase notifications = mock(NotifyUseCase.class);
     private final WritingGradedEventPort events = mock(WritingGradedEventPort.class);
     private final SettingsPort settings = key -> Optional.ofNullable(SETTINGS.get(key));
     /** Chặn mọi đoạn có chữ "badword". */
@@ -74,8 +79,9 @@ class WritingGradingServiceBranchTest {
 
     @BeforeEach
     void setUp() {
-        service = new WritingGradingService(submissions, prompts, llm, filter, users, vocabulary, reviewQueue, settings,
-                () -> NOW, UUID::randomUUID, events);
+        service = new WritingGradingService(submissions, prompts, llm, filter, users, vocabulary, reviewQueue,
+                promoteWords, settings, () -> NOW, UUID::randomUUID, events, notifications,
+                new AiRetry(settings, d -> { }, () -> NOW, () -> 0.0));
         UserAccount learnerB1 = learner("B1");
         when(users.currentUser(USER)).thenReturn(learnerB1);
         when(vocabulary.findCurated(any())).thenReturn(Map.of());

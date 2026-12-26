@@ -1,14 +1,14 @@
 package com.pela.gamification.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.pela.gamification.domain.StarRating.AccuracyBands;
-import com.pela.gamification.domain.StarRating.WritingBands;
+import com.pela.gamification.domain.StarRatingPolicy.AccuracyBand;
+import com.pela.gamification.domain.StarRatingPolicy.WritingBand;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.DisplayName;
@@ -19,9 +19,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Statement & branch coverage cho {@link StarRating} (Test Specification §3.2, chủ: Le Nguyen
- * Kieu Vy). Phủ bốn đơn vị trong bảng thiết kế: {@code forAccuracy} (BR-16, 6 nhánh kết quả),
- * {@code forWeekly} (BR-17, có và không có sao thưởng), {@code forWriting} (BR-18, 6 nhánh) và
+ * Statement & branch coverage cho {@link StarRatingPolicy} (Test Specification §3.2, chủ: Le Nguyen
+ * Kieu Vy). Phủ bốn đơn vị trong bảng thiết kế: {@code accuracy} (BR-16, 6 nhánh kết quả),
+ * {@code weekly} (BR-17, có và không có sao thưởng), {@code writing} (BR-18, 6 nhánh) và
  * {@code replayIncrement} (BR-36, hơn và không hơn kết quả tốt nhất).
  *
  * <p>Bốn test đầu là bảng quy đổi tham chiếu của PER-8, đọc từ test vector dùng chung với
@@ -31,7 +31,21 @@ class StarRatingTest {
 
     private static final Path FIXTURE = Path.of("../frontend/packages/fixtures/star-cases.json");
 
-    private final StarRating rating = StarRating.withDefaults();
+    /** Mặc định của system_setting {@code star.bands} (AS-4). */
+    private static final List<AccuracyBand> BANDS = accuracyBands(100, 80, 60, 40, 20);
+
+    /** Mặc định của system_setting {@code star.writing_bands} (AS-4). */
+    private static final List<WritingBand> WRITING_BANDS = writingBands(90, 75, 60, 40, 20);
+
+    private static List<AccuracyBand> accuracyBands(int five, int four, int three, int two, int one) {
+        return List.of(new AccuracyBand(five, 5), new AccuracyBand(four, 4), new AccuracyBand(three, 3),
+                new AccuracyBand(two, 2), new AccuracyBand(one, 1));
+    }
+
+    private static List<WritingBand> writingBands(int five, int four, int three, int two, int one) {
+        return List.of(new WritingBand(five, 5), new WritingBand(four, 4), new WritingBand(three, 3),
+                new WritingBand(two, 2), new WritingBand(one, 1));
+    }
 
     // ------------------------------------------------------------------
     // PER-8 — bảng quy đổi tham chiếu, dùng chung với frontend
@@ -70,28 +84,28 @@ class StarRatingTest {
     @MethodSource("accuracyCases")
     @DisplayName("TC-GM-01 / BR-16 / PER-8: thang sao theo tỉ lệ đúng")
     void accuracyMatchesReferenceTable(String id, String desc, int correct, int total, int expected) {
-        assertThat(rating.forAccuracy(correct, total)).as("%s — %s", id, desc).isEqualTo(expected);
+        assertThat(StarRatingPolicy.accuracy(correct, total, BANDS)).as("%s — %s", id, desc).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "TC-WK-03 {0} — {1}")
     @MethodSource("weeklyCases")
     @DisplayName("TC-WK-03 / BR-17 / PER-8: thang sao Weekly Challenge kèm sao thưởng")
     void weeklyMatchesReferenceTable(String id, String desc, int correct, int total, int expected) {
-        assertThat(rating.forWeekly(correct, total)).as("%s — %s", id, desc).isEqualTo(expected);
+        assertThat(StarRatingPolicy.weekly(correct, total, BANDS, true)).as("%s — %s", id, desc).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "TC-WR-07 {0} — {1}")
     @MethodSource("writingCases")
     @DisplayName("TC-WR-07 / BR-18 / PER-8: thang sao Writing theo điểm 0-100")
     void writingMatchesReferenceTable(String id, String desc, int score, int expected) {
-        assertThat(rating.forWriting(score)).as("%s — %s", id, desc).isEqualTo(expected);
+        assertThat(StarRatingPolicy.writing(score, WRITING_BANDS)).as("%s — %s", id, desc).isEqualTo(expected);
     }
 
     @ParameterizedTest(name = "TC-LES-05 {0} — {1}")
     @MethodSource("replayCases")
     @DisplayName("TC-LES-05, TC-LS-05 / BR-36 / PER-8: làm lại chỉ cộng phần tăng")
     void replayMatchesReferenceTable(String id, String desc, int best, int current, int expected) {
-        assertThat(StarRating.replayIncrement(best, current))
+        assertThat(StarRatingPolicy.replayIncrement(current, best))
                 .as("%s — %s", id, desc)
                 .isEqualTo(expected);
     }
@@ -101,126 +115,106 @@ class StarRatingTest {
     // ------------------------------------------------------------------
 
     @Nested
-    @DisplayName("forAccuracy (BR-16)")
+    @DisplayName("accuracy (BR-16)")
     class Accuracy {
 
         @Test
         @DisplayName("TC-GM-01a / BR-16: không làm tròn, 11/15 = 73,3% chỉ được 3 sao")
         void doesNotRoundPercentageUp() {
-            assertThat(rating.forAccuracy(11, 15)).isEqualTo(3);
-            assertThat(rating.forAccuracy(12, 15)).isEqualTo(4);
+            assertThat(StarRatingPolicy.accuracy(11, 15, BANDS)).isEqualTo(3);
+            assertThat(StarRatingPolicy.accuracy(12, 15, BANDS)).isEqualTo(4);
         }
 
         @Test
         @DisplayName("TC-GM-01b / BR-16: 99% chưa phải 100% nên chỉ 4 sao")
         void fiveStarsNeedEveryAnswerCorrect() {
-            assertThat(rating.forAccuracy(99, 100)).isEqualTo(4);
-            assertThat(rating.forAccuracy(100, 100)).isEqualTo(StarRating.MAX_STARS);
+            assertThat(StarRatingPolicy.accuracy(99, 100, BANDS)).isEqualTo(4);
+            assertThat(StarRatingPolicy.accuracy(100, 100, BANDS)).isEqualTo(StarRatingPolicy.MAX_STARS);
         }
 
         @Test
-        @DisplayName("TC-GM-01c / BR-16: tổng số câu bằng 0 thì báo lỗi")
-        void zeroTotalIsRejected() {
-            assertThatThrownBy(() -> rating.forAccuracy(0, 0))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("totalCount");
+        @DisplayName("TC-GM-01c, TC-GM-01d / BR-16: tổng số câu bằng 0 hoặc âm thì 0 sao")
+        void nonPositiveTotalEarnsNothing() {
+            assertThat(StarRatingPolicy.accuracy(0, 0, BANDS)).isZero();
+            assertThat(StarRatingPolicy.accuracy(1, -5, BANDS)).isZero();
         }
 
         @Test
-        @DisplayName("TC-GM-01d / BR-16: tổng số câu âm thì báo lỗi")
-        void negativeTotalIsRejected() {
-            assertThatThrownBy(() -> rating.forAccuracy(1, -5))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("totalCount");
-        }
-
-        @Test
-        @DisplayName("TC-GM-01e / BR-16: số câu đúng âm thì báo lỗi")
-        void negativeCorrectIsRejected() {
-            assertThatThrownBy(() -> rating.forAccuracy(-1, 10))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("correctCount");
-        }
-
-        @Test
-        @DisplayName("TC-GM-01f / BR-16: số câu đúng vượt tổng thì báo lỗi")
-        void correctAboveTotalIsRejected() {
-            assertThatThrownBy(() -> rating.forAccuracy(11, 10))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("correctCount");
+        @DisplayName("TC-GM-01e, TC-GM-01f / BR-16: số câu đúng ngoài khoảng được chặn về 0..tổng")
+        void correctCountIsClamped() {
+            assertThat(StarRatingPolicy.accuracy(-1, 10, BANDS)).isZero();
+            assertThat(StarRatingPolicy.accuracy(11, 10, BANDS)).isEqualTo(StarRatingPolicy.MAX_STARS);
         }
 
         @Test
         @DisplayName("TC-GM-01g / MNT-3: đổi mốc trong cấu hình thì kết quả đổi theo")
         void customBandsAreApplied() {
-            StarRating strict = new StarRating(
-                    new AccuracyBands(90, 70, 50, 30),
-                    StarRating.withDefaults().writing());
+            List<AccuracyBand> strict = accuracyBands(100, 90, 70, 50, 30);
 
-            assertThat(strict.forAccuracy(80, 100)).isEqualTo(3);
-            assertThat(strict.forAccuracy(90, 100)).isEqualTo(4);
+            assertThat(StarRatingPolicy.accuracy(80, 100, strict)).isEqualTo(3);
+            assertThat(StarRatingPolicy.accuracy(90, 100, strict)).isEqualTo(4);
+        }
+
+        @Test
+        @DisplayName("TC-GM-01h / MNT-3: thứ tự khai báo mốc không ảnh hưởng kết quả")
+        void bandOrderDoesNotMatter() {
+            assertThat(StarRatingPolicy.accuracy(85, 100, BANDS.reversed())).isEqualTo(4);
         }
     }
 
     @Nested
-    @DisplayName("forWeekly (BR-17)")
+    @DisplayName("weekly (BR-17)")
     class Weekly {
 
         @Test
         @DisplayName("TC-WK-03a / BR-17: đúng 100% được 6 sao")
         void perfectWeeklyEarnsBonusStar() {
-            assertThat(rating.forWeekly(40, 40)).isEqualTo(StarRating.MAX_WEEKLY_STARS);
+            assertThat(StarRatingPolicy.weekly(40, 40, BANDS, true)).isEqualTo(StarRatingPolicy.MAX_WEEKLY_STARS);
         }
 
         @Test
         @DisplayName("TC-WK-03b / BR-17: chưa đúng hết thì không có sao thưởng")
         void nonPerfectWeeklyHasNoBonus() {
-            assertThat(rating.forWeekly(39, 40)).isEqualTo(4);
+            assertThat(StarRatingPolicy.weekly(39, 40, BANDS, true)).isEqualTo(4);
         }
 
         @Test
         @DisplayName("TC-WK-03c / BR-17: phần cơ bản của Weekly trùng thang BR-16")
         void weeklyBaseMatchesAccuracyScale() {
-            assertThat(rating.forWeekly(25, 40)).isEqualTo(rating.forAccuracy(25, 40));
+            assertThat(StarRatingPolicy.weekly(25, 40, BANDS, true)).isEqualTo(StarRatingPolicy.accuracy(25, 40, BANDS));
         }
     }
 
     @Nested
-    @DisplayName("forWriting (BR-18)")
+    @DisplayName("writing (BR-18)")
     class Writing {
 
         @Test
         @DisplayName("TC-WR-07a / BR-18: mốc 5 sao bắt đầu từ 90, không phải 100")
         void topBandStartsAtNinety() {
-            assertThat(rating.forWriting(90)).isEqualTo(5);
-            assertThat(rating.forWriting(89)).isEqualTo(4);
+            assertThat(StarRatingPolicy.writing(90, WRITING_BANDS)).isEqualTo(5);
+            assertThat(StarRatingPolicy.writing(89, WRITING_BANDS)).isEqualTo(4);
         }
 
         @Test
-        @DisplayName("TC-WR-07b / BR-18: điểm âm thì báo lỗi")
-        void negativeScoreIsRejected() {
-            assertThatThrownBy(() -> rating.forWriting(-1))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("score");
+        @DisplayName("TC-WR-07b / BR-18: điểm âm thì 0 sao")
+        void negativeScoreEarnsNothing() {
+            assertThat(StarRatingPolicy.writing(-1, WRITING_BANDS)).isZero();
         }
 
         @Test
-        @DisplayName("TC-WR-07c / BR-18: điểm trên 100 thì báo lỗi")
-        void scoreAboveHundredIsRejected() {
-            assertThatThrownBy(() -> rating.forWriting(101))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("score");
+        @DisplayName("TC-WR-07c / BR-18: điểm trên 100 không vượt 5 sao")
+        void scoreAboveHundredIsCapped() {
+            assertThat(StarRatingPolicy.writing(101, WRITING_BANDS)).isEqualTo(StarRatingPolicy.MAX_STARS);
         }
 
         @Test
         @DisplayName("TC-WR-07d / MNT-3: đổi mốc Writing trong cấu hình thì kết quả đổi theo")
         void customWritingBandsAreApplied() {
-            StarRating lenient = new StarRating(
-                    StarRating.withDefaults().accuracy(),
-                    new WritingBands(80, 65, 50, 35, 15));
+            List<WritingBand> lenient = writingBands(80, 65, 50, 35, 15);
 
-            assertThat(lenient.forWriting(80)).isEqualTo(5);
-            assertThat(lenient.forWriting(19)).isEqualTo(1);
+            assertThat(StarRatingPolicy.writing(80, lenient)).isEqualTo(5);
+            assertThat(StarRatingPolicy.writing(19, lenient)).isEqualTo(1);
         }
     }
 
@@ -231,43 +225,15 @@ class StarRatingTest {
         @Test
         @DisplayName("TC-LES-05a / BR-36: làm lại kém hơn thì cộng 0, không trừ")
         void worseReplayAwardsNothing() {
-            assertThat(StarRating.replayIncrement(5, 2)).isZero();
+            assertThat(StarRatingPolicy.replayIncrement(2, 5)).isZero();
         }
 
         @Test
-        @DisplayName("TC-LES-05b / BR-36: sao âm thì báo lỗi")
-        void negativeRatingsAreRejected() {
-            assertThatThrownBy(() -> StarRating.replayIncrement(-1, 3))
-                    .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> StarRating.replayIncrement(3, -1))
-                    .isInstanceOf(IllegalArgumentException.class);
-        }
-    }
-
-    @Nested
-    @DisplayName("Ràng buộc cấu hình mốc sao (MNT-3)")
-    class BandInvariants {
-
-        @Test
-        @DisplayName("TC-GM-01h / MNT-3: mốc không giảm dần thì không tạo được cấu hình")
-        void bandsMustDescend() {
-            assertThatThrownBy(() -> new AccuracyBands(60, 80, 40, 20))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("descending");
-            assertThatThrownBy(() -> new WritingBands(90, 75, 75, 40, 20))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("descending");
-        }
-
-        @Test
-        @DisplayName("TC-GM-01i / MNT-3: mốc ngoài khoảng 0-100 thì không tạo được cấu hình")
-        void bandsMustBePercentages() {
-            assertThatThrownBy(() -> new AccuracyBands(120, 60, 40, 20))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("between 0 and 100");
-            assertThatThrownBy(() -> new AccuracyBands(80, 60, 40, -1))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("between 0 and 100");
+        @DisplayName("TC-LES-05b / BR-36: lần đầu (chưa có kết quả tốt nhất) hoặc giá trị âm được coi là 0")
+        void missingOrNegativeBestCountsAsZero() {
+            assertThat(StarRatingPolicy.replayIncrement(3, null)).isEqualTo(3);
+            assertThat(StarRatingPolicy.replayIncrement(3, -1)).isEqualTo(3);
+            assertThat(StarRatingPolicy.replayIncrement(-1, 3)).isZero();
         }
     }
 }

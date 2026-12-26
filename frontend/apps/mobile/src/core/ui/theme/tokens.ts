@@ -84,6 +84,7 @@ export interface ColorTokens {
   borderDefault: string;
   borderStrong: string;
   borderFocus: string;
+  borderAccent: string;
   borderError: string;
   scrim: string;
   starBg: string;
@@ -123,6 +124,7 @@ export const colorTokens: ColorTokens = {
   borderDefault: palette.ink[200], // var(--color-border-default)
   borderStrong: palette.ink[300], // var(--color-border-strong)
   borderFocus: palette.blue[500], // var(--color-border-focus)
+  borderAccent: palette.blue[300], // var(--blue-300): viền thẻ đang học (16 Home, 17 Roadmap)
   borderError: palette.coral[500], // var(--color-border-error)
   scrim: 'rgba(31, 42, 68, 0.38)', // lớp phủ modal: ink-900 38% (Figma có thêm blur 4px; app không dùng blur)
   starBg: palette.amber[100], // var(--star-bg)
@@ -178,6 +180,15 @@ export const componentColors = {
     optionSelectedBg: palette.blue[50],
   },
   otp: { borderFilled: palette.blue[300] },
+  /** MasterSwitchCard (Figma 578:11956): bật = blue-50 + viền blue-300, chữ blue-700/600; tắt = trắng + viền ink-200. */
+  masterSwitch: {
+    bgOn: palette.blue[50],
+    borderOn: palette.blue[300],
+    titleOn: palette.blue[700],
+    subOn: palette.blue[600],
+    bgOff: palette.white,
+    borderOff: palette.ink[200],
+  },
   control: {
     on: palette.blue[500],
     offBorder: palette.ink[300],
@@ -239,6 +250,8 @@ export const componentColors = {
   },
   // Avatar 478:5590: ring trắng 3px + blue-500 (tổng 6px).
   avatarRing: { inner: palette.white, outer: palette.blue[500] },
+  // Bục Xếp hạng (LeaderboardPodium): vàng/bạc/đồng theo hạng 1/2/3, cùng cặp fill + ink với huy chương hạng; fill của vàng cũng là màu vương miện.
+  podium: { gold: palette.tier[3], silver: palette.tier[2], bronze: palette.tier[1] },
   // ProgressBar 503:9449: track ink-100, vệt sáng trắng 45%.
   progress: { track: palette.ink[100], highlight: 'rgba(255, 255, 255, 0.45)' },
   // AnswerOption 481:5935.
@@ -359,6 +372,10 @@ export const typeScale = {
   h1: { fontFamily: font.balooExtraBold, fontSize: 28, lineHeight: 34, letterSpacing: ls(-1, 28) },
   h2: { fontFamily: font.balooBold, fontSize: 22, lineHeight: 28, letterSpacing: ls(-1, 22) },
   h3: { fontFamily: font.balooBold, fontSize: 18, lineHeight: 24, letterSpacing: ls(-1, 18) },
+  // Nội dung chính của câu hỏi (từ/câu tiếng Anh cần làm), mọi dạng câu ở Bài học, Final Test, Thử thách. Figma 22/23/36 chưa có bậc chung (display 34, body-lg 17, body 15) → GAP-97.
+  questionMain: { fontFamily: font.balooExtraBold, fontSize: 24, lineHeight: 32, letterSpacing: ls(-1, 24) },
+  // Số streak lớn ở màn 33 (Figma Baloo 2 ExtraBold 96/96).
+  numberXl: { fontFamily: font.balooExtraBold, fontSize: 96, lineHeight: 96, letterSpacing: 0 },
   numberLg: { fontFamily: font.balooExtraBold, fontSize: 40, lineHeight: 44, letterSpacing: 0 },
   buttonLg: { fontFamily: font.balooBold, fontSize: 18, lineHeight: 22, letterSpacing: ls(1, 18) },
   buttonMd: { fontFamily: font.balooBold, fontSize: 16, lineHeight: 20, letterSpacing: ls(1, 16) },
