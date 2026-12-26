@@ -116,3 +116,47 @@ jobs:
             backend/build/reports/jacoco/
             backend/build/reports/measurement-context.txt
           if-no-files-found: warn
+
+  pit-textanalysis:
+    name: TEMP - PIT TextAnalysis (AT-WR-11)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: feature/thinh-textanalysis-tests
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compile and print test classpath
+        working-directory: backend
+        run: ./gradlew -q -I "$GITHUB_WORKSPACE/research/harness/gradle/print-classpath.init.gradle.kts" printTestClasspath --no-daemon
+      - name: PIT
+        run: |
+          git rev-parse HEAD
+          mkdir -p pit-tools && cd pit-tools
+          M=https://repo1.maven.org/maven2
+          for a in pitest pitest-entry pitest-command-line; do curl -fsSLO $M/org/pitest/$a/1.30.2/$a-1.30.2.jar; done
+          curl -fsSLO $M/org/pitest/pitest-junit5-plugin/1.2.3/pitest-junit5-plugin-1.2.3.jar
+          curl -fsSLO $M/org/apache/commons/commons-text/1.14.0/commons-text-1.14.0.jar
+          curl -fsSLO $M/org/apache/commons/commons-lang3/3.17.0/commons-lang3-3.17.0.jar
+          cd ..
+          tr ':' '\n' < backend/build/test-classpath.txt > cp.lst
+          D=com.pela.writing.domain
+          run() {
+            java -cp "$(ls -d pit-tools/*.jar | paste -sd:)" org.pitest.mutationtest.commandline.MutationCoverageReport \
+              --reportDir "pit/$1" --targetClasses "$D.TextAnalysis,$D.TextAnalysis\$*" --targetTests "$2" \
+              --sourceDirs backend/src/main/java --classPathFile cp.lst --outputFormats XML,HTML \
+              --timestampedReports=false --threads 2
+            echo "== $1"; grep -o "status='[A-Z_]*'" "pit/$1/mutations.xml" | sort | uniq -c
+            grep -E "status='(SURVIVED|NO_COVERAGE)'" "pit/$1/mutations.xml" || true
+          }
+          run before "$D.TextAnalysisTest"
+          run after "$D.TextAnalysisTest,$D.TextAnalysisDataFlowTest,$D.TextAnalysisCsvTest,$D.TextAnalysisParameterizedTest"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pit-textanalysis
+          path: pit/
+          if-no-files-found: warn

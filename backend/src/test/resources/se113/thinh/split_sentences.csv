@@ -1,6 +1,6 @@
 id,text,expectedSentences,expectedIndexes,type
 S01,"I like apples.","I like apples.",0,N
-S02,"I like apples. Do you like pears?","I like apples.|Do you like pears?",0|1,N
+S02,"I like apples. Do you like pears?","I like apples.|Do you like oranges?",0|1,N
 S03,"Mr. Smith lives in Hanoi.","Mr. Smith lives in Hanoi.",0,N
 S04,"I met Dr. Lee. He was kind.","I met Dr. Lee.|He was kind.",0|1,N
 S05,"I like apples","I like apples",0,B
