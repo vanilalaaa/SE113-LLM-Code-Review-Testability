@@ -110,6 +110,8 @@ class PlacementTestIT extends PostgresIntegrationTest {
         assertThat(jdbc.queryForList("SELECT cefr_level || ':' || status FROM level_progress WHERE user_id = ? "
                 + "ORDER BY cefr_level", String.class, userId))
                 .startsWith("A1:completed", "A2:completed", "B1:unlocked", "B2:locked");
+        // BR-10: Placement Test không cho Star (TC-GM-03)
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM star_event WHERE user_id = ?", Integer.class, userId)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM answer_log WHERE user_id = ? AND context_type = 'placement'",
                 Integer.class, userId)).isEqualTo(15);
         mvc.perform(as(get("/v1/placement-test/" + attemptId + "/result"))).andExpect(jsonPath("$.passed").value(true));

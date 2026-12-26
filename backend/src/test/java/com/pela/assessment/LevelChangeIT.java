@@ -116,6 +116,8 @@ class LevelChangeIT extends PostgresIntegrationTest {
         assertThat(jdbc.queryForList("SELECT cefr_level || ':' || status FROM level_progress WHERE user_id = ? "
                 + "ORDER BY cefr_level", String.class, userId))
                 .containsExactly("A1:completed", "A2:completed", "B1:completed", "B2:completed", "C1:unlocked", "C2:locked");
+        // BR-10: Level-Up Test không cho Star (TC-GM-03)
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM star_event WHERE user_id = ?", Integer.class, userId)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM review_card WHERE user_id = ?", Integer.class, userId))
                 .isZero();
     }
