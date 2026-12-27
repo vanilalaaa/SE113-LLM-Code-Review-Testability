@@ -1,0 +1,140 @@
+{
+  "id": "P04s",
+  "condition": "C1",
+  "run": 1,
+  "extracted_by": "thinh",
+  "mapped_by": "uyen+van",
+  "from": "P04s_C1_run1_changes.json (Thinh) + mapping tables research/llm/mapping_draft/{uyen,van}/P04s.md",
+  "line_reference": "research/subjects/seeded/P04s.java",
+  "note": "Independent mapping by Uyen and Van, disagreements settled in research/llm/mapping_draft/disagreements.md. smell = group name or 'none'; code = agreed rubric code. Split pieces keep source_change_id; pieces of one source item in the same run, method and group are one finding (merged_from). CTL/OBS line = line that shows the smell (labelling convention 1).",
+  "findings": [
+    {
+      "change_id": "1",
+      "source_change_id": "1",
+      "summary": "Rename class P04s to WritingPromptEmbeddingService",
+      "method": "(class)",
+      "method_line": 25,
+      "line": 25,
+      "code": "none",
+      "smell": "none",
+      "reason": "Rename class P04s to WritingPromptEmbeddingService",
+      "table_row": 1
+    },
+    {
+      "change_id": "2",
+      "source_change_id": "2",
+      "summary": "Inject ThreadSleepPacingAdapter through the constructor instead of new ThreadSleepPacingAdapter() in the loop",
+      "method": "backfill",
+      "method_line": 61,
+      "line": 77,
+      "code": "CTL-1",
+      "smell": "Controllability",
+      "reason": "Inject ThreadSleepPacingAdapter through the constructor instead of new ThreadSleepPacingAdapter() in the loop",
+      "table_row": 2
+    },
+    {
+      "change_id": "3",
+      "source_change_id": "3",
+      "summary": "Replace the empty catch (Exception ex) {} in reembed with an error log and rethrow",
+      "method": "reembed",
+      "method_line": 50,
+      "line": 56,
+      "code": "OBS-2",
+      "smell": "Observability",
+      "reason": "Replace the empty catch (Exception ex) {} in reembed with an error log and rethrow",
+      "table_row": 3
+    },
+    {
+      "change_id": "4",
+      "source_change_id": "4",
+      "summary": "Replace System.out.println with log.info and log the elapsed time Duration.between(startedAt, Instant.now())",
+      "method": "backfill",
+      "method_line": 61,
+      "line": 102,
+      "code": "OBS-3",
+      "smell": "Observability",
+      "reason": "Replace System.out.println with log.info and log the elapsed time Duration.between(startedAt, Instant.now())",
+      "table_row": 4
+    },
+    {
+      "change_id": "5a",
+      "source_change_id": "5",
+      "summary": "Extract helpers processBatch and saveCandidateEmbedding and an accumulator object from backfill",
+      "method": "backfill",
+      "method_line": 61,
+      "line": 80,
+      "code": "CPX-1",
+      "smell": "Complexity",
+      "reason": "Extract helpers processBatch and saveCandidateEmbedding and an accumulator object from backfill",
+      "table_row": 5,
+      "merged_from": [
+        "5b",
+        "5c"
+      ],
+      "merged_lines": [
+        95,
+        67
+      ]
+    },
+    {
+      "change_id": "6a",
+      "source_change_id": "6a",
+      "summary": "Rename fields prompts -> promptVectorPort, embedding -> embeddingPort",
+      "method": "(class)",
+      "method_line": 25,
+      "line": 33,
+      "code": "none",
+      "smell": "none",
+      "reason": "Rename fields prompts -> promptVectorPort, embedding -> embeddingPort",
+      "table_row": 9
+    },
+    {
+      "change_id": "6b",
+      "source_change_id": "6b",
+      "summary": "Make the setting constants private",
+      "method": "(class)",
+      "method_line": 25,
+      "line": 27,
+      "code": "none",
+      "smell": "none",
+      "reason": "Make the setting constants private",
+      "table_row": 10
+    },
+    {
+      "change_id": "6c.1",
+      "source_change_id": "6c",
+      "summary": "Objects.requireNonNull on constructor parameters and public method inputs",
+      "method": "P04s (constructor)",
+      "method_line": 37,
+      "line": 38,
+      "code": "none",
+      "smell": "none",
+      "reason": "Objects.requireNonNull on constructor parameters and public method inputs",
+      "table_row": 11
+    },
+    {
+      "change_id": "6c.2",
+      "source_change_id": "6c",
+      "summary": "Objects.requireNonNull on constructor parameters and public method inputs",
+      "method": "embedForStorage",
+      "method_line": 44,
+      "line": 45,
+      "code": "none",
+      "smell": "none",
+      "reason": "Objects.requireNonNull on constructor parameters and public method inputs",
+      "table_row": 12
+    },
+    {
+      "change_id": "6c.3",
+      "source_change_id": "6c",
+      "summary": "Objects.requireNonNull on constructor parameters and public method inputs",
+      "method": "reembed",
+      "method_line": 50,
+      "line": 51,
+      "code": "none",
+      "smell": "none",
+      "reason": "Objects.requireNonNull on constructor parameters and public method inputs",
+      "table_row": 13
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "P03",
+  "annotator": "vy",
+  "commit": "8374eb0",
+  "smells": [
+    {
+      "code": "CTL-4",
+      "line": 20,
+      "reason": "đã xét: hằng số static final String bất biến, không chứa trạng thái",
+      "is_smell": false
+    },
+    {
+      "code": "CTL-4",
+      "line": 21,
+      "reason": "đã xét: hằng số static final String bất biến, không chứa trạng thái",
+      "is_smell": false
+    },
+    {
+      "code": "CTL-1",
+      "line": 42,
+      "reason": "đã xét: khởi tạo ArrayList và DTO/record nội bộ (InFileDuplicate, DuplicateWarning), không phải service/repository",
+      "is_smell": false
+    }
+  ],
+  "note": "Các port (WritingPromptVectorPort, EmbeddingPort, SettingsPort) đều được inject qua constructor. Method checkImport dài 25 dòng, 5 nhánh (for dòng 43, for dòng 45, if dòng 46, if dòng 50, if dòng 58), nằm dưới ngưỡng CPX-1. Không có testability smell."
+}

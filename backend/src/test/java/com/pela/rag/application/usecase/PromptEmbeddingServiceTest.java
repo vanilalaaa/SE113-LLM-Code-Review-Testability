@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import com.pela.rag.application.port.in.EmbedWritingPromptUseCase.PromptEmbedding;
 import org.junit.jupiter.api.Test;
 
 class PromptEmbeddingServiceTest {
@@ -26,12 +28,17 @@ class PromptEmbeddingServiceTest {
     private static final Map<String, String> SETTINGS = Map.of(
             "ai.model.embedding", "\"gemini-embedding-001\"",
             "rag.embedding.backfill_batch_size", "2",
-            "rag.embedding.backfill_pause_ms", "1500");
+            "rag.embedding.backfill_pause_ms", "1500",
+            "ai.rate_limit.max_retries", "2",
+            "ai.rate_limit.backoff_ms", "1000",
+            "ai.rate_limit.max_retry_after_ms", "30000",
+            "ai.rate_limit.request_max_wait_ms", "5000");
 
     /** Bộ nhớ thay question_bank: id → (text, pendingActivation); đề đã xử lý thì bị xoá khỏi danh sách cần làm. */
     static final class FakePrompts implements WritingPromptVectorPort {
         final Map<UUID, WritingPromptVectorPort.BackfillCandidate> todo = new LinkedHashMap<>();
         final List<String> stored = new ArrayList<>();
+        final Map<UUID, float[]> vectors = new LinkedHashMap<>();
 
         UUID add(String text, boolean pending) {
             UUID id = UUID.randomUUID();
@@ -50,13 +57,12 @@ class PromptEmbeddingServiceTest {
         }
 
         @Override
-        public Optional<String> promptText(UUID id) {
-            return Optional.ofNullable(todo.get(id)).map(BackfillCandidate::questionText);
-        }
-
-        @Override
         public boolean storeEmbedding(UUID id, float[] v, String model) {
+            if (!todo.containsKey(id)) {
+                return false;
+            }
             stored.add("reembed:" + todo.remove(id).questionText() + ":" + model);
+            vectors.put(id, v);
             return true;
         }
 
@@ -77,7 +83,8 @@ class PromptEmbeddingServiceTest {
     private final SettingsPort settings = key -> Optional.ofNullable(SETTINGS.get(key));
 
     private PromptEmbeddingService service(EmbeddingPort embedding) {
-        return new PromptEmbeddingService(prompts, embedding, settings, pauses::add);
+        return new PromptEmbeddingService(prompts, embedding, settings, pauses::add,
+                new com.pela.shared.application.usecase.AiRetry(settings, pauses::add, () -> java.time.Instant.EPOCH, () -> 0.0));
     }
 
     @Test
@@ -91,6 +98,29 @@ class PromptEmbeddingServiceTest {
         assertThat(result).isEqualTo(new BackfillResult(1, 2, 0, false));
         assertThat(prompts.stored).containsExactly("activate:a", "reembed:b:gemini-embedding-001", "activate:c");
         assertThat(pauses).containsExactly(Duration.ofMillis(1500));
+    }
+
+    @Test
+    @DisplayName("UT-RAG-07")
+    void noCandidateReturnsEmptyResultWithoutPause() {
+        BackfillResult result = service((text, type) -> new float[] {1}).backfill();
+
+        assertThat(result).isEqualTo(new BackfillResult(0, 0, 0, false));
+        assertThat(prompts.stored).isEmpty();
+        assertThat(pauses).isEmpty();
+    }
+
+    @Test
+    @DisplayName("UT-RAG-09")
+    void activePromptWithOldModelIsReembeddedWithConfiguredModel() {
+        UUID id = prompts.add("old-model", false); // đã active, embedding bằng model cũ → ứng viên re-embed
+
+        BackfillResult result = service((text, type) -> new float[] {0.25f, 0.75f}).backfill();
+
+        assertThat(result).isEqualTo(new BackfillResult(1, 0, 0, false));
+        assertThat(prompts.stored).containsExactly("reembed:old-model:gemini-embedding-001");
+        assertThat(prompts.vectors.get(id)).containsExactly(0.25f, 0.75f);
+        assertThat(pauses).isEmpty();
     }
 
     @Test
@@ -130,9 +160,20 @@ class PromptEmbeddingServiceTest {
         assertThat(e.vector()).containsExactly(0.5f);
     }
 
+    /** Admin đang chờ: Gemini yêu cầu chờ 30 giây thì báo lỗi ngay, không giữ request. */
     @Test
-    void reembedUnknownPromptIsNotFound() {
-        assertThatThrownBy(() -> service((t, k) -> new float[] {1}).reembed(UUID.randomUUID()))
+    void embedForStorageDoesNotWaitForALongRetryHint() {
+        assertThatThrownBy(() -> service((text, type) -> {
+            throw new AiCallException(Kind.RATE_LIMITED, "429", null, Duration.ofSeconds(30), false);
+        }).embedForStorage("Describe your town.")).isInstanceOf(AiCallException.class);
+
+        assertThat(pauses).isEmpty();
+    }
+
+    @Test
+    void storingEmbeddingOfUnknownPromptIsNotFound() {
+        assertThatThrownBy(() -> service((t, k) -> new float[] {1}).store(UUID.randomUUID(),
+                new PromptEmbedding(new float[] {1}, "m")))
                 .isInstanceOf(NotFoundException.class);
     }
 }

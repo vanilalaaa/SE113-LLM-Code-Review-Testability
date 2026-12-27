@@ -17,6 +17,8 @@ import com.pela.rag.application.port.out.WritingPromptVectorPort;
 import com.pela.shared.application.port.out.EmbeddingPort;
 import com.pela.shared.application.port.out.EmbeddingPort.TaskType;
 import com.pela.shared.application.port.out.SettingsPort;
+import com.pela.shared.application.usecase.AiRetry;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -44,7 +46,9 @@ class DuplicatePromptServiceTest {
 
     private static final Map<String, String> SETTINGS = Map.of(
             DuplicatePromptService.THRESHOLD_SETTING, "0.5",
-            DuplicatePromptService.MAX_RESULTS_SETTING, "5");
+            DuplicatePromptService.MAX_RESULTS_SETTING, "5",
+            DuplicatePromptService.MODEL_SETTING, "\"gemini-embedding-001\"",
+            "ai.rate_limit.max_retries", "2");
 
     private final SettingsPort settings = key -> Optional.ofNullable(SETTINGS.get(key));
 
@@ -84,7 +88,8 @@ class DuplicatePromptServiceTest {
 
     /** Tạo service với EmbeddingPort trả vector cố định theo text. */
     private DuplicatePromptService serviceWith(EmbeddingPort embedding) {
-        return new DuplicatePromptService(vectorPort, embedding, settings);
+        return new DuplicatePromptService(vectorPort, embedding, settings,
+                new AiRetry(settings, d -> { }, () -> Instant.EPOCH, () -> 0.0));
     }
 
     /** EmbeddingPort trả cùng một vector cho mọi text — đủ cho các test không cần phân biệt vector theo text. */

@@ -1,0 +1,11 @@
+tc_id,br,original,sentence_index,category,expected_start,expected_end,ghi_chu
+TC-WR-06,UC-23 bước 4,goes,0,grammar,2,6,vị trí đúng
+TC-WR-06,UC-23 bước 4,goes,1,grammar,2,6,chỉ số câu sai; tìm duy nhất trong bài
+TC-WR-06,UC-23 bước 4,goes,-1,grammar,2,6,chỉ số âm
+TC-WR-06,UC-23 bước 4,goes,5,grammar,2,6,chỉ số ngoài phạm vi
+TC-WR-06,UC-23 bước 4,goes,0,style,2,6,style vẫn giữ vị trí
+TC-WR-06,UC-23 bước 4,goes,0,tense,DROP,DROP,danh mục lạ bị bỏ
+TC-WR-06,UC-23 bước 4,went,0,grammar,DROP,DROP,không có trong bài
+TC-WR-06,UC-23 bước 4,school,5,grammar,DROP,DROP,xuất hiện 3 lần và chỉ số sai
+TC-WR-06,UC-23 bước 4,day. My,0,grammar,DROP,DROP,vắt qua ranh giới câu
+TC-WR-06,UC-23 bước 4,   ,0,grammar,DROP,DROP,chuỗi trắng

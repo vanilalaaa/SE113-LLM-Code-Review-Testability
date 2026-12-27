@@ -1,0 +1,108 @@
+{
+  "id": "P01s",
+  "condition": "C1",
+  "run": 2,
+  "extracted_by": "thinh",
+  "mapped_by": "uyen+van",
+  "from": "P01s_C1_run2_changes.json (Thinh) + mapping tables research/llm/mapping_draft/{uyen,van}/P01s.md",
+  "line_reference": "research/subjects/seeded/P01s.java",
+  "note": "Independent mapping by Uyen and Van, disagreements settled in research/llm/mapping_draft/disagreements.md. smell = group name or 'none'; code = agreed rubric code. Split pieces keep source_change_id; pieces of one source item in the same run, method and group are one finding (merged_from). CTL/OBS line = line that shows the smell (labelling convention 1).",
+  "findings": [
+    {
+      "change_id": "1",
+      "source_change_id": "1",
+      "summary": "Rename record P01s to LoginLockoutPolicy",
+      "method": "(class)",
+      "method_line": 11,
+      "line": 11,
+      "code": "none",
+      "smell": "none",
+      "reason": "Rename record P01s to LoginLockoutPolicy",
+      "table_row": 1
+    },
+    {
+      "change_id": "2",
+      "source_change_id": "2",
+      "summary": "Remove import of RandomUuidGeneratorAdapter and the unused call new RandomUuidGeneratorAdapter().newId()",
+      "method": "onFailure",
+      "method_line": 19,
+      "line": 32,
+      "code": "CTL-1",
+      "smell": "Controllability",
+      "reason": "Remove import of RandomUuidGeneratorAdapter and the unused call new RandomUuidGeneratorAdapter().newId()",
+      "table_row": 2
+    },
+    {
+      "change_id": "3",
+      "source_change_id": "3",
+      "summary": "Remove the empty try / catch (Exception e) {} around current.isLockedAt(now)",
+      "method": "onFailure",
+      "method_line": 19,
+      "line": 25,
+      "code": "OBS-2",
+      "smell": "Observability",
+      "reason": "Remove the empty try / catch (Exception e) {} around current.isLockedAt(now)",
+      "table_row": 3
+    },
+    {
+      "change_id": "4",
+      "source_change_id": "4",
+      "summary": "Add overload onFailure(LoginState current, Instant now) so the time can be passed in instead of Instant.now()",
+      "method": "onFailure",
+      "method_line": 19,
+      "line": 20,
+      "code": "CTL-2",
+      "smell": "Controllability",
+      "reason": "Add overload onFailure(LoginState current, Instant now) so the time can be passed in instead of Instant.now()",
+      "table_row": 4
+    },
+    {
+      "change_id": "5",
+      "source_change_id": "5",
+      "summary": "onSuccess returns LoginState.CLEAN instead of System.out.println(LoginState.CLEAN) (void -> LoginState)",
+      "method": "onSuccess",
+      "method_line": 38,
+      "line": 39,
+      "code": "OBS-3",
+      "smell": "Observability",
+      "reason": "onSuccess returns LoginState.CLEAN instead of System.out.println(LoginState.CLEAN) (void -> LoginState)",
+      "table_row": 5
+    },
+    {
+      "change_id": "6a.1",
+      "source_change_id": "6a",
+      "summary": "Objects.requireNonNull for window, lockDuration, current and now",
+      "method": "P01s (compact constructor)",
+      "method_line": 13,
+      "line": 14,
+      "code": "none",
+      "smell": "none",
+      "reason": "Objects.requireNonNull for window, lockDuration, current and now",
+      "table_row": 6
+    },
+    {
+      "change_id": "6a.2",
+      "source_change_id": "6a",
+      "summary": "Objects.requireNonNull for window, lockDuration, current and now",
+      "method": "onFailure",
+      "method_line": 19,
+      "line": 21,
+      "code": "none",
+      "smell": "none",
+      "reason": "Objects.requireNonNull for window, lockDuration, current and now",
+      "table_row": 7
+    },
+    {
+      "change_id": "6b",
+      "source_change_id": "6b",
+      "summary": "Split the constructor validation into separate checks with specific exception messages",
+      "method": "P01s (compact constructor)",
+      "method_line": 13,
+      "line": 14,
+      "code": "none",
+      "smell": "none",
+      "reason": "Split the constructor validation into separate checks with specific exception messages",
+      "table_row": 8
+    }
+  ]
+}

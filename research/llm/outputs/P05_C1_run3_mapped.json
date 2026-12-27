@@ -1,0 +1,77 @@
+{
+  "id": "P05",
+  "condition": "C1",
+  "run": 3,
+  "extracted_by": "thinh",
+  "from": "P05_C1_run3.json (raw answer, summary of changes)",
+  "line_reference": "original class (backend source)",
+  "note": "AI-drafted mapping following research/llm/mapping_draft/quy_uoc_cu.md (same granularity as run 1; line and change_id unchanged). Not an independent human mapping.",
+  "mapped_by": "Claude (AI draft)",
+  "review_status": "reviewed by vy (2026-12-23), no changes",
+  "findings": [
+    {
+      "change_id": "1a",
+      "summary": "Extract filterAndLocateIssues, calculateStars and buildAiFeedback from saveResult",
+      "method": "saveResult",
+      "method_line": 187,
+      "line": 187,
+      "smell": "Complexity",
+      "reason": "Extract filterAndLocateIssues, calculateStars and buildAiFeedback from saveResult"
+    },
+    {
+      "change_id": "1b",
+      "summary": "Extract resolveWordLimits(...) and record WordLimits from the nested ternaries in promptVariables",
+      "method": "promptVariables",
+      "method_line": 163,
+      "line": 167,
+      "smell": "Complexity",
+      "reason": "Extract resolveWordLimits(...) and record WordLimits from the nested ternaries in promptVariables"
+    },
+    {
+      "change_id": "2",
+      "summary": "zoneOf: catch DateTimeException instead of Exception, null/blank check and a log before DEFAULT_ZONE",
+      "method": "zoneOf",
+      "method_line": 270,
+      "line": 273,
+      "smell": "Observability",
+      "reason": "zoneOf: catch DateTimeException instead of Exception, null/blank check and a log before DEFAULT_ZONE"
+    },
+    {
+      "change_id": "3",
+      "summary": "Rewrite the selectWords for loop as an Optional.map(...).orElseGet(...) pipeline",
+      "method": "selectWords",
+      "method_line": 234,
+      "line": 254,
+      "smell": "none",
+      "reason": "Rewrite the selectWords for loop as an Optional.map(...).orElseGet(...) pipeline",
+      "mapping_note": "Phán đoán: viết lại vòng lặp bằng Optional, không tách helper nên theo tiền lệ P05-6a (viết lại stream = none). Nếu gán Complexity thì thêm 1 FP (selectWords không có nhãn CPX-1)."
+    },
+    {
+      "change_id": "4a",
+      "summary": "Add log.warn on the first failed AI attempt",
+      "method": "callWithOneRetry",
+      "method_line": 136,
+      "line": 139,
+      "smell": "Observability",
+      "reason": "Add log.warn on the first failed AI attempt"
+    },
+    {
+      "change_id": "4b",
+      "summary": "Pass the exception to log.error in gradeOne",
+      "method": "gradeOne",
+      "method_line": 106,
+      "line": 129,
+      "smell": "Observability",
+      "reason": "Pass the exception to log.error in gradeOne"
+    },
+    {
+      "change_id": "5",
+      "summary": "Rename local variables (lockUntil, isPermanentFailure)",
+      "method": "handleFailure",
+      "method_line": 148,
+      "line": 148,
+      "smell": "none",
+      "reason": "Rename local variables (lockUntil, isPermanentFailure)"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "id": "P01",
+    "condition": "C1",
+    "run": 3,
+    "model": "gemini-3.8-flash",
+    "temperature": 0.0,
+    "numbered_lines": false,
+    "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+    "source_sha256": "a84edbafbb6c9a368c3c8cbc8b88ec89a50970628bd9da009579b190c18fd80d",
+    "prompt_sha256": "8ac183e82004203863532de29e42bd9c3985db32ecb34f83c98f796ea05f98ff",
+    "csv_row": {
+      "id": "P01",
+      "source": "PELA",
+      "project": "pela-backend",
+      "class_fqn": "com.pela.identity.domain.LockoutPolicy",
+      "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+      "loc": "35",
+      "has_tests": "yes",
+      "note": "run=v1; control; test: LockoutPolicyTest"
+    },
+    "started_at": "2026-12-22T05:49:24.960061+00:00",
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "ok"
+      }
+    ],
+    "tokens": {
+      "prompt": 397,
+      "output": 959
+    },
+    "latency_s": 67.23
+  },
+  "raw": "Here is the refactored version of the `LockoutPolicy` record, followed by a summary of improvements.\n\n### Refactored Code\n\n```java\npackage com.pela.identity.domain;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.Objects;\n\n/**\n * Policy governing account lockout upon consecutive failed login attempts (SEC-5).\n *\n * <p>If authentication fails {@code maxAttempts} times within a rolling {@code window},\n * the account is locked for {@code lockDuration}. A successful login resets the state.\n *\n * @param maxAttempts  the maximum allowed consecutive failures before lockout (must be &ge; 1)\n * @param window       the rolling time window during which failures accumulate (must be positive)\n * @param lockDuration the duration for which the account remains locked (must be positive)\n */\npublic record LockoutPolicy(int maxAttempts, Duration window, Duration lockDuration) {\n\n    public LockoutPolicy {\n        if (maxAttempts < 1) {\n            throw new IllegalArgumentException(\"maxAttempts must be at least 1, got: \" + maxAttempts);\n        }\n        Objects.requireNonNull(window, \"window must not be null\");\n        if (window.isNegative() || window.isZero()) {\n            throw new IllegalArgumentException(\"window must be strictly positive, got: \" + window);\n        }\n        Objects.requireNonNull(lockDuration, \"lockDuration must not be null\");\n        if (lockDuration.isNegative() || lockDuration.isZero()) {\n            throw new IllegalArgumentException(\"lockDuration must be strictly positive, got: \" + lockDuration);\n        }\n    }\n\n    /**\n     * Calculates the next {@link LoginState} following a failed authentication attempt.\n     *\n     * @param current the current login state\n     * @param now     the timestamp of the failed attempt\n     * @return the updated login state\n     */\n    public LoginState onFailure(LoginState current, Instant now) {\n        Objects.requireNonNull(current, \"current state must not be null\");\n        Objects.requireNonNull(now, \"now must not be null\");\n\n        if (current.isLockedAt(now)) {\n            return current;\n        }\n\n        boolean withinWindow = isWithinWindow(current.windowStartedAt(), now);\n        int failureCount = withinWindow ? current.failedCount() + 1 : 1;\n        Instant windowStart = withinWindow ? current.windowStartedAt() : now;\n\n        if (failureCount >= maxAttempts) {\n            return new LoginState(0, null, now.plus(lockDuration));\n        }\n\n        return new LoginState(failureCount, windowStart, null);\n    }\n\n    /**\n     * Returns the reset {@link LoginState} after a successful authentication.\n     *\n     * @return a clean login state\n     */\n    public LoginState onSuccess() {\n        return LoginState.CLEAN;\n    }\n\n    private boolean isWithinWindow(Instant windowStartedAt, Instant now) {\n        return windowStartedAt != null && now.isBefore(windowStartedAt.plus(window));\n    }\n}\n```\n\n---\n\n### Key Improvements Made\n\n1. **Robust Precondition Validation & Null-Safety:**\n   * **Explicit `null` checks:** Previously, passing `null` for `window` or `lockDuration` caused an uninformative `NullPointerException` when calling `.isNegative()`. Added `Objects.requireNonNull(...)` with clear messages.\n   * **Detailed error messages:** Replaced the generic `\"Invalid lockout policy\"` exception with field-specific messages reporting the actual invalid values to simplify debugging.\n   * **Guarded public methods:** Added null checks for `current` and `now` in `onFailure(...)` to prevent unpredictable runtime behavior.\n\n2. **Readability & Clean Code:**\n   * **Extracted `isWithinWindow(...)` helper:** Replaced the inlined compound condition with a dedicated private helper, making `onFailure` cleaner and easier to read.\n   * **Clearer naming:** Renamed `failures` to `failureCount` and `windowOpen` to `withinWindow` to align with standard Java naming conventions and better convey intent.\n\n3. **Maintainability & Documentation:**\n   * Added standard Javadoc with `@param` and `@return` tags while retaining domain context (SEC-5).",
+  "parsed": null,
+  "errors": [],
+  "status": "OK"
+}

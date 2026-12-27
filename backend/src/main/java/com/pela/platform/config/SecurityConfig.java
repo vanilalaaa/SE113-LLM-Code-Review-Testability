@@ -22,7 +22,8 @@ public class SecurityConfig {
 
     /** Endpoint auth chưa có phiên (SEC-2). /v1/auth/logout vẫn cần token. */
     private static final String[] PUBLIC_AUTH_PATHS = {
-            "/v1/auth/register", "/v1/auth/login", "/v1/auth/refresh", "/v1/auth/password/**"};
+            "/v1/auth/register", "/v1/auth/login", "/v1/auth/refresh", "/v1/auth/password/**",
+            "/v1/auth/resend-verification", "/v1/auth/social-login"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper,
@@ -30,10 +31,12 @@ public class SecurityConfig {
             @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsEnabled) throws Exception {
         JsonSecurityErrorHandler errors = new JsonSecurityErrorHandler(objectMapper);
         return http
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/v1/health", "/actuator/health").permitAll();
+                    auth.requestMatchers("/v1/health", "/actuator/health", "/actuator/health/liveness",
+                            "/actuator/health/readiness").permitAll();
                     auth.requestMatchers(HttpMethod.POST, PUBLIC_AUTH_PATHS).permitAll();
                     // Swagger UI chỉ mở khi springdoc bật (profile dev); ngoài dev các đường dẫn này cần token
                     if (apiDocsEnabled) {

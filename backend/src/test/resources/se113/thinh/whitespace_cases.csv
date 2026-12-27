@@ -1,0 +1,7 @@
+id,text,expectedSentences,expectedIndexes,type
+W01,"Hi there.","Hi there.",0,N
+W02,"  Hi there.","Hi there.",0,N
+W03,"Hi there.  ","Hi there.",0,N
+W04,"\tHi there.\n","Hi there.",0,N
+W05,"Hi.\n\n\nBye.","Hi.|Bye.",0|1,N
+W06,"   ",,,B

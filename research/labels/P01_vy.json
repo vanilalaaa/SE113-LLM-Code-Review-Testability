@@ -1,0 +1,26 @@
+{
+  "id": "P01",
+  "annotator": "vy",
+  "commit": "8374eb0",
+  "smells": [
+    {
+      "code": "CTL-1",
+      "line": 14,
+      "reason": "đã xét: khởi tạo IllegalArgumentException (exception), không phải service/repository",
+      "is_smell": false
+    },
+    {
+      "code": "CTL-1",
+      "line": 27,
+      "reason": "đã xét: khởi tạo value object LoginState (record), không tính là smell",
+      "is_smell": false
+    },
+    {
+      "code": "CTL-1",
+      "line": 29,
+      "reason": "đã xét: khởi tạo value object LoginState (record), không tính là smell",
+      "is_smell": false
+    }
+  ],
+  "note": "Lớp record thuần logic miền, tham số thời gian Instant now được truyền trực tiếp qua tham số method (không gọi Instant.now()). Các method đều ngắn và ít nhánh (compact constructor: 5 dòng, 1 nhánh; onFailure: 13 dòng, 4 nhánh; onSuccess: 3 dòng, 0 nhánh). Không có testability smell."
+}

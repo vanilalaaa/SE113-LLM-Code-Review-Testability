@@ -1,0 +1,70 @@
+10:24:07?PM PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
+10:24:07?PM PIT >> INFO : Created 1 mutation test units in pre scan
+10:24:08?PM PIT >> INFO : Sending 1 test classes to minion
+10:24:08?PM PIT >> INFO : Sent tests to minion
+10:24:10?PM PIT >> INFO : MINION : OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+/-\|/-10:24:12?PM PIT >> INFO : Calculated coverage in 4 seconds.
+10:24:12?PM PIT >> INFO : 1 tests took longer than 2000 ms
+10:24:12?PM PIT >> INFO : Slowest test ([engine:junit-jupiter]/[class:com.pela.rag.application.usecase.DuplicatePromptServiceTest]/[method:singlePrompt_noSimilar_returnsEmpty()]) took 2141 ms
+10:24:12?PM PIT >> INFO : Largest test ([engine:junit-jupiter]/[class:com.pela.rag.application.usecase.DuplicatePromptServiceTest]/[method:twoPromptsAtThreshold_bothWarn_crossReference()]) covered 52 blocks
+10:24:12?PM PIT >> INFO : Created 1 mutation test units
+/10:24:18?PM PIT >> INFO : Completed in 11 seconds
+================================================================================
+- Mutators
+================================================================================
+> org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+>> Generated 3 Killed 3 (100%)
+> KILLED 3 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 EQUIVALENT 0 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+>> Generated 1 Killed 1 (100%)
+> KILLED 1 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 EQUIVALENT 0 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+>> Generated 2 Killed 2 (100%)
+> KILLED 2 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 EQUIVALENT 0 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+>> Generated 3 Killed 2 (67%)
+> KILLED 2 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 1 EQUIVALENT 0 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator
+>> Generated 6 Killed 6 (100%)
+> KILLED 6 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 EQUIVALENT 0 
+--------------------------------------------------------------------------------
+================================================================================
+- Timings
+================================================================================
+> pre-scan for mutations : < 1 second
+> scan classpath : < 1 second
+> coverage and dependency analysis : 4 seconds
+> build mutation tests : < 1 second
+> run mutation analysis : 6 seconds
+--------------------------------------------------------------------------------
+> Total  : 11 seconds
+--------------------------------------------------------------------------------
+> 1 tests took longer than 2000 ms
+> Slowest test ([engine:junit-jupiter]/[class:com.pela.rag.application.usecase.DuplicatePromptServiceTest]/[method:singlePrompt_noSimilar_returnsEmpty()]) took 2141 ms
+> Largest test ([engine:junit-jupiter]/[class:com.pela.rag.application.usecase.DuplicatePromptServiceTest]/[method:twoPromptsAtThreshold_bothWarn_crossReference()]) covered 52 blocks
+================================================================================
+- Statistics
+================================================================================
+>> Line Coverage (for mutated classes only): 25/26 (96%)
+>> 1 tests examined
+>> Generated 15 mutations Killed 14 (93%)
+>> Mutations with no coverage 1. Test strength 100%
+>> Ran 23 tests (1.53 tests per mutation)
+Enhanced functionality available at https://www.arcmutate.com/
+
+Build messages:- 
+* Project uses Spring, but the Arcmutate Spring plugin is not present. (https://docs.arcmutate.com/docs/spring.html)

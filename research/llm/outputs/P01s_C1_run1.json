@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "id": "P01s",
+    "condition": "C1",
+    "run": 1,
+    "model": "gemini-3.8-flash",
+    "temperature": 0.0,
+    "numbered_lines": false,
+    "file_path": "research/subjects/seeded/P01s.java",
+    "source_sha256": "0e8158b54a0d5095cfda49956eb1d8415aba94a89dc69045b035f9d7a8f2b4a7",
+    "prompt_sha256": "b3828a0bb3183d47071425aeb895b3ce1729b3591f402b95ce93a3e9d77ef46c",
+    "csv_row": {
+      "id": "P01s",
+      "source": "PELA-seeded",
+      "project": "pela-backend",
+      "class_fqn": "com.pela.identity.domain.P01s",
+      "file_path": "research/subjects/seeded/P01s.java",
+      "loc": "41",
+      "has_tests": "no",
+      "note": "run=v2; seeded from P01 (4 seeded smells)"
+    },
+    "started_at": "2026-12-22T12:20:10.956684+00:00",
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "ok"
+      }
+    ],
+    "tokens": {
+      "prompt": 454,
+      "output": 871
+    },
+    "latency_s": 19.02
+  },
+  "raw": "Here is the refactored and improved version of your class.\n\n### Refactored Code\n\n```java\npackage com.pela.identity.domain;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.Objects;\n\n/**\n * Auth.Login.Lockout (SEC-5): Enforces account lockout rules.\n * Locks the account for {@code lockDuration} after {@code maxAttempts} consecutive \n * failed attempts within {@code window}. Successful login resets the state.\n */\npublic record LoginLockoutPolicy(int maxAttempts, Duration window, Duration lockDuration) {\n\n    public LoginLockoutPolicy {\n        if (maxAttempts < 1) {\n            throw new IllegalArgumentException(\"maxAttempts must be at least 1\");\n        }\n        Objects.requireNonNull(window, \"window duration must not be null\");\n        if (window.isNegative() || window.isZero()) {\n            throw new IllegalArgumentException(\"window duration must be positive\");\n        }\n        Objects.requireNonNull(lockDuration, \"lockDuration must not be null\");\n        if (lockDuration.isNegative() || lockDuration.isZero()) {\n            throw new IllegalArgumentException(\"lockDuration must be positive\");\n        }\n    }\n\n    /**\n     * Updates the login state upon a failed attempt using current system time.\n     */\n    public LoginState onFailure(LoginState current) {\n        return onFailure(current, Instant.now());\n    }\n\n    /**\n     * Updates the login state upon a failed attempt for a specific timestamp (test-friendly).\n     */\n    public LoginState onFailure(LoginState current, Instant now) {\n        Objects.requireNonNull(current, \"current login state must not be null\");\n        Objects.requireNonNull(now, \"now must not be null\");\n\n        if (current.isLockedAt(now)) {\n            return current;\n        }\n\n        boolean isWithinWindow = current.windowStartedAt() != null\n                && now.isBefore(current.windowStartedAt().plus(window));\n\n        int failures = isWithinWindow ? current.failedCount() + 1 : 1;\n        Instant windowStart = isWithinWindow ? current.windowStartedAt() : now;\n\n        if (failures >= maxAttempts) {\n            return new LoginState(0, null, now.plus(lockDuration));\n        }\n\n        return new LoginState(failures, windowStart, null);\n    }\n\n    /**\n     * Resets the lockout state upon a successful login.\n     */\n    public LoginState onSuccess() {\n        return LoginState.CLEAN;\n    }\n}\n```\n\n---\n\n### Key Improvements Made\n\n1. **Meaningful Naming**:\n   * Renamed the record from `P01s` to `LoginLockoutPolicy` to convey domain intent clearly following DDD conventions.\n\n2. **Removed Clean Architecture Violation & Dead Code**:\n   * Removed `import com.pela.shared.adapter.out.RandomUuidGeneratorAdapter;` and the orphaned call `new RandomUuidGeneratorAdapter().newId();`. Domain models should not depend on adapter/infrastructure packages, especially for unused side-effects.\n\n3. **Removed Swallowed Exception / Anti-Pattern**:\n   * Eliminated the empty `try-catch (Exception e) {}` block wrapping `current.isLockedAt(now)`.\n\n4. **Improved Determinism and Testability**:\n   * Overloaded `onFailure(LoginState current, Instant now)` allowing deterministic testing without mocking system clocks or relying on thread sleeps.\n\n5. **Fixed `onSuccess` Behavior**:\n   * Replaced `System.out.println(LoginState.CLEAN)` with returning `LoginState.CLEAN` (domain models should not log directly to stdout; they should return state changes).\n\n6. **Defensive Programming & Null Safety**:\n   * Added `Objects.requireNonNull` validation for `current`, `now`, `window`, and `lockDuration` with informative exception messages.",
+  "parsed": null,
+  "errors": [],
+  "status": "OK"
+}

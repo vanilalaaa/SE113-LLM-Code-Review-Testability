@@ -34,7 +34,86 @@ class FlywayMigrationIT extends PostgresIntegrationTest {
                 .extracting(MigrationInfo::getState)
                 .containsOnly(MigrationState.SUCCESS);
         assertThat(Arrays.stream(all).map(m -> m.getVersion().getVersion()))
-                .containsExactly("0.1", "1", "2", "3", "4", "5", "6", "7", "8", "9");
+                .containsExactly("0.1", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40");
+    }
+
+    /** Supabase mở schema public qua PostgREST: bảng không bật RLS thì anon key đọc/ghi được. */
+    @Test
+    void everyPublicTableHasRowLevelSecurity() {
+        assertThat(jdbc.queryForList("""
+                SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND NOT c.relrowsecurity
+                  AND c.relname NOT LIKE 'flyway%'
+                """, String.class)).isEmpty();
+    }
+
+    /** Realtime chỉ báo mốc tính lại: người đăng nhập đọc được, không ghi được; anon không đọc được. */
+    @Test
+    @Transactional
+    void v34PublishesLeaderboardRefreshReadOnly() {
+        assertThat(jdbc.queryForList("SELECT tablename FROM pg_publication_tables WHERE pubname = 'supabase_realtime'",
+                String.class)).containsExactly("leaderboard_refresh");
+        assertThat(columns("leaderboard_refresh")).containsExactlyInAnyOrder("period_start", "computed_at");
+        assertThat(jdbc.queryForObject("SELECT has_table_privilege('authenticated', 'leaderboard_refresh', 'SELECT')",
+                Boolean.class)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT has_table_privilege('authenticated', 'leaderboard_refresh', "
+                + "'INSERT, UPDATE, DELETE')", Boolean.class)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT has_table_privilege('anon', 'leaderboard_refresh', 'SELECT')",
+                Boolean.class)).isFalse();
+        jdbc.update("INSERT INTO leaderboard_refresh VALUES (DATE '2001-01-01', now())");
+        jdbc.execute("SET LOCAL ROLE authenticated");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM leaderboard_refresh WHERE period_start = DATE '2001-01-01'",
+                Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void v14AddsGamificationRecordMilestoneAndStreakMilestonesSetting() {
+        assertThat(setting("streak.milestones")).isEqualTo("[3, 7, 14, 30, 50, 100, 200, 365]");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_name IN "
+                + "('gamification_record', 'milestone')", Integer.class)).isEqualTo(2);
+    }
+
+    @Test
+    void v13AddsSettingsRawAnswersAndServerIssuedAttempts() {
+        assertThat(setting("challenge.daily.size_by_minutes")).isEqualTo("{\"5\": 10, \"10\": 12, \"20\": 15, \"30\": 15}");
+        assertThat(setting("assessment.abandon_timeout_minutes")).isEqualTo("60");
+        assertThat(setting("leaderboard.timezone")).isEqualTo("\"Asia/Ho_Chi_Minh\"");
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM system_setting WHERE description IS NULL OR description = ''", Integer.class)).isZero();
+        assertThat(columns("answer_log")).contains("question_type", "question_payload", "user_answer");
+        for (String table : List.of("final_test_attempt", "placement_test_attempt", "level_up_attempt")) {
+            assertThat(columns(table)).contains("status", "questions", "deadline_at", "submitted_at");
+        }
+    }
+
+    @Test
+    @Transactional
+    void v13AllowsOneOpenFinalTestPerTopic() {
+        startFinalTest(1);
+        assertThatThrownBy(() -> startFinalTest(2)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    @Transactional
+    void v13RequiresScoreWhenFinalTestIsSubmitted() {
+        startFinalTest(1);
+        assertThatThrownBy(() -> jdbc.update("UPDATE final_test_attempt SET status = 'submitted' WHERE attempt_number = 1"
+                + " AND user_id = '13000000-0000-4000-8000-000000000001'")).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    /** Bài in_progress chưa có điểm vẫn hợp lệ (score/passed nullable). */
+    private void startFinalTest(int attemptNumber) {
+        jdbc.update("""
+                INSERT INTO auth.users (id, email) VALUES ('13000000-0000-4000-8000-000000000001', 'v13@pela.test')
+                ON CONFLICT DO NOTHING""");
+        jdbc.update("""
+                INSERT INTO topic (topic_id, cefr_level, name, order_index)
+                VALUES ('13000000-0000-4000-8000-0000000000aa', 'C2', 'V13', 99) ON CONFLICT DO NOTHING""");
+        jdbc.update("""
+                INSERT INTO final_test_attempt (user_id, topic_id, attempt_number, status, questions, deadline_at)
+                VALUES ('13000000-0000-4000-8000-000000000001', '13000000-0000-4000-8000-0000000000aa', ?, 'in_progress',
+                        '[]', now() + interval '1 hour')
+                """, attemptNumber);
     }
 
     @Test
@@ -80,17 +159,57 @@ class FlywayMigrationIT extends PostgresIntegrationTest {
         List<String> active = jdbc.queryForList(
                 "SELECT name FROM prompt_template WHERE is_active AND version = 1 AND body = 'TODO v1' ORDER BY name",
                 String.class);
-        // writing_grading v1 bị V7 thay bằng v2
-        assertThat(active).containsExactly("rag_question_generation", "writing_file_extraction");
+        // writing_grading v1 bị V7 thay bằng v2; rag_question_generation v1 bị V10 thay bằng v2
+        assertThat(active).containsExactly("writing_file_extraction");
     }
 
     @Test
-    void v8ActivatesWritingGradingV3() {
+    void v10ActivatesRagQuestionGenerationV2AndAddsGenerationLog() {
+        assertThat(jdbc.queryForList(
+                "SELECT version FROM prompt_template WHERE name = 'rag_question_generation' AND is_active",
+                Integer.class)).containsExactly(2);
+        assertThat(jdbc.queryForObject("""
+                SELECT temperature::text || '/' || (response_schema->'required')::text
+                FROM prompt_template WHERE name = 'rag_question_generation' AND version = 2
+                """, String.class)).isEqualTo("0.80/[\"prompt_text\", \"task_type\", \"min_words\", \"max_words\"]");
+        assertThat(jdbc.queryForObject(
+                "SELECT value::text FROM system_setting WHERE setting_key = 'rag.generation.max_bank_similarity'",
+                String.class)).isEqualTo("0.95");
+        assertThat(columns("rag_generation_log")).containsExactlyInAnyOrder("log_id", "user_id", "topic", "cefr_level",
+                "outcome", "reason", "top1_similarity", "latency_ms", "created_at");
+    }
+
+    @Test
+    void v11AddsMinLlmBudgetSettingAndBudgetExhaustedReason() {
+        assertThat(jdbc.queryForObject("SELECT value::text FROM system_setting WHERE setting_key = 'rag.generation.min_llm_ms'",
+                String.class)).isEqualTo("2000");
+        assertThat(jdbc.queryForObject("""
+                SELECT pg_get_constraintdef(oid) FROM pg_constraint
+                WHERE conrelid = 'rag_generation_log'::regclass AND conname = 'rag_generation_log_reason_check'
+                """, String.class)).contains("BUDGET_EXHAUSTED", "BELOW_THRESHOLD", "UPSTREAM_ERROR");
+    }
+
+    @Test
+    void thinkingLevelIsLowForPromptsWithATimeBudget() {
+        assertThat(columns("prompt_template")).contains("thinking_level");
+        assertThat(jdbc.queryForList("SELECT name || ' v' || version || '=' || thinking_level FROM prompt_template "
+                + "WHERE thinking_level IS NOT NULL AND name <> 'writing_extraction' ORDER BY name", String.class))
+                .containsExactly("rag_question_generation v2=LOW", "writing_grading v4=LOW");
+    }
+
+    @Test
+    void v40GivesEachGradingCallTwentySeconds() {
+        assertThat(jdbc.queryForObject("SELECT value::text FROM system_setting WHERE setting_key = 'ai.grading_timeout_ms'",
+                String.class)).isEqualTo("20000");
+    }
+
+    @Test
+    void v38ActivatesWritingGradingV4AndKeepsV3() {
         List<Integer> active = jdbc.queryForList(
                 "SELECT version FROM prompt_template WHERE name = 'writing_grading' AND is_active", Integer.class);
-        assertThat(active).containsExactly(3);
+        assertThat(active).containsExactly(4);
         assertThat(jdbc.queryForList("SELECT version FROM prompt_template WHERE name = 'writing_grading' AND NOT is_active"
-                + " ORDER BY version", Integer.class)).containsExactly(1, 2);
+                + " ORDER BY version", Integer.class)).containsExactly(1, 2, 3);
     }
 
     @Test
@@ -116,7 +235,8 @@ class FlywayMigrationIT extends PostgresIntegrationTest {
                 INSERT INTO import_job (kind, files, total_bytes, created_by)
                 VALUES ('listening_csv', '[{"path":"imports/sample.csv","bytes":10}]', 10, ?)
                 """, adminId);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM import_job WHERE kind = 'listening_csv'", Integer.class))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM import_job WHERE kind = 'listening_csv' AND created_by = ?",
+                Integer.class, adminId))
                 .isEqualTo(1);
 
         assertThatThrownBy(() -> jdbc.update("""

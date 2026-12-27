@@ -6,18 +6,15 @@
     "close": "Close",
     "loading": "Loading...",
     "retry": "Retry",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "back": "Back"
   },
   "uiKit": {
     "title": "UI Kit (dev)",
     "subtitle": "Internal screen to compare components against Figma — not a user-facing screen.",
     "sectionButton": "Button",
-    "sectionCard": "Card",
     "sectionInput": "Input",
-    "sectionProgress": "ProgressBar",
-    "sectionStar": "StarRating",
     "sectionSheet": "BottomSheet",
-    "sectionQuestion": "QuestionOption",
     "openSheet": "Open BottomSheet",
     "inputLabel": "Your name",
     "inputPlaceholder": "Enter your name...",
@@ -28,13 +25,75 @@
     "buttonGhost": "Ghost",
     "buttonDisabled": "Disabled",
     "buttonLoading": "Loading",
-    "cardStatic": "Static card (not pressable)",
-    "cardPressable": "Pressable card (has pressed state)",
-    "cardDisabled": "Disabled card",
     "inputReadonly": "Read-only",
-    "questionOption": "Option — {{state}}",
     "sheetTitle": "BottomSheet",
-    "sheetBody": "Built with React Native's Modal and Animated, no extra native library."
+    "sheetBody": "Built with React Native's Modal and Animated, no extra native library.",
+    "openActions": "Wave 1 · Actions and inputs",
+    "demoAction": "Continue",
+    "inputDisplayName": "Display name",
+    "inputHint": "Up to 20 characters",
+    "password": "Password",
+    "passwordWrong": "Incorrect password",
+    "checkbox": "Daily study reminder",
+    "radioA": "Study 10 min/day",
+    "radioB": "Study 20 min/day",
+    "switch": "Sound",
+    "selectLabel": "Target rank",
+    "actionsTitle": "UI Kit · Wave 1",
+    "rank": {
+      "apprentice": "Apprentice",
+      "journeyman": "Journeyman",
+      "expert": "Expert",
+      "master": "Master"
+    },
+    "openDisplay": "Wave 2 · Display",
+    "displayTitle": "UI Kit · Wave 2",
+    "tagTopic": "Vocabulary",
+    "chipLabel": "New",
+    "cardTitle": "Lesson 1 · Greetings",
+    "cardBody": "12 new words · 5 min",
+    "avatarName": "Nguyen Thi Uyen",
+    "statDays": "days",
+    "tabVocab": "Vocabulary",
+    "tabGrammar": "Grammar",
+    "tabListening": "Listening",
+    "answerSample": "grateful",
+    "sectionDisplay": "Display",
+    "mockTitle": "Mock data",
+    "mockHint": "Applies to every mock: legacy mocks and the fake server (auth, writing). Chips: actual data source of each feature.",
+    "mockMode": {
+      "normal": "Normal",
+      "error": "Force error",
+      "empty": "Empty"
+    },
+    "mockProbe": {
+      "run": "Call mock (roadmap)",
+      "loading": "Calling…",
+      "result": "Result: {{count}} topics",
+      "error": "Error: {{code}}"
+    },
+    "openAuth": "Wave 3a · Auth",
+    "authTitle": "UI Kit · Auth",
+    "mascotName": "PELA Bunny",
+    "sectionDialog": "ConfirmDialog",
+    "openDialog": "Open confirm dialog",
+    "openDialogDestructive": "Open destructive dialog",
+    "dialogTitle": "Confirm this action?",
+    "dialogBody": "Two side-by-side buttons. Android Back and tapping the backdrop both close it.",
+    "resetOnboarding": "Reset onboarding (mock)",
+    "clearLearningSnapshots": "Clear Home/Roadmap snapshots",
+    "resetLevel": "Reset level change",
+    "resetSocial": "Reset friends",
+    "resetAccount": "Reset account",
+    "toggleGoogle": "Toggle Google account (mock)",
+    "googleAccount": "Result of the Google button (mock)",
+    "textAreaPlaceholder": "Write your answer here",
+    "textAreaCounter": "{{n}}/{{max}} words",
+    "textAreaOver": "Sample text over the word limit.",
+    "scenariosHint": "Fake server scenarios: tap to turn on/off (reset when the app reloads). Resetting the fake server clears submissions, quota and the session, and turns every scenario off.",
+    "scenarioOn": "On",
+    "scenarioOff": "Off",
+    "resetFakeServer": "Reset fake server"
   },
   "dbCheck": {
     "title": "DB check (dev)",
@@ -49,5 +108,1864 @@
     "error": "Error: {{message}}",
     "passed": "PASSED: all fields match",
     "failed": "FAILED: some fields differ"
+  },
+  "ui": {
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password",
+      "requirement": "At least 8 characters with uppercase, lowercase and a number",
+      "level1": "Weak",
+      "level2": "Medium",
+      "level3": "Strong",
+      "rule": {
+        "minLength": "At least 8 characters",
+        "uppercase": "Has an uppercase letter",
+        "lowercase": "Has a lowercase letter",
+        "digit": "Has a number"
+      },
+      "strongerHint": "Make it longer or add a special character to strengthen it"
+    },
+    "otp": {
+      "label": "{{length}}-digit verification code"
+    },
+    "badge": {
+      "dot": "New notification",
+      "count": "{{count}} new"
+    },
+    "statPill": {
+      "streak": "{{value}}-day streak",
+      "star": "{{value}} stars",
+      "counter": "Question {{value}}"
+    },
+    "starRating": "{{value}} of {{max}} stars",
+    "answer": {
+      "correct": "correct",
+      "wrong": "wrong"
+    },
+    "bottomNav": {
+      "home": "Home",
+      "lesson": "Lessons",
+      "practice": "Practice",
+      "leaderboard": "Ranking",
+      "profile": "Profile"
+    },
+    "playButton": {
+      "play": "Play audio",
+      "pause": "Pause"
+    },
+    "speedToggle": {
+      "option": "Speed {{speed}}"
+    },
+    "leaderboard": {
+      "row": "Rank {{rank}}, {{name}}, {{stars}} stars",
+      "rowWeekly": "Rank {{rank}}, {{name}}, {{stars}} stars this week",
+      "you": "(You)"
+    }
+  },
+  "nav": {
+    "title": {
+      "Splash": "Loading",
+      "Welcome": "Welcome",
+      "Login": "Log in",
+      "Register": "Create account",
+      "VerifyEmail": "Verify email",
+      "ForgotPassword": "Forgot password",
+      "ForgotPasswordOtp": "Enter code",
+      "ResetPassword": "New password",
+      "Survey": "Survey",
+      "SurveyAnalyzing": "Checking your answers",
+      "PlacementIntro": "Placement test",
+      "PlacementTest": "Placement test",
+      "PlacementResult": "Placement result",
+      "Home": "Home",
+      "Roadmap": "Roadmap",
+      "Practice": "Practice",
+      "Leaderboard": "Ranking",
+      "Profile": "Profile",
+      "LessonSession": "Lesson",
+      "FinalTestIntro": "Topic final test",
+      "FinalTestSession": "Final test",
+      "ChallengeSession": "Challenge",
+      "ListeningTopics": "Listening",
+      "ListeningSession": "Listen and answer",
+      "WritingHub": "Writing",
+      "WritingCompose": "Compose",
+      "WritingGrading": "Grading",
+      "WritingResult": "Grading result",
+      "Streak": "Streak",
+      "Badges": "Badges",
+      "ProgressReport": "Progress report",
+      "Friends": "Friends",
+      "FriendRequests": "Friend requests",
+      "UserProfile": "Learner profile",
+      "ReportUser": "Report",
+      "Settings": "Settings",
+      "NotificationSettings": "Notifications",
+      "NotificationInbox": "Inbox",
+      "BlockedUsers": "Blocked users",
+      "EditProfile": "Edit profile",
+      "ChangePassword": "Change password",
+      "ChangeEmail": "Change email",
+      "DeleteAccount": "Delete account",
+      "ChangeLevel": "Change level",
+      "LevelUpTest": "Level-up test",
+      "RateApp": "Rate the app",
+      "ReportProblem": "Report a problem",
+      "DeleteAccountConfirm": "Confirm account deletion",
+      "RecoverPasswordOtp": "Change password",
+      "RecoverPasswordReset": "Change password",
+      "ListeningClips": "Clips",
+      "ListeningResult": "Listening result",
+      "About": "About",
+      "Help": "Help"
+    },
+    "action": {
+      "toRegister": "Create account",
+      "toLogin": "Log in",
+      "login": "Log in",
+      "forgotPassword": "Forgot password?",
+      "next": "Continue",
+      "submitSurvey": "Submit survey (sample)",
+      "startTest": "Start test",
+      "startFromBeginning": "Start from the beginning (A1)",
+      "submitTest": "Submit",
+      "startLearning": "Start learning",
+      "dailyChallenge": "Daily challenge",
+      "weeklyChallenge": "Weekly challenge",
+      "continueLesson": "Continue lesson",
+      "inbox": "Inbox",
+      "openLesson": "Open lesson",
+      "finalTest": "Final test",
+      "listening": "Listening",
+      "writing": "Writing",
+      "userProfile": "View learner profile",
+      "streak": "Streak",
+      "badges": "Badges",
+      "progressReport": "Progress report",
+      "friends": "Friends",
+      "settings": "Settings",
+      "openClip": "Open clip",
+      "compose": "Write",
+      "writingHistory": "Writing history",
+      "submit": "Submit",
+      "viewResult": "View result",
+      "friendRequests": "Friend requests",
+      "report": "Report",
+      "levelUpTest": "Take level-up test",
+      "logout": "Log out",
+      "devUiKit": "UI Kit (dev)"
+    },
+    "placeholder": "Navigation placeholder · Figma {{figma}}",
+    "loginError": "Login failed ({{code}})",
+    "email": "Email",
+    "password": "Password",
+    "placedLevel": "Your level: {{level}} · {{score}}%"
+  },
+  "auth": {
+    "back": "Back",
+    "logo": "PELA",
+    "orContinueWith": "or continue with",
+    "login": "Log in",
+    "register": "Sign up",
+    "rememberTooltip": "Stay signed in on this device",
+    "rememberInfo": "About staying signed in",
+    "remember": "Remember me",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "password": "Password",
+    "fullName": "Full name",
+    "confirmPassword": "Confirm password",
+    "googleUnavailable": "Sign in with Google, not available yet",
+    "googleSignIn": "Sign in with Google",
+    "googleSigningIn": "Signing in with Google",
+    "offline": "You're offline. Connect to the internet to continue.",
+    "welcome": {
+      "tagline": "Personalized English Learning App"
+    },
+    "loginScreen": {
+      "title": "Welcome back",
+      "passwordPlaceholder": "Enter your password",
+      "forgot": "Forgot password?",
+      "noAccount": "Don't have an account?"
+    },
+    "registerScreen": {
+      "title": "Create account",
+      "namePlaceholder": "Linh Tran",
+      "passwordPlaceholder": "Create a password",
+      "confirmPlaceholder": "Re-enter your password",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?"
+    },
+    "verify": {
+      "bubble": "A verification email has been sent. Check your inbox.",
+      "spamHint": "Can't find it? Check your Spam or Promotions folder.",
+      "title": "Check your email",
+      "sentTo": "A verification email has been sent to ",
+      "instructions": ". Tap the link in the email to activate your account, then log in.",
+      "verifiedLogin": "Log in after verifying",
+      "resend": "Resend email",
+      "changeEmail": "Change email address",
+      "resendShort": "Resend"
+    },
+    "error": {
+      "invalidCredentials": "Incorrect email or password.",
+      "emailTaken": "This email is already registered.",
+      "locked": "Sign-in is temporarily locked after too many failed attempts.",
+      "lockedUntil": "Try again {{time}}.",
+      "lockedLater": "Try again in a few minutes.",
+      "unverified": "Your email isn't verified yet. Open the link in the verification email.",
+      "resendUnavailable": "Resending the verification email will be available in a later update.",
+      "suspended": "Your account is suspended.",
+      "suspendedReason": "Reason: {{reason}}.",
+      "suspendedUntil": "Until {{date}}.",
+      "suspendedForever": "Your account has been permanently suspended.",
+      "pendingDeletion": "Your account is scheduled for deletion and cannot sign in.",
+      "deletionDate": "Your data will be permanently deleted on {{date}}.",
+      "invalidInput": "Some details are invalid. Check the highlighted fields.",
+      "network": "Can't reach the server. Check your connection and try again.",
+      "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+      "providerUnavailable": "Sign-in is temporarily unavailable. Try again in a few minutes.",
+      "unknown": "Something went wrong. Try again later.",
+      "tooManyRequestsWait": "Too many attempts. Try again in {{seconds}} seconds.",
+      "googlePlayServices": "This device does not have a suitable version of Google Play Services. Please update Google Play Services and try again.",
+      "googleRejected": "Your Google account could not be verified. Please try again.",
+      "googleConfig": "Google sign-in is having a problem. Please try again later.",
+      "invalidOtp": "The code is incorrect or has expired. Check your email or resend the code.",
+      "resetExpired": "Your password reset session has expired. Resend the code to continue.",
+      "resendTooSoon": "You have just requested a verification code. If the code you received is still valid, please enter it.",
+      "serviceBusy": "The system is busy. Please try again in a few minutes."
+    },
+    "validation": {
+      "required": "This field is empty. Enter a value.",
+      "invalidEmail": "This email isn't valid. Check and try again.",
+      "emailTooLong": "Email must be at most 150 characters",
+      "nameTooLong": "Name must be at most 100 characters",
+      "passwordTooLong": "Password must be at most 72 characters",
+      "weakPassword": "This password isn't strong enough. Meet all the conditions below.",
+      "passwordMismatch": "The passwords don't match. Enter it again.",
+      "invalidValue": "This value isn't valid. Check and try again.",
+      "emailTakenHint": "Use another email or log in.",
+      "samePassword": "Your new password must differ from your current password."
+    },
+    "forgot": {
+      "bubble": "Don't worry, you can recover your account with a verification code.",
+      "title": "Recover password",
+      "subtitle": "Enter the email you registered with. A 6-digit verification code will be sent to it.",
+      "submit": "Send code"
+    },
+    "otp": {
+      "title": "Enter verification code",
+      "sentTo": "A 6-digit code has been sent to ",
+      "sentToEnd": ".",
+      "resend": "Resend code",
+      "resending": "Resending code…",
+      "resendIn": "Resend code in {{time}}",
+      "resent": "A new code has been sent. Please check your email.",
+      "submit": "Continue"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "verified": "Verified {{email}}",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Create a new password",
+      "confirm": "Confirm new password",
+      "confirmPlaceholder": "Re-enter the new password",
+      "submit": "Reset password",
+      "resendCode": "Resend code",
+      "done": "Your password has been changed. Log in with your new password.",
+      "cancelTitle": "Cancel password reset?",
+      "cancelMessage": "Your password stays the same. You will return to the sign-in screen.",
+      "cancelConfirm": "Leave",
+      "cancelKeep": "Stay"
+    }
+  },
+  "cefr": {
+    "tier": {
+      "A1": "Novice",
+      "A2": "Apprentice",
+      "B1": "Trainee",
+      "B2": "Journeyman",
+      "C1": "Expert",
+      "C2": "Master"
+    }
+  },
+  "onboarding": {
+    "survey": {
+      "greeting": "Welcome to PELA. Answer 5 short questions to get a learning path that fits you.",
+      "progress": "{{current}}/{{total}}",
+      "progressA11y": "Question {{current}} of {{total}}",
+      "questionLabel": "QUESTION {{current}}/{{total}}",
+      "previous": "Previous question",
+      "next": "Next",
+      "finish": "Finish",
+      "q1": {
+        "title": "You are…?",
+        "high_school": "High-school student",
+        "university": "University student",
+        "working": "Working",
+        "other": "Other",
+        "otherLabel": "Your role",
+        "otherPlaceholder": "Enter your role",
+        "otherBlank": "Enter your role."
+      },
+      "q2": {
+        "title": "Why are you learning English?",
+        "hint": "Choose up to 3",
+        "full": "3 items selected. Deselect one to choose another.",
+        "school": "Do well at school",
+        "certificate": "Take a certificate exam (IELTS, TOEIC…)",
+        "daily_communication": "Everyday conversation",
+        "travel": "Travel",
+        "work": "Work",
+        "entertainment": "Movies and music"
+      },
+      "q3": {
+        "title": "Which topics do you like?",
+        "hint": "Choose at least 1 topic",
+        "family": "Family",
+        "school": "School",
+        "travel": "Travel",
+        "food": "Food",
+        "sport": "Sports",
+        "music": "Music",
+        "movie": "Movies",
+        "tech": "Technology",
+        "animal": "Animals",
+        "health": "Health"
+      },
+      "q4": {
+        "title": "How long can you study each day?",
+        "minutes": "{{count}} minutes",
+        "desc5": "Light",
+        "desc10": "Steady",
+        "desc20": "Committed",
+        "desc30": "Intensive"
+      },
+      "q5": {
+        "title": "How would you rate your English level?",
+        "hint": "Choose the closest level. Your survey results and the placement test (if any) will set your starting level.",
+        "A1": "Just starting; I know a few greetings, numbers and colours.",
+        "A2": "I understand short familiar sentences and can introduce myself and my family.",
+        "B1": "I can talk simply about school and hobbies and read short passages.",
+        "B2": "I follow the main ideas of conversations and can write about my experiences.",
+        "C1": "I read news and watch films with English subtitles; I express opinions clearly.",
+        "C2": "I use English almost naturally at school and at work."
+      }
+    },
+    "analyzing": {
+      "bubble": "Checking your results…",
+      "title": "Checking your survey",
+      "subtitle": "PELA is choosing the right path for you.",
+      "errorTitle": "Couldn't send the survey",
+      "error": "Something went wrong while sending the survey. Your answers are kept. Try again.",
+      "networkError": "Can't reach the server. Your answers are kept. Check your connection and try again.",
+      "offline": "You're offline. Connect to the internet to send the survey.",
+      "review": "Review answers"
+    }
+  },
+  "session": {
+    "stale": {
+      "offline": "You're offline. You're seeing data saved on this device; it will update when you're back online.",
+      "serverUnavailable": "Can't reach the server. You're seeing data saved on this device."
+    }
+  },
+  "placement": {
+    "intro": {
+      "bubble": "Take your time. The result only picks the right starting level.",
+      "title": "Placement test",
+      "subtitle": "This test places you at the right level so lessons are neither too easy nor too hard.",
+      "questionsRange": "10–15 multiple-choice questions",
+      "questionsCount": "{{count}} multiple-choice questions",
+      "duration": "{{count}} minutes",
+      "durationUnknown": "Time-limited",
+      "passMark": "Score 80% or more to start at your target level",
+      "oneShot": "You can take it only once",
+      "oneShotDetail": "No retakes, and you can't go back to a previous question.",
+      "offline": "You're offline. Connect to the internet to start the test.",
+      "start": "Start the test",
+      "resume": "Continue the test",
+      "fromBeginning": "Start from the beginning",
+      "confirmA1Title": "Start at the Novice level?",
+      "confirmA1Message": "You'll start at the Novice level and won't be able to take the placement test.",
+      "confirmA1": "Start"
+    },
+    "test": {
+      "exit": "Leave and keep progress",
+      "questionLabel": "QUESTION {{current}}/{{total}} · {{kind}}",
+      "kind": {
+        "fill_blank": "CHOOSE THE RIGHT WORD",
+        "meaning": "CHOOSE THE MEANING"
+      },
+      "instruction": {
+        "fill_blank": "Choose the word that completes the sentence:",
+        "meaning": "Choose the word closest in meaning to:"
+      },
+      "blank": "blank",
+      "next": "Next",
+      "submit": "Submit",
+      "confirmTitle": "Submit the test?",
+      "confirmMessage": "You can take the placement test only once.",
+      "confirmCancel": "Review",
+      "timeLeftA11y": "Time left {{time}}",
+      "oneMinuteLeft": "1 minute left.",
+      "timeUpSubmitted": "Time is up. Your answers have been submitted.",
+      "timeUpOffline": "Time is up. An internet connection is needed to submit. Your answers will be submitted when you're back online."
+    },
+    "result": {
+      "passedTitle": "You've completed the placement test",
+      "passedBody": "You scored 80% or more and start at the {{tier}} level. Lower levels count as completed and your learning path is unlocked.",
+      "scoreChip": "{{correct}}/{{total}} correct · {{score}}%",
+      "lowerTitle": "Your learning path is ready",
+      "lowerBody": "PELA suggests starting at the {{tier}} level to build a solid foundation. Study a little every day to reach the next level.",
+      "yourLevel": "YOUR LEVEL",
+      "a1Title": "Welcome to PELA",
+      "a1Body": "Your path starts with the essentials.",
+      "startLevel": "STARTING LEVEL",
+      "nextStep": "Next step",
+      "start": "Start learning"
+    },
+    "error": {
+      "network": "Can't reach the server. Check your connection and try again.",
+      "unknown": "Something went wrong. Try again later.",
+      "submitNetwork": "Couldn't submit because the server can't be reached. Your answers are kept. Try again.",
+      "submit": "Couldn't submit. Your answers are kept. Try again.",
+      "surveyRequired": "You have not finished the survey yet. Please complete the survey before taking the placement test.",
+      "toSurvey": "Take the survey",
+      "notRequired": "You already have a level, so you no longer need to take the placement test. Please start learning from Home.",
+      "toHome": "Start learning",
+      "unavailable": "The placement test for your level does not have enough questions yet. Please try again later or choose “Start from the beginning”."
+    },
+    "alreadyTaken": "You've already taken the placement test.",
+    "continueToApp": "Start learning"
+  },
+  "learning": {
+    "state": {
+      "stale": "Showing saved data. Connect to the internet to update.",
+      "offlineTitle": "No internet connection",
+      "offlineBody": "Connect to the internet to load your roadmap for the first time.",
+      "errorTitle": "Could not load data",
+      "errorNetwork": "Check your connection and try again.",
+      "errorUnknown": "The service is busy. Try again in a few minutes.",
+      "emptyTitle": "Your roadmap is being prepared",
+      "emptyBody": "Content for your level will be available soon.",
+      "loading": "Loading roadmap",
+      "staleError": "Could not refresh. Showing saved data."
+    }
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "you": "there",
+    "date": "{{weekday}}, {{date}}",
+    "weekday": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "notifications": "Notifications",
+    "tierA11y": "Level {{tier}}",
+    "starsA11y": "{{count}} stars in total",
+    "streakA11y": "{{count}}-day streak",
+    "progress": {
+      "eyebrow": "Roadmap progress",
+      "title": "{{tier}} roadmap",
+      "a11y": "{{tier}} roadmap progress: {{percent}}%. Open roadmap",
+      "ringA11y": "{{percent}}% of roadmap completed"
+    },
+    "skill": {
+      "vocabulary": "Vocabulary",
+      "listening": "Listening",
+      "writing": "Writing"
+    },
+    "continue": {
+      "eyebrow": "Continue learning",
+      "topic": "Topic {{order}} · {{name}}",
+      "lesson": "Lesson {{order}}/{{count}}",
+      "cta": "Continue"
+    },
+    "challenge": {
+      "eyebrow": {
+        "daily": "Today's challenge",
+        "weekly": "Weekly challenge"
+      },
+      "start": "Review {{count}} questions",
+      "startDue": "Review {{count}} questions, including {{due}} due cards",
+      "resume": "{{count}} questions left",
+      "done": {
+        "daily": "Completed today",
+        "weekly": "Completed this week"
+      },
+      "maxStars": "Up to {{count}} stars",
+      "earnedA11y": "Earned {{count}}/{{max}} stars",
+      "cta": {
+        "start": "Start",
+        "resume": "Continue",
+        "review": "Review"
+      }
+    },
+    "topics": {
+      "title": "Vocabulary roadmap",
+      "seeAll": "See all",
+      "eyebrow": "Topic {{order}}",
+      "lessons": "{{done}}/{{count}} lessons",
+      "notOpen": "Locked",
+      "a11y": "Topic {{order}}: {{name}}, {{status}}"
+    },
+    "notificationsUnread_one": "Notifications, {{count}} unread",
+    "notificationsUnread_other": "Notifications, {{count}} unread"
+  },
+  "roadmap": {
+    "header": {
+      "progress": "{{percent}}% of roadmap"
+    },
+    "topic": {
+      "eyebrow": "Topic {{order}}",
+      "lessons": "{{done}}/{{count}} lessons",
+      "a11y": "Topic {{order}}: {{name}}, {{done}}/{{count}} lessons, {{status}}",
+      "status": {
+        "completed": "completed",
+        "in_progress": "in progress",
+        "available": "not started",
+        "locked": "locked"
+      },
+      "lockedPrevious": "Pass the Final Test of the previous topic to unlock this topic."
+    },
+    "lesson": {
+      "learn": "Learn",
+      "resume": "Continue",
+      "review": "Review",
+      "name": "Lesson {{order}}",
+      "a11y": "Lesson {{order}}: {{state}}",
+      "state": {
+        "done": "completed, {{count}}/5 stars",
+        "current": "next lesson, not started",
+        "open": "not started",
+        "locked": "locked",
+        "partial": "in progress, {{passed}} of {{total}} questions done"
+      },
+      "start": "Start"
+    },
+    "final": {
+      "title": "Final Test",
+      "meta": "{{count}} questions · {{left}}/{{total}} attempts left",
+      "metaPassed": "{{count}} questions · passed",
+      "captionPassed": "Final Test · Passed",
+      "captionLocked": "Final Test · Locked",
+      "caption": "Final Test · {{left}}/{{total}} attempts",
+      "a11y": "Final Test, {{state}}",
+      "state": {
+        "passed": "passed",
+        "locked": "locked",
+        "available": "ready, tap to start"
+      }
+    },
+    "failed": {
+      "title": "Final Test is locked",
+      "body": "Earn more stars to unlock one more attempt. You can still replay this topic's lessons.",
+      "progress": "{{earned}}/{{required}} stars"
+    },
+    "goal": {
+      "eyebrow": "Goal",
+      "title": "Complete the {{tier}} level",
+      "body": "Take the Level-Up Test to reach {{next}}",
+      "bodyTop": "You are at the highest level"
+    },
+    "guideA11y": "PELA bunny",
+    "card": {
+      "meta": "{{count}} new words",
+      "locked": "Complete the previous lesson to unlock",
+      "done": "Completed · replay to raise your stars",
+      "partial": "In progress · {{passed}}/{{total}} questions",
+      "notStarted": "Not started",
+      "finalBlocked": "Finish the topic's lessons to open the Final Test",
+      "startFinal": "Start",
+      "howUnlock": "How to unlock"
+    }
+  },
+  "lesson": {
+    "error": {
+      "locked": "This lesson is not open yet. Please finish the previous lesson in your roadmap.",
+      "notFound": "This lesson could not be found. Please go back to your roadmap."
+    },
+    "explain": {
+      "wordToMeaning": "“{{word}}” means “{{meaning}}”.",
+      "wordToMeaningWrong": "“{{word}}” means “{{meaning}}”, not “{{chosen}}”.",
+      "meaningToWord": "The English word for “{{meaning}}” is “{{word}}”.",
+      "meaningToWordWrong": "The English word for “{{meaning}}” is “{{word}}”, not “{{chosen}}”.",
+      "fillBlank": "The blank needs “{{word}}” ({{meaning}}).",
+      "fillBlankWrong": "The blank needs “{{word}}” ({{meaning}}), not “{{chosen}}”.",
+      "spelling": "“{{meaning}}” is spelled “{{word}}”.",
+      "listen": "The word you heard is “{{word}}” ({{meaning}}).",
+      "listenWrong": "The word you heard is “{{word}}” ({{meaning}}), not “{{chosen}}”.",
+      "wordOnly": "The correct word is “{{word}}”.",
+      "detail": "{{word}} {{extra}}",
+      "example": "Example: {{sentence}}",
+      "exampleWithMeaning": "Example: {{sentence}} ({{meaning}})",
+      "fullSentence": "Full sentence: {{sentence}}",
+      "fullSentenceWithMeaning": "Full sentence: {{sentence}} ({{meaning}})"
+    },
+    "exit": "Exit lesson",
+    "exitTitle": "Exit the lesson?",
+    "exitMessage": "Your progress is saved. Next time you continue from the current question.",
+    "exitCancel": "Keep learning",
+    "exitConfirm": "Exit",
+    "check": "Check",
+    "intro": {
+      "topic": "Topic {{order}} · {{name}}",
+      "title": "Lesson {{order}}",
+      "subtitle": "Vocabulary · Lesson {{order}}/{{count}}",
+      "mix": "New words mixed with review",
+      "formats": "Many formats: cards, multiple choice, listening",
+      "start": "Start learning"
+    },
+    "card": {
+      "new": "NEW WORD",
+      "example": "Example",
+      "next": "Next"
+    },
+    "pos": {
+      "noun": "noun",
+      "verb": "verb",
+      "adjective": "adjective",
+      "adverb": "adverb"
+    },
+    "type": {
+      "mcq": "Choose the meaning",
+      "listen_choose": "Listen and choose",
+      "spelling": "Spell the word",
+      "fill_blank": "Fill in the blank"
+    },
+    "question": {
+      "eyebrow": "Lesson · {{topic}} · Lesson {{order}}",
+      "title": {
+        "mcq": "What does this word mean?",
+        "listen_choose": "Which word do you hear?",
+        "spelling": "Spell the English word for:",
+        "fill_blank": "Choose the word that fills the blank"
+      }
+    },
+    "audio": {
+      "play": "Play audio",
+      "playSlow": "Play slowly at 0.5x",
+      "playing": "Playing, tap to replay",
+      "replay": "Tap to listen again",
+      "speed": "Speed {{speed}}",
+      "unavailable": "No audio for this question",
+      "error": "Could not play audio. You can still answer."
+    },
+    "spelling": {
+      "slotEmpty": "Box {{n}}, empty",
+      "slotFilled": "Box {{n}}: {{letter}}",
+      "slotRemoveHint": "Tap to remove this letter",
+      "tile": "Letter {{letter}}",
+      "tileUsed": "Letter {{letter}}, used",
+      "undo": "Undo",
+      "clear": "Clear all"
+    },
+    "fill": {
+      "hint": "Hint: {{hint}}",
+      "blankEmpty": "Blank, no word yet",
+      "blankFilled": "Blank: {{word}}",
+      "blankRemoveHint": "Tap to remove the word",
+      "chipUsed": "{{word}}, placed"
+    },
+    "feedback": {
+      "correctShort": "Correct",
+      "correct": "Correct. Well done.",
+      "wrong": "Not quite. This question will come back at the end.",
+      "revealed": "Three wrong answers in a row. Review the answer and continue; this question counts as passed.",
+      "answerIs": "Correct answer:",
+      "explanation": "Explanation:",
+      "continue": "Continue",
+      "collapse": "Collapse",
+      "expand": "Expand"
+    },
+    "result": {
+      "title": "Lesson complete",
+      "lessonName": "Lesson {{order}}",
+      "starsA11y": "Earned {{count}}/{{max}} stars",
+      "starsProvisionalA11y": "Provisional {{count}}/{{max}} stars, syncing",
+      "added": "+{{count}} stars to your total",
+      "provisional": "Provisional · syncing",
+      "expired": "Not counted: submitted too late",
+      "rejected": "Not counted because the lesson is incomplete. Please finish every question and submit again.",
+      "correct": "First-try correct",
+      "accuracy": "Accuracy",
+      "kinds": "Formats practised",
+      "kind": {
+        "card": "New word cards",
+        "mcq": "Multiple choice",
+        "listen_choose": "Listen and choose",
+        "spelling": "Spelling",
+        "fill_blank": "Fill in the blank"
+      },
+      "continue": "Continue roadmap"
+    },
+    "offlineBody": "Connect to the internet to download this lesson the first time. After that you can learn offline.",
+    "submitting": "Submitting…"
+  },
+  "finalTest": {
+    "attemptsLeft": "{{left}}/{{total}} attempts left",
+    "offlineBody": "Connect to the internet to take the Final Test.",
+    "intro": {
+      "bubble": "Pass this test to complete the {{topic}} topic.",
+      "title": "Final Test · {{topic}}",
+      "subtitle": "Covers all the vocabulary of the {{topic}} topic.",
+      "questions": "{{count}} questions: multiple choice, listening, spelling, fill in the blank",
+      "passMark": "Score {{percent}}% or more to complete the topic",
+      "notOpen": "Finish the remaining lessons of this topic to unlock the Final Test.",
+      "start": "Start the test",
+      "resume": "Continue the test",
+      "offline": "You need an internet connection to take and submit the test.",
+      "passed": "You have passed this topic's Final Test.",
+      "backToRoadmap": "Back to roadmap"
+    },
+    "error": {
+      "passed": "You have already passed this Topic's Final Test.",
+      "lessonsIncomplete": "Please finish every lesson of this Topic before taking the Final Test.",
+      "locked": "The Final Test is locked. Please check the unlock conditions above.",
+      "unavailable": "This Topic's Final Test does not have enough questions yet. Please try again later.",
+      "network": "Could not connect. Check your connection and try again.",
+      "unknown": "The service is busy. Try again in a few minutes.",
+      "attemptInProgress": "Your Final Test is still in progress, so there is no result yet. Please finish and submit it first."
+    },
+    "session": {
+      "eyebrow": "Final Test · {{topic}}",
+      "eyebrowNoTopic": "Final Test",
+      "next": "Next",
+      "submit": "Submit",
+      "submitTitle": "Submit the test?",
+      "submitMessage": "You cannot change your answers after submitting.",
+      "exitTitle": "Exit?",
+      "exitMessage": "Your answers are kept. Next time you continue with the same questions.",
+      "exit": "Exit",
+      "keepGoing": "Stay",
+      "audioMissing": "Audio is not available for this question yet."
+    },
+    "submitError": {
+      "offline": "You need an internet connection to submit. Your answers are kept.",
+      "network": "Could not submit because of a network error. Your answers are kept.",
+      "unknown": "Could not submit. Your answers are kept."
+    },
+    "result": {
+      "correct": "Correct",
+      "accuracy": "Accuracy",
+      "continue": "Continue roadmap",
+      "passedBanner": "Topic completed",
+      "topicLabel": "Topic {{order}} · {{name}}",
+      "passedTitle": "You completed the {{topic}} topic",
+      "wordsAdded": "{{count}} words from this topic were added to your daily review.",
+      "unlocked": "Unlocked",
+      "scoreLine": "You scored {{score}}% · {{correct}}/{{total}} questions",
+      "missing": "{{count}} more needed",
+      "yourScore": "Your score",
+      "reviewList": "Review these",
+      "lesson": "Lesson {{order}}",
+      "lessonA11y": "Lesson {{order}}: {{count}} words missed. Tap to review",
+      "reviewLesson": "Review lesson {{order}}",
+      "retryNow": "Retry now ({{count}} left)",
+      "retryBubble": "Review the lessons below, then try again.",
+      "retryTitle": "Not passed this time"
+    },
+    "locked": {
+      "generic": "Final Test is locked.",
+      "bubble": "Review more to unlock it again.",
+      "title": "Final Test locked",
+      "subtitle": "You have used all {{count}} attempts for the {{topic}} topic.",
+      "status": "Locked — {{count}} attempts used",
+      "starsLabel": "Stars to unlock",
+      "starsA11y": "{{earned}} of {{required}} stars to unlock",
+      "missing": "Earn {{count}} more stars to unlock one more attempt. Replaying this topic's lessons counts in full.",
+      "otherWays": "Other ways to earn stars",
+      "listening": "Listening practice",
+      "writing": "Writing practice",
+      "challenge": {
+        "daily": "Today's challenge",
+        "weekly": "Weekly challenge"
+      }
+    }
+  },
+  "practice": {
+    "score": {
+      "need": "Need {{percent}}%",
+      "a11y": "You scored {{score}}%, {{pass}}% needed to pass"
+    }
+  },
+  "level": {
+    "offlineBody": "Connect to the internet to change your level.",
+    "error": {
+      "unavailable": "This level-up test does not have enough content yet. Please choose another level or try again later.",
+      "staleTarget": "Your level has just changed. Please choose the level again.",
+      "inProgress": "You have an unfinished level-up test for {{level}}.",
+      "resume": "Continue",
+      "chooseAgain": "Choose another level",
+      "network": "Could not connect. Check your connection and try again.",
+      "unknown": "The service is busy. Try again in a few minutes."
+    },
+    "change": {
+      "current": "Current level",
+      "body": "If your current level does not fit, choose another one. Moving up requires a test; moving down applies right away.",
+      "select": "Level to switch to",
+      "up": "move up, test required",
+      "down": "move down",
+      "takeTest": "Take the test",
+      "moveDown": "Move down to this level",
+      "resume": "Continue the test",
+      "inProgress": "You are taking the test for {{tier}}.",
+      "ruleWait": "If you do not pass, you can retake the test after {{count}} days",
+      "rulePass": "Score {{percent}}% or more to move up",
+      "ruleKeep": "If you do not pass, your level stays the same",
+      "offline": "You need an internet connection to change your level.",
+      "downTitle": "Move down to {{tier}}?",
+      "downMessage": "Your roadmap restarts at Topic 1 of {{tier}}. To return to {{current}}, you need to pass the level-up test.",
+      "downConfirm": "Move down",
+      "cooldown_one": "You can retake the test in {{count}} day.",
+      "cooldown_other": "You can retake the test in {{count}} days.",
+      "cooldownHours_one": "You can retake the test in {{count}} hour.",
+      "cooldownHours_other": "You can retake the test in {{count}} hours.",
+      "cooldownAt": "Available from: {{time}}"
+    },
+    "intro": {
+      "bubble": "Answer one question at a time; you cannot go back.",
+      "title": "Level-up test: {{tier}}",
+      "fromTo": "From {{from}} to {{to}}",
+      "questions": "{{count}} questions",
+      "duration": "Time limit: {{count}} minutes",
+      "noBack": "You cannot return to answered questions",
+      "start": "Start the test"
+    },
+    "test": {
+      "eyebrow": "Question {{n}}/{{total}} · level up to {{tier}}",
+      "instruction": {
+        "fill_blank": "Choose the word that completes the sentence:",
+        "meaning": "Choose the correct meaning:"
+      },
+      "next": "Next",
+      "submit": "Submit",
+      "submitTitle": "Submit the test?",
+      "submitMessage": "You cannot change your answers after submitting.",
+      "exit": "Exit and keep answers",
+      "timeLeftA11y": "{{time}} left",
+      "oneMinuteLeft": "One minute left",
+      "timeUpSubmitted": "Time is up. Your answers were submitted.",
+      "timeUpOffline": "Time is up. Connect to the internet to submit.",
+      "submitNetwork": "Could not submit because of a network error. Your answers are kept.",
+      "submitUnknown": "Could not submit. Your answers are kept."
+    },
+    "result": {
+      "passedTitle": "You moved up to {{tier}}",
+      "failedTitle": "Not passed this time",
+      "old": "Old level",
+      "new": "New level",
+      "chip": "{{correct}}/{{total}} correct · {{score}}%",
+      "passedBody": "The roadmap for your new level is open. Progress at the previous level is kept.",
+      "passedBodyJump": "The roadmap for your new level is open. The levels in between count as completed. Progress at the previous level is kept.",
+      "failedBodyNoWait": "You stay at {{tier}}.",
+      "toRoadmap": "Back to roadmap",
+      "failedBody_one": "You stay at {{tier}}. You can retake the test in {{count}} day.",
+      "failedBody_other": "You stay at {{tier}}. You can retake the test in {{count}} days.",
+      "failedBodyHours_one": "You stay at {{tier}}. You can retake the test in {{count}} hour.",
+      "failedBodyHours_other": "You stay at {{tier}}. You can retake the test in {{count}} hours.",
+      "failedAt": "Available from: {{time}}"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "friends": "Friends",
+    "friendsWithRequests": "Friends, {{count}} pending requests",
+    "settings": "Settings",
+    "edit": "Edit profile",
+    "offlineBody": "Connect to the internet to load your profile the first time.",
+    "stat": {
+      "stars": "Stars",
+      "streak": "Day streak",
+      "words": "Words learned"
+    },
+    "featured": {
+      "title": "Featured badges",
+      "seeAll": "See all",
+      "empty": "No badges pinned yet. Pin up to 3 earned badges to show on your profile and the leaderboard.",
+      "pin": "Pin badges"
+    },
+    "report": {
+      "title": "Progress report",
+      "body": "Words mastered, Writing scores, stars and streak by day"
+    },
+    "ladder": {
+      "title": "Rank badges",
+      "step": "Rank {{n}}/6",
+      "achieved": "{{tier}}, passed",
+      "current": "{{tier}}, current level",
+      "locked": "{{tier}}, locked"
+    },
+    "logout": {
+      "action": "Log out",
+      "title": "Log out of PELA?",
+      "message": "Your progress has been saved.",
+      "pending_one": "{{count}} lesson has not been synced. Logging out now will lose this result.",
+      "pending_other": "{{count}} lessons have not been synced. Logging out now will lose these results.",
+      "syncFirst": "Sync first",
+      "anyway": "Log out anyway"
+    }
+  },
+  "editProfile": {
+    "changeAvatar": "Change profile photo",
+    "avatarHint": "Tap the camera icon to change your photo",
+    "avatarPending": "The new photo is not saved yet. Tap \"Save changes\" to save it.",
+    "sheetTitle": "Change profile photo",
+    "fromLibrary": "Choose from library",
+    "fromCamera": "Take a photo",
+    "uploading": "Uploading photo…",
+    "fullName": "Display name",
+    "username": "Username",
+    "usernamePlaceholder": "Not set",
+    "hint": "Can be changed again {{count}} days after the last change.",
+    "save": "Save changes",
+    "saved": "Changes saved",
+    "confirmTitle": "Save changes?",
+    "confirmOne": "After saving, your {{field}} can only be changed again after {{days}} days.",
+    "confirmBoth": "After saving, your display name can only be changed again after {{nameDays}} days and your username after {{usernameDays}} days.",
+    "fieldName": {
+      "fullName": "display name",
+      "username": "username"
+    },
+    "offline": "An internet connection is needed to save changes.",
+    "error": {
+      "required": "Enter your {{field}}",
+      "nameTooLong": "Name can be at most 100 characters",
+      "usernameTooLong": "Username can be at most {{max}} characters",
+      "taken": "This username is already in use. Please choose another one.",
+      "invalid": "This {{field}} is not valid",
+      "network": "Unable to save because the connection was lost. Please try again.",
+      "unknown": "Unable to save changes. Please try again."
+    },
+    "avatarError": {
+      "storage": "The photo could not be saved because storage is busy. Please try again in a few minutes.",
+      "format": "Only JPG or PNG images are supported.",
+      "tooLarge": "The image is larger than 5 MB. Please choose another image.",
+      "denied": "The app does not have access to photos or the camera. Please turn it on in the device settings.",
+      "upload": "Unable to upload the photo. Please try again."
+    },
+    "openSettings": "Open Settings",
+    "discardTitle": "Discard changes?",
+    "discardMessage": "Unsaved changes will be lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing",
+    "lockedUntil_one": "Can be changed again in {{count}} day.",
+    "lockedUntil_other": "Can be changed again in {{count}} days.",
+    "lockedHours_one": "Can be changed again in {{count}} hour.",
+    "lockedHours_other": "Can be changed again in {{count}} hours."
+  },
+  "badges": {
+    "pinned": "Pinned",
+    "pinnedCount": "{{n}}/{{max}}",
+    "unpinAll": "Unpin all",
+    "noPinned": "No badges pinned",
+    "earned": "Earned {{n}}/{{total}}",
+    "tier": "Tier {{n}}",
+    "progress": "{{progress}}/{{threshold}}",
+    "group": {
+      "first_steps": "First Steps",
+      "streak": "Streak",
+      "vocabulary": "Vocabulary",
+      "topic": "Topic Graduate",
+      "writing": "Writer",
+      "listening": "Listener",
+      "social": "Friends"
+    },
+    "a11y": {
+      "pin": "Pin {{tier}}, {{goal}}",
+      "unpin": "Unpin {{tier}}, {{goal}}",
+      "locked": "{{tier}}, {{goal}}, not earned, {{progress}}/{{threshold}}"
+    },
+    "toast": {
+      "saved": "Featured badges saved",
+      "max": "You can pin up to 3 badges. Unpin one to replace it.",
+      "saveFailed": "Unable to save changes. Your pinned badges are unchanged.",
+      "notEarned": "Some badges have not been earned yet, so they could not be pinned. Your pinned badges stay the same."
+    },
+    "offline": "An internet connection is needed to pin badges.",
+    "offlineBody": "Connect to the internet to load your badges."
+  },
+  "friends": {
+    "title": "Friends",
+    "tabFriends": "Friends · {{count}}",
+    "tabRequests": "Requests ({{count}})",
+    "searchPlaceholder": "Enter a name or ID",
+    "searchHint": "Enter at least 2 characters to search.",
+    "searchEmpty": "No matching users found.",
+    "searchOffline": "An internet connection is needed to search.",
+    "searchClear": "Clear search",
+    "emptyTitle": "No friends yet",
+    "emptyBody": "Search by name or ID to add friends.",
+    "offlineBody": "Connect to the internet to load your friends the first time.",
+    "write": "An internet connection is needed for this action.",
+    "action": {
+      "add": "Add friend",
+      "sent": "Sent",
+      "accept": "Accept",
+      "reject": "Decline",
+      "cancelRequest": "Cancel request",
+      "friends": "Friends"
+    },
+    "menu": {
+      "title": "Options",
+      "view": "View profile",
+      "remove": "Remove friend",
+      "for": "Options for {{name}}"
+    },
+    "remove": {
+      "title": "Remove {{name}} from friends?",
+      "message": "{{name}} will not be notified.",
+      "confirm": "Remove friend",
+      "keep": "Keep"
+    },
+    "received": "Received · {{count}}",
+    "sentTitle": "Sent · {{count}}",
+    "emptyReceived": "No requests.",
+    "emptySent": "No requests sent.",
+    "a11yRow": "{{name}}, {{tier}}, @{{username}}",
+    "toast": {
+      "accepted": "Accepted {{name}}'s request",
+      "rejected": "Request declined",
+      "sent": "Friend request sent",
+      "nowFriends": "You and {{name}} are now friends",
+      "removed": "Friend removed",
+      "cancelled": "Request cancelled"
+    },
+    "error": {
+      "alreadyFriends": "You are already friends.",
+      "requestHandled": "This request has already been handled elsewhere.",
+      "notAllowed": "You cannot do this with this request.",
+      "duplicate": "A request has already been sent.",
+      "notFound": "User not found.",
+      "unknown": "Unable to complete the action. Please try again."
+    }
+  },
+  "userProfile": {
+    "notFoundTitle": "User not found",
+    "notFoundBody": "This profile does not exist or is not available.",
+    "streak": "Day streak",
+    "badges": "Featured badges",
+    "noBadges": "No badges pinned.",
+    "menuTitle": "Options",
+    "report": "Report",
+    "block": "Block",
+    "removeFriend": "Remove friend",
+    "add": "Add friend",
+    "sentNotice": "Friend request sent.",
+    "cancel": "Cancel request",
+    "accept": "Accept request",
+    "friends": "Friends",
+    "blockTitle": "Block {{name}}?",
+    "blockMessage": "You will no longer be friends and will not see each other in search, profiles and the friends leaderboard. {{name}} will not be notified.",
+    "blockConfirm": "Block",
+    "toastBlocked": "Blocked {{name}}",
+    "write": "An internet connection is needed for this action."
+  },
+  "report": {
+    "title": "Report {{name}}",
+    "subtitle": "Reports are confidential. {{name}} will not know who sent the report.",
+    "reason": {
+      "spam": "Spam or advertising",
+      "offensive_name": "Inappropriate name",
+      "impersonation": "Impersonation",
+      "inappropriate_avatar": "Inappropriate profile photo",
+      "other": "Other"
+    },
+    "noteLabel": "Note",
+    "notePlaceholder": "Briefly describe the problem you ran into",
+    "noteCounter": "{{count}}/200",
+    "submit": "Submit report",
+    "sent": "Report sent. Thank you for your feedback.",
+    "blockAction": "Block this user",
+    "close": "Close",
+    "error": {
+      "noteRequired": "Please enter a note.",
+      "noteTooLong": "The note can be at most 200 characters.",
+      "pending": "Your previous report is under review.",
+      "offline": "An internet connection is needed to send a report.",
+      "unknown": "Unable to send the report. Please try again."
+    }
+  },
+  "blocked": {
+    "description": "Blocked users cannot view your profile, send requests or find you.",
+    "unblock": "Unblock",
+    "unblockTitle": "Unblock {{name}}?",
+    "unblockMessage": "{{name}} will be able to view your profile, send requests and find you. Unblocking does not restore the previous friendship.",
+    "emptyTitle": "No one blocked",
+    "emptyBody": "People you block will appear here.",
+    "offlineBody": "Connect to the internet to load your blocked list the first time.",
+    "toast": "Unblocked {{name}}"
+  },
+  "account": {
+    "offline": "No connection. A network connection is required for this action.",
+    "alert": {
+      "offline": "Unable to connect. Please check your network and try again.",
+      "unknown": "Unable to complete this action. Please try again later.",
+      "tooMany": "Too many attempts.",
+      "tooManyWait_one": "Please try again in {{count}} second.",
+      "tooManyWait_other": "Please try again in {{count}} seconds.",
+      "lockedUntil": "You can try again {{time}}.",
+      "tooManyLater": "Please try again in a few minutes.",
+      "passwordNotSet": "This account signs in with Google and has no password, so this action is not available.",
+      "notDeletable": "This account cannot be deleted right now. If you just requested deletion on another device, please reopen the app to see your account status."
+    },
+    "error": {
+      "required": "This field is required.",
+      "weakPassword": "Password is not strong enough. Meet all the conditions below.",
+      "passwordMismatch": "Passwords do not match. Please re-enter.",
+      "samePassword": "The new password must differ from the current one.",
+      "invalidEmail": "Invalid email format. Please check again.",
+      "emailTooLong": "Email must be at most 150 characters",
+      "sameEmail": "The new email must differ from the current one.",
+      "reauthExpired": "The verification session has expired. Please enter your current password again.",
+      "wrongPassword": "Incorrect password. Please try again.",
+      "emailTaken": "This email is already in use. Please use another email.",
+      "confirmWord": "Incorrect. Please type DELETE to confirm.",
+      "wrongOtp": "Incorrect or expired code. Please check and try again.",
+      "otpExpired": "The code has expired. Please request a new code."
+    },
+    "toast": {
+      "passwordChanged": "Password updated"
+    },
+    "password": {
+      "intro": "Enter your current password to continue.",
+      "currentLabel": "Current password",
+      "currentPlaceholder": "Enter current password",
+      "forgot": "Forgot current password?",
+      "verify": "Confirm",
+      "verified": "Current password confirmed",
+      "newLabel": "New password",
+      "newPlaceholder": "Enter new password",
+      "confirmLabel": "Confirm new password",
+      "confirmPlaceholder": "Re-enter new password",
+      "submit": "Update password"
+    },
+    "email": {
+      "current": "Current email",
+      "newLabel": "New email",
+      "newPlaceholder": "you@email.com",
+      "note": "A verification email is sent to the new address. You keep signing in with your current email until the new email is verified.",
+      "submit": "Send verification email",
+      "pending": "Waiting for verification of {{email}}",
+      "pendingBody": "You keep signing in with your current email until the new email is verified.",
+      "resend": "Resend email",
+      "resendIn_one": "Resend in {{count}} second",
+      "resendIn_other": "Resend in {{count}} seconds",
+      "cancelChange": "Cancel change",
+      "sentTitle": "Check your email",
+      "sentBody": "A verification link was sent to ",
+      "sentBodyEnd": ". Open the email and tap the link to finish.",
+      "sentBack": "Back to settings",
+      "sentNote": "You keep signing in with your current email until the new email is verified.",
+      "passwordLabel": "Current password",
+      "passwordPlaceholder": "Enter password"
+    },
+    "delete": {
+      "title": "Delete account permanently?",
+      "intro": "When the account is deleted, the following data is lost and cannot be recovered:",
+      "loss": {
+        "progress": "All learning progress and test results",
+        "starsStreak": "{{stars}} stars and a {{streak}}-day streak",
+        "badges": "Earned badges",
+        "friends_one": "{{count}} friend and friend requests",
+        "friends_other": "{{count}} friends and friend requests"
+      },
+      "retention_one": "The account is signed out on all devices immediately and permanently deleted within {{count}} day. It cannot be restored after you confirm.",
+      "retention_other": "The account is signed out on all devices immediately and permanently deleted within {{count}} days. It cannot be restored after you confirm.",
+      "retentionUnknown": "The account is signed out on all devices immediately and permanently deleted after the retention period. It cannot be restored after you confirm.",
+      "continue": "Continue deleting account",
+      "keep": "Keep account",
+      "outbox": {
+        "title": "Unsynced learning results",
+        "syncFirst": "Sync first",
+        "anyway": "Delete anyway"
+      },
+      "confirmBody": "Enter your password to confirm deleting the account. This cannot be undone.",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Delete account permanently",
+      "confirmBodyGoogle": "This account signs in with Google and has no password. Type DELETE to confirm deleting the account. This cannot be undone.",
+      "wordLabel": "Confirmation",
+      "wordPlaceholder": "Type DELETE",
+      "otpBody": "A verification code was sent to your email. Enter it to delete the account.",
+      "otpLabel": "Verification code",
+      "otpPlaceholder": "Enter the 6-digit code",
+      "resend": "Resend code",
+      "resendIn_one": "Resend code in {{count}} second",
+      "resendIn_other": "Resend code in {{count}} seconds"
+    },
+    "deleted": {
+      "notice": "The account has been deleted. Data will be permanently removed on {{date}}."
+    }
+  },
+  "writing": {
+    "wordRange": "{{min}}–{{max}} words",
+    "assistant": {
+      "speaker": "PELA Bunny",
+      "idle": "Would you like PELA Bunny to create a new prompt about {{topic}}?",
+      "noTopic": "Please choose a topic so PELA Bunny can create a new prompt.",
+      "generating": "PELA Bunny is writing a prompt for you…",
+      "error": "The prompt could not be created. Please try again.",
+      "offline": "Please connect to the internet so PELA Bunny can create a new prompt.",
+      "create": "Create prompt",
+      "retry": "Try again",
+      "noPrompt": "A prompt for {{topic}} at your level could not be created yet. Please try again later or choose another topic."
+    },
+    "source": {
+      "ai": "AI",
+      "freeform": "Freeform"
+    },
+    "taskType": {
+      "email": "Email",
+      "paragraph": "Paragraph",
+      "essay": "Essay"
+    },
+    "status": {
+      "pending": "Grading",
+      "retryQueued": "Waiting to retry",
+      "failed": "Not graded"
+    },
+    "hub": {
+      "topicTag": "{{name}} · {{done}}/{{total}}",
+      "topicA11y": "{{name}}, {{done}} of {{total}} prompts done",
+      "topicA11yPreferred": "{{name}}, matches your interests, {{done}} of {{total}} prompts done",
+      "quota": "{{left}}/{{limit}} gradings left today",
+      "quotaLeft": "{{left}} gradings left today",
+      "offline": "No network connection. You can still open your drafts; please connect to get prompts and submit.",
+      "offlineBody": "Please connect to the internet to see suggested prompts. Saved drafts are still available.",
+      "levelRequired": "Please complete the placement test to practise writing.",
+      "drafts": "Drafts",
+      "draftMeta_one": "{{count}} word · Saved {{date}}",
+      "draftMeta_other": "{{count}} words · Saved {{date}}",
+      "quotaHeld": "Waiting for grading",
+      "freeformTitle": "Free writing",
+      "suggested": "Suggested prompts",
+      "noPrompts": "This topic has no suggested prompts yet. Please choose another topic or write freely.",
+      "noTopics": "There are no topics to suggest prompts for yet. Please write freely.",
+      "done": "Done",
+      "submittedOn": "Submitted {{date}}",
+      "freeform": "Free writing",
+      "stale": "Could not refresh. Showing previously loaded data.",
+      "toast": {
+        "draftNotSaved": "The draft could not be saved."
+      },
+      "tabs": {
+        "prompts": "Prompts",
+        "submitted": "Submitted"
+      },
+      "discardOne": "Discard draft: {{title}}",
+      "discardAll": "Delete all drafts ({{count}})",
+      "discardAllTitle_one": "Delete {{count}} draft?",
+      "discardAllTitle_other": "Delete {{count}} drafts?",
+      "discardAllConfirm": "Delete all",
+      "discardToast": {
+        "discarded": "Draft discarded.",
+        "discardedAll_one": "Deleted {{count}} draft.",
+        "discardedAll_other": "Deleted {{count}} drafts.",
+        "discardFailed": "Could not delete the drafts. Please try again."
+      }
+    },
+    "compose": {
+      "saveDraft": "Save draft",
+      "submit": "Submit",
+      "backToHub": "Back to Writing",
+      "missing": "This draft is no longer on this device.",
+      "promptLabel": "Prompt",
+      "freeformLabel": "Free writing",
+      "freeformBody": "Write about any topic you like in English.",
+      "fallback": "AI could not create a new prompt, so PELA picked an existing prompt on the same topic.",
+      "offline": "Please connect to the internet to submit. Your work is still saved as a draft on this device.",
+      "placeholder": "Write your answer here",
+      "inputLabel": "Your writing",
+      "titleLabel": "Title (optional)",
+      "titlePlaceholder": "Give your text a title",
+      "counter_one": "{{count}}/{{max}} words",
+      "counter_other": "{{count}}/{{max}} words",
+      "tooShort_one": "{{count}} more word needed (minimum {{min}}).",
+      "tooShort_other": "{{count}} more words needed (minimum {{min}}).",
+      "tooLong": "Your text is longer than {{max}} words. Please shorten it.",
+      "toast": {
+        "saved": "Draft saved.",
+        "saveFailed": "Could not save the draft. Please try again.",
+        "discarded": "Draft discarded.",
+        "discardFailed": "Could not discard the draft. Please try again.",
+        "savedAsNew": "Your writing was saved as a new draft."
+      },
+      "error": {
+        "submissionNotFound": "This piece of writing is no longer available. Please check your submitted list.",
+        "offline": "Please connect to the internet to submit.",
+        "network": "Could not connect. Your work is saved as a draft; please try again.",
+        "unknown": "Could not submit. Your work is saved as a draft; please try again in a few minutes.",
+        "levelRequired": "Please complete the placement test before submitting.",
+        "wordCount_one": "Your text has {{count}} word; the prompt requires {{min}}–{{max}} words.",
+        "wordCount_other": "Your text has {{count}} words; the prompt requires {{min}}–{{max}} words.",
+        "wordCountPlain": "The word count does not match the prompt.",
+        "promptNotFound": "This prompt is no longer available. Your work is saved as a draft; please choose another prompt.",
+        "conflict": "Could not submit this text. Please try again.",
+        "draftDeleted": "This draft was deleted on another device, so it could not be submitted."
+      },
+      "discard": "Discard draft",
+      "discardTitle": "Discard this draft?",
+      "discardMessage": "What you have written will be deleted and cannot be restored.",
+      "discardHeldNote": "This essay is waiting for a grading slot and will no longer be graded.",
+      "saveAsNew": "Save as a new draft",
+      "backToDrafts": "Back to drafts",
+      "leaveDeletedTitle": "Discard this writing?",
+      "leaveDeletedMessage": "This writing is not saved. Choose \"Save as a new draft\" to keep it.",
+      "leaveDeletedConfirm": "Discard"
+    },
+    "limit": {
+      "title": "No gradings left today",
+      "body": "You have used all {{limit}} AI gradings for today.",
+      "bodyNoLimit": "You have used all AI gradings for today.",
+      "saved": "Your work has been saved as a draft",
+      "resetsAt": "You can submit again from {{at}}.",
+      "resetsLater": "You can submit again when new gradings are available."
+    },
+    "grading": {
+      "notFound": "This piece of writing could not be found. Please check your submitted list.",
+      "title": "PELA is grading your writing",
+      "body": "This usually takes about a minute. You can see the result under Submitted.",
+      "later": "Later, write something else",
+      "check": "Check again",
+      "retryTitle": "Waiting to be graded again",
+      "retryBody": "The grading service is busy. Your writing is saved and will be graded again later.",
+      "retryBodyAt": "The grading service is busy. Your writing is saved and will be graded again at {{at}}.",
+      "failedTitle": "This writing could not be graded",
+      "failedBody": "Grading failed after several attempts. Today’s grading quota was not used; you can submit another text.",
+      "failedBodyDraft": "Grading failed after several attempts. Today’s grading quota was not used. Your text has been saved as a draft so you can submit it again.",
+      "slowTitle": "Grading is taking longer than usual",
+      "slowBody": "Your writing is still being graded. Please check again in a few minutes.",
+      "offlineBody": "Please connect to the internet to check the grading status."
+    },
+    "band": {
+      "needsWork": "Needs work",
+      "fair": "Fair",
+      "good": "Good"
+    },
+    "criteria": {
+      "task_achievement": "Task achievement",
+      "coherence": "Coherence",
+      "vocabulary": "Vocabulary",
+      "grammar": "Grammar"
+    },
+    "category": {
+      "grammar": "Grammar",
+      "spelling": "Spelling",
+      "word_choice": "Word choice",
+      "repetition": "Repetition",
+      "punctuation": "Punctuation",
+      "style": "Style"
+    },
+    "reason": {
+      "misspelled": "You misspelled: \"{{form}}\"",
+      "misused": "You misused: \"{{form}}\"",
+      "wrong_form": "Wrong word form: \"{{form}}\"",
+      "better_alternative": "Instead of \"{{form}}\""
+    },
+    "vocabStatus": {
+      "added": "Added to review",
+      "auto_added": "Added to review automatically",
+      "dismissed": "Skipped"
+    },
+    "result": {
+      "another": "Write another",
+      "offlineBody": "Please connect to the internet to see the grading result.",
+      "stars_one": "{{count}} star",
+      "stars_other": "{{count}} stars",
+      "starsA11y_one": "{{count}} out of 5 stars",
+      "starsA11y_other": "{{count}} out of 5 stars",
+      "criteria": "Criterion scores",
+      "yourText": "Your writing",
+      "issues": "Issues to fix",
+      "rewrites": "Rewritten sentences",
+      "comment": "Comment",
+      "vocab": "Words worth learning",
+      "suggestionOnly": "Suggestion, no score deduction",
+      "remove": "(remove this part)",
+      "add": "Add to review",
+      "dismiss": "Skip",
+      "toast": {
+        "added": "Word added to your review list.",
+        "autoAdded": "This word was added to review automatically.",
+        "dismissed": "Word skipped.",
+        "conflictAdded": "This word was already added to review.",
+        "conflictDismissed": "This word was already skipped.",
+        "notFound": "This suggestion is no longer available.",
+        "offline": "Please connect to the internet to do this.",
+        "failed": "Could not complete this. Please try again."
+      },
+      "backToHub": "Back to Writing"
+    },
+    "history": {
+      "trendTitle": "Score trend",
+      "trendHint_one": "Last {{count}} graded essay, oldest to newest",
+      "trendHint_other": "Last {{count}} graded essays, oldest to newest",
+      "trendEmpty": "No essays have been graded yet.",
+      "trendA11y_one": "Score of the last {{count}} graded essay: {{scores}}",
+      "trendA11y_other": "Scores of the last {{count}} graded essays, oldest to newest: {{scores}}",
+      "issuesTitle": "Common mistakes",
+      "issuesEmpty": "No mistakes recorded yet.",
+      "issueCount_one": "{{count}} time",
+      "issueCount_other": "{{count}} times",
+      "listTitle": "Submitted essays",
+      "loadMoreFailed": "Could not load more. Please try again.",
+      "emptyTitle": "No submissions yet",
+      "emptyBody": "Essays you submit will appear here with their scores and feedback.",
+      "offlineBody": "Connect to the internet to see your writing history.",
+      "average_one": "Average of {{count}} graded text",
+      "average_other": "Average of {{count}} graded texts",
+      "toPrompts": "See prompts"
+    }
+  },
+  "listening": {
+    "emptyBody": "Listening practice for your level is coming soon. Please check back later.",
+    "topics": {
+      "emptyTitle": "No listening practice for your level yet",
+      "title": "Listening",
+      "subtitle": "Choose a topic to hear a short dialogue.",
+      "count_one": "{{count}} clip",
+      "count_other": "{{count}} clips",
+      "countProgress_one": "{{count}} clip · {{done}}/{{count}} heard",
+      "countProgress_other": "{{count}} clips · {{done}}/{{count}} heard",
+      "offlineBody": "Please connect to the internet to load the listening topics for the first time."
+    },
+    "clips": {
+      "emptyTitle": "This topic has no listening practice yet",
+      "subtitle": "Choose a clip to begin.",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "offlineBody": "Please connect to the internet to load the clips for the first time."
+    },
+    "session": {
+      "eyebrow": "Listening · {{topic}}",
+      "heading": {
+        "choose_heard": "Listen and choose the right phrase",
+        "fill_blank": "Listen and fill in the missing word",
+        "dialogue_question": "Listen to the dialogue and answer"
+      },
+      "replaysLeft_one": "{{count}} replay left",
+      "replaysLeft_other": "{{count}} replays left",
+      "noReplays": "No replays left for this question",
+      "audioError": "The audio could not be played. Please press play again.",
+      "check": "Check",
+      "next": "Continue",
+      "finish": "Finish",
+      "correct": "Correct! Great job!",
+      "correctShort": "Correct!",
+      "wrong": "It's okay, mistakes help you learn.",
+      "answerIs": "Correct answer:",
+      "explanation": "Explanation:",
+      "sheetExpand": "Show the explanation",
+      "sheetCollapse": "Hide the explanation",
+      "exit": "Leave the clip",
+      "exitTitle": "Leave this clip?",
+      "exitMessage": "Your answers in this clip are not saved. Please confirm if you want to leave.",
+      "exitCancel": "Stay",
+      "exitConfirm": "Leave",
+      "audioNotReadyTitle": "This clip is not ready",
+      "audioNotReadyBody": "The audio for this clip is still being prepared. Please choose another clip or come back later.",
+      "pickAnother": "Choose another clip",
+      "offlineBody": "Please connect to the internet to load this clip for the first time.",
+      "transcriptShow": "Show the dialogue",
+      "transcriptHide": "Hide the dialogue",
+      "dialogueLabel_one": "{{names}} · {{count}} turn",
+      "dialogueLabel_other": "{{names}} · {{count}} turns"
+    },
+    "result": {
+      "another": "Another clip",
+      "backToTopics": "Back to topics",
+      "correctLabel": "correct answers",
+      "scoreA11y": "{{correct}} of {{total}} correct",
+      "starsA11y_one": "{{count}} star",
+      "starsA11y_other": "{{count}} stars",
+      "starsAdded_one": "{{count}} star added",
+      "starsAdded_other": "{{count}} stars added",
+      "noNewStars": "No new stars compared with your best result",
+      "previousBest_one": "Previous best: {{count}} star",
+      "previousBest_other": "Previous best: {{count}} stars",
+      "pendingChip": "Waiting to sync",
+      "pendingBody": "The correct count above is provisional. Stars will appear once the clip is sent to the server.",
+      "pendingBodyNoScore": "The clip is saved. Stars will appear once it is sent to the server.",
+      "retrySync": "Try sending again",
+      "syncFailed": "The clip could not be sent. Please try again in a few minutes.",
+      "syncOffline": "There is no connection. Please try again when you are online.",
+      "questionsTitle": "Results by question",
+      "right": "Correct",
+      "notRight": "Not quite",
+      "questionLine": "Question {{index}}: you chose {{chosen}}, answer {{correct}}",
+      "transcriptTitle": "Transcript",
+      "showTranslation": "Show Vietnamese translation",
+      "hideTranslation": "Hide translation"
+    }
+  },
+  "practiceHub": {
+    "title": "Practice",
+    "subtitle": "Choose how to practise today.",
+    "offlineBody": "Connect to the internet to load today’s challenge.",
+    "challenge": {
+      "title": {
+        "daily": "Today’s challenge",
+        "weekly": "Weekly challenge"
+      },
+      "new": "New",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "maxStars_one": "Up to {{count}} star",
+      "maxStars_other": "Up to {{count}} stars",
+      "inProgress_one": "In progress · Up to {{count}} star",
+      "inProgress_other": "In progress · Up to {{count}} stars",
+      "done": "Completed · {{earned}}/{{max}} stars",
+      "due_one": "{{count}} card due for review",
+      "due_other": "{{count}} cards due for review",
+      "weeklyOpens": "Weekly challenge opens on {{date}}",
+      "pending": "Finished · Waiting to sync"
+    },
+    "listening": {
+      "title": "Listening",
+      "subtitle": "Short conversations by topic"
+    },
+    "writing": {
+      "title": "Writing",
+      "subtitle": "Write short sentences with grammar feedback"
+    }
+  },
+  "challenge": {
+    "exit": "Leave challenge",
+    "exitTitle": "Leave the challenge?",
+    "exitMessage": "Your answers are kept until the end of today.",
+    "exitCancel": "Keep going",
+    "exitConfirm": "Leave",
+    "next": "Continue",
+    "eyebrow": {
+      "daily": "Today’s challenge · Question {{n}}/{{total}}",
+      "weekly": "Weekly challenge · Question {{n}}/{{total}}"
+    },
+    "mcqTitle": {
+      "toWord": "Which word has this meaning?",
+      "generic": "Choose the correct answer"
+    },
+    "noDue": "No cards are due for review today.",
+    "feedback": {
+      "correct": "Correct. Well done.",
+      "wrong": "Not quite. This card will come back for review.",
+      "correctShort": "Correct",
+      "wrongShort": "Not quite",
+      "example": "Example: {{sentence}}"
+    },
+    "submitFailed": "Could not submit. Your answers are kept, please try again.",
+    "expired": "This challenge session has expired and cannot be submitted. Please start a new one.",
+    "incomplete": "This challenge is incomplete, so it was not counted. Please answer every question and submit again.",
+    "dayPassed": "This challenge session belongs to a previous day and cannot be submitted. Please start today's session.",
+    "expiredAction": "Start again",
+    "done": {
+      "back": "Back to Practice"
+    },
+    "openError": {
+      "noContent": {
+        "title": "No content yet",
+        "body": "Challenges for your level are being prepared."
+      },
+      "onboarding": {
+        "title": "Setup not finished",
+        "body": "Please finish the survey and placement test before taking a challenge."
+      },
+      "weeklyToday": {
+        "title": "It is weekly challenge day",
+        "body": "The weekly challenge replaces today’s challenge.",
+        "action": "Take the weekly challenge"
+      },
+      "weeklyNotToday": {
+        "title": "The weekly challenge is not open yet",
+        "body": "You can take today’s challenge meanwhile.",
+        "action": "Take today’s challenge"
+      }
+    },
+    "result": {
+      "title": {
+        "daily": "Challenge complete",
+        "weekly": "Weekly challenge complete"
+      },
+      "streakLabel": "Day streak",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "streakNote": "Your streak counts for today.",
+      "correct": "Correct",
+      "correctProvisional": "Correct (provisional)",
+      "stars": "Stars earned",
+      "starsPending": "Stars pending sync",
+      "review_one": "Word to review",
+      "review_other": "{{count}} words to review",
+      "queuedOffline": "Saved on this device. It will be sent when you are online.",
+      "queuedOnline": "Could not send yet. It is saved on this device.",
+      "send": "Send again"
+    },
+    "submitting": "Submitting…",
+    "notFound": "This challenge session could not be found, so it cannot be submitted. Please start a new session."
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "scope": {
+      "friends": "Friends",
+      "global": "Global"
+    },
+    "period": {
+      "weekly": "This week",
+      "all_time": "All time"
+    },
+    "starsCaption": {
+      "weekly": "Stars earned this week"
+    },
+    "noFriends": "Add friends to compare stars together.",
+    "invite": "Invite friends",
+    "empty": "No ranking data for this period yet.",
+    "offlineBody": "Connect to the internet to load the leaderboard."
+  },
+  "settings": {
+    "title": "Settings",
+    "group": {
+      "profile": "Profile",
+      "level": "Level",
+      "notifications": "Notifications",
+      "privacy": "Privacy",
+      "support": "Support",
+      "sync": "Data"
+    },
+    "row": {
+      "editProfile": "Edit profile",
+      "changePassword": "Change password",
+      "changeEmail": "Change email",
+      "changeLevel": "Change level",
+      "notifications": "Notifications",
+      "inbox": "Notification inbox",
+      "blocked": "Blocked users",
+      "rateApp": "Rate PELA",
+      "reportProblem": "Report a problem",
+      "help": "Help",
+      "about": "About",
+      "deleteAccount": "Delete account",
+      "logout": "Log out",
+      "sync": "Sync data"
+    },
+    "value": {
+      "on": "On",
+      "off": "Off"
+    },
+    "version": "PELA {{version}}",
+    "about": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "support": "Contact support",
+      "empty": "There is no about content yet."
+    },
+    "help": {
+      "empty": "There are no frequently asked questions yet."
+    },
+    "offlineBody": "Please connect to the internet to view this content.",
+    "notifications": {
+      "master": {
+        "title": "Turn on all notifications",
+        "body": "Choose each type below"
+      },
+      "group": {
+        "learning": "Learning",
+        "social": "Social"
+      },
+      "toggle": {
+        "dailyReminder": "Daily study reminder",
+        "streakAtRisk": "Streak about to end",
+        "newContent": "New lessons and topics",
+        "friendRequest": "Friend requests",
+        "friendOvertake": "Friend overtakes you",
+        "writingFeedback": "Writing feedback"
+      },
+      "remindTime": "Reminder time",
+      "openSystem": "Open system settings",
+      "saveFailed": "Could not save the change. Please check your connection and try again.",
+      "picker": {
+        "title": "Reminder time",
+        "hour": "Hour",
+        "minute": "Minute"
+      },
+      "desc": {
+        "dailyReminder": "Remind me if I have not studied today",
+        "streakAtRisk": "A few hours before midnight if I have not studied",
+        "newContent": "When your roadmap unlocks more content",
+        "friendOvertake": "When a friend passes you on the leaderboard",
+        "writingFeedback": "Writing results and processed reports"
+      },
+      "remindTimeValue": "Reminder at {{time}}",
+      "systemHint": "You can turn push notifications off completely in your phone settings."
+    },
+    "inbox": {
+      "markAll": "Mark all read",
+      "loadMore": "Load more",
+      "unread": "Unread",
+      "someone": "A friend",
+      "emptyTitle": "No notifications yet",
+      "emptyBody": "Notifications about friends, writing and new lessons will show up here.",
+      "actionFailed": "Could not complete that. Please check your connection and try again.",
+      "type": {
+        "friend_request": "{{name}} sent you a friend request",
+        "friend_accepted": "{{name}} accepted your friend request",
+        "friend_overtake": "{{name}} passed you on the leaderboard",
+        "writing_graded": "Your writing has been graded",
+        "badge_earned": "You earned a new badge",
+        "new_content": "New topic lessons at level {{level}}",
+        "new_content_nolevel": "New topic lessons",
+        "level_completed": "You completed level {{level}}",
+        "level_completed_nolevel": "You completed a level",
+        "generic": "You have a new notification"
+      }
+    },
+    "rating": {
+      "title": "Do you like PELA?",
+      "hint": "Tap to choose a rating",
+      "starLabel": "{{value}} of {{max}} stars",
+      "label": {
+        "1": "Not good",
+        "2": "Fair",
+        "3": "Okay",
+        "4": "Good",
+        "5": "Excellent"
+      },
+      "commentLabel": "Feedback",
+      "commentPlaceholder": "What should PELA improve? (optional)",
+      "submit": "Send rating",
+      "later": "Maybe later",
+      "failed": "Could not send your rating. Please try again.",
+      "offline": "A connection is needed to send your rating. Please connect and try again.",
+      "sentTitle": "Thank you for your rating",
+      "sentBody": "Your feedback helps PELA get better every day."
+    },
+    "report": {
+      "title": "Report a problem",
+      "subtitle": "Tell PELA what went wrong. The app version and device are attached automatically.",
+      "categoryLabel": "Report type",
+      "category": {
+        "bug": "App problem",
+        "wrong_content": "Wrong question or answer",
+        "suggestion": "Suggestion",
+        "other": "Other"
+      },
+      "messageLabel": "Report details",
+      "messagePlaceholder": "Describe the problem you ran into",
+      "submit": "Send report",
+      "offline": "You are offline. The report will be saved and sent when you are connected.",
+      "failed": "Could not send the report. Please try again.",
+      "sentTitle": "Report sent",
+      "sentBody": "Thank you. The PELA team will review your report.",
+      "queuedTitle": "Report saved",
+      "queuedBody": "The report will be sent automatically when the device is online."
+    },
+    "sync": {
+      "syncing": "Syncing",
+      "offline": "No connection",
+      "never": "Not synced yet",
+      "failed": "Could not sync",
+      "at": "At {{time}}",
+      "hint": "Tap to sync now"
+    }
+  },
+  "streak": {
+    "offlineBody": "A connection is needed to see your streak. Please connect and try again.",
+    "week": "This week",
+    "weekdays": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "consecutive": "days in a row",
+    "pendingLabel": "Streak waiting to be restored",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "record_one": "Record: {{count}} day",
+    "record_other": "Record: {{count}} days",
+    "rule": "Complete at least one learning session every day before midnight your time to keep your streak.",
+    "dayState": {
+      "done": "studied",
+      "today": "today",
+      "pending": "today, not studied yet",
+      "missed": "missed",
+      "restored": "restored",
+      "future": "upcoming"
+    },
+    "bubble": {
+      "restorable": "You missed yesterday. Do you want to restore your streak?",
+      "restoreExhausted": "You missed yesterday, but you have used all restores this month.",
+      "lost": "Your streak has ended. Start a new one today.",
+      "none": "Complete a learning session today to start a streak.",
+      "restored": "Your streak is restored. Study today to make it grow.",
+      "restorableCount_one": "You missed yesterday. Do you want to restore your {{count}}-day streak?",
+      "restorableCount_other": "You missed yesterday. Do you want to restore your {{count}}-day streak?"
+    },
+    "cta": {
+      "start": "Start a new streak",
+      "learn": "Study now"
+    },
+    "restore": {
+      "cardTitle": "Restores this month",
+      "cardSub": "{{left}}/{{total}} left · resets on {{date}}",
+      "cardSubNone": "All {{total}} used · resets on {{date}}",
+      "deadline": "Restore before 23:59 today",
+      "exhaustedHint": "You can start your streak again from 0",
+      "action": "Restore streak",
+      "decline": "Start over from 0",
+      "error": {
+        "offline": "A connection is needed to restore your streak. Please connect and try again.",
+        "unavailable": "This streak can no longer be restored.",
+        "limit": "You have used all restores this month.",
+        "failed": "Could not restore the streak. Please try again."
+      }
+    },
+    "ruleTitle": "How to keep your streak",
+    "pendingDays": "day streak waiting to be restored"
+  },
+  "pendingData": {
+    "kind": {
+      "lesson_one": "{{count}} lesson",
+      "lesson_other": "{{count}} lessons",
+      "listening_one": "{{count}} listening exercise",
+      "listening_other": "{{count}} listening exercises",
+      "challenge_one": "{{count}} challenge",
+      "challenge_other": "{{count}} challenges",
+      "report_one": "{{count}} report",
+      "report_other": "{{count}} reports"
+    },
+    "logout": {
+      "generic": "Some data has not been synced. If you log out now, this data will be lost.",
+      "listed": "Some data has not been synced: {{list}}. If you log out now, this data will be lost."
+    },
+    "delete": {
+      "generic": "Some data has not been synced. If you delete your account now, this data will be lost.",
+      "listed": "Some data has not been synced: {{list}}. If you delete your account now, this data will be lost."
+    }
+  },
+  "sync": {
+    "rejected": {
+      "expired_one": "{{count}} offline session was submitted too late and was not counted. Please do it again.",
+      "expired_other": "{{count}} offline sessions were submitted too late and were not counted. Please do them again.",
+      "invalid_one": "{{count}} offline session was not accepted by the server and was not counted. Please do it again.",
+      "invalid_other": "{{count}} offline sessions were not accepted by the server and were not counted. Please do them again.",
+      "report_one": "{{count}} problem report could not be sent because the server rejected it. Please send it again if the problem persists.",
+      "report_other": "{{count}} problem reports could not be sent because the server rejected them. Please send them again if the problem persists.",
+      "draftCopy_one": "{{count}} Writing draft was updated from the server. The earlier content on this device was kept as a separate draft. Please open your drafts list to review it.",
+      "draftCopy_other": "{{count}} Writing drafts were updated from the server. The earlier content on this device was kept as separate drafts. Please open your drafts list to review them.",
+      "draftHeld_one": "{{count}} Writing draft could not be saved to the server. It is still on this device. Please open it and save it again later.",
+      "draftHeld_other": "{{count}} Writing drafts could not be saved to the server. They are still on this device. Please open them and save them again later."
+    }
   }
 }

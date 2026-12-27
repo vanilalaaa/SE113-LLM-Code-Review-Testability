@@ -1,0 +1,182 @@
+erDiagram
+    USERS {
+        uuid user_id PK
+        varchar full_name
+        varchar username
+        varchar email
+        varchar avatar_url
+        varchar role
+        varchar status
+        timestamptz full_name_changed_at
+        timestamptz username_changed_at
+        timestamptz deletion_requested_at
+        varchar native_language
+        varchar cefr_level
+        varchar timezone
+        int failed_login_count
+        timestamptz failed_login_window_started_at
+        timestamptz locked_until
+        timestamptz suspended_until
+        varchar suspend_reason
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    USER_DEVICE {
+        varchar device_id PK
+        uuid user_id FK
+        varchar platform
+        varchar push_token
+        timestamptz last_seen_at
+    }
+    NOTIFICATION_PREFERENCE {
+        uuid user_id PK,FK
+        boolean master_enabled
+        boolean daily_reminder
+        time remind_time
+        boolean streak_at_risk
+        boolean new_content
+        boolean friend_request
+        boolean friend_overtake
+        boolean writing_feedback
+        timestamptz updated_at
+    }
+    NOTIFICATION {
+        uuid notification_id PK
+        uuid user_id FK
+        varchar type
+        jsonb payload
+        varchar dedupe_key
+        timestamptz read_at
+        timestamptz created_at
+    }
+    APP_RATING {
+        uuid rating_id PK
+        uuid user_id FK
+        int stars
+        varchar comment
+        varchar app_version
+        timestamptz created_at
+    }
+    APP_REPORT {
+        uuid report_id PK
+        uuid user_id FK
+        varchar category
+        varchar message
+        varchar source
+        jsonb context
+        uuid question_id FK
+        uuid clip_id FK
+        varchar screenshot_path
+        varchar status
+        varchar resolution_note
+        uuid resolved_by FK
+        timestamptz resolved_at
+        timestamptz created_at
+    }
+    SYNC_LOG {
+        uuid sync_id PK
+        uuid user_id FK
+        varchar device_id
+        timestamptz sync_started_at
+        timestamptz sync_completed_at
+        int records_received
+        int records_synced
+        boolean has_more
+        jsonb streak_exclusions
+        varchar status
+    }
+    SYNC_CONFLICT {
+        uuid conflict_id PK
+        uuid user_id FK
+        uuid sync_id FK
+        varchar entity_type
+        uuid entity_id
+        jsonb losing_payload
+        timestamptz resolved_at
+        timestamptz expires_at
+    }
+    ADMIN_ACTION_LOG {
+        uuid log_id PK
+        uuid admin_id FK
+        varchar action_type
+        varchar target_entity
+        varchar target_id
+        jsonb detail
+        timestamptz acted_at
+    }
+    SYSTEM_SETTING {
+        varchar setting_key PK
+        jsonb value
+        text description
+        uuid updated_by FK
+        timestamptz updated_at
+    }
+    PROMPT_TEMPLATE {
+        uuid template_id PK
+        varchar name
+        int version
+        text system_text
+        text body
+        jsonb response_schema
+        numeric temperature
+        varchar thinking_level
+        text note
+        boolean is_active
+        uuid created_by FK
+        timestamptz created_at
+    }
+    REAUTH_TOKEN {
+        text token_hash PK
+        uuid user_id FK
+        text purpose
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz created_at
+    }
+    REAUTH_OTP {
+        uuid user_id PK,FK
+        text purpose PK
+        text code_hash
+        int attempts
+        timestamptz sent_at
+        timestamptz expires_at
+    }
+    AUTH_BAN_SYNC {
+        uuid user_id PK,FK
+        text action
+        timestamptz banned_until
+        int attempts
+        timestamptz next_attempt_at
+        timestamptz created_at
+    }
+    REMINDER_SENT {
+        uuid user_id PK,FK
+        varchar type PK
+        date last_local_date
+    }
+    APP_REPORT_SCREENSHOT_UPLOAD {
+        varchar path PK
+        timestamptz signed_at
+    }
+    SYNC_TOMBSTONE {
+        varchar entity
+        varchar entity_id
+        uuid user_id
+        timestamptz deleted_at
+    }
+    USERS ||--o{ USER_DEVICE : "user_id"
+    USERS ||--o| NOTIFICATION_PREFERENCE : "user_id"
+    USERS ||--o{ NOTIFICATION : "user_id"
+    USERS ||--o{ APP_RATING : "user_id"
+    USERS ||--o{ APP_REPORT : "user_id"
+    USERS ||--o{ APP_REPORT : "resolved_by"
+    USERS ||--o{ SYNC_LOG : "user_id"
+    USERS ||--o{ SYNC_CONFLICT : "user_id"
+    SYNC_LOG ||--o{ SYNC_CONFLICT : "sync_id"
+    USERS ||--o{ ADMIN_ACTION_LOG : "admin_id"
+    USERS ||--o{ SYSTEM_SETTING : "updated_by"
+    USERS ||--o{ PROMPT_TEMPLATE : "created_by"
+    USERS ||--o{ REAUTH_TOKEN : "user_id"
+    USERS ||--o{ REAUTH_OTP : "user_id"
+    USERS ||--o| AUTH_BAN_SYNC : "user_id"
+    USERS ||--o{ REMINDER_SENT : "user_id"

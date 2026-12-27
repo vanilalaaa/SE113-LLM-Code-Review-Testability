@@ -1,0 +1,20 @@
+{
+  "id": "P02",
+  "annotator": "vy",
+  "commit": "8374eb0",
+  "smells": [
+    {
+      "code": "CTL-4",
+      "line": 17,
+      "reason": "đã xét: hằng số static final String bất biến, không chứa trạng thái",
+      "is_smell": false
+    },
+    {
+      "code": "OBS-1",
+      "line": 27,
+      "reason": "đã xét: method void requireUsable ném exception hoặc gọi port ReleaseExpiredSuspensionUseCase đã được inject nên test mock/verify được",
+      "is_smell": false
+    }
+  ],
+  "note": "Tất cả phụ thuộc (SettingsPort, ReleaseExpiredSuspensionUseCase) đều được inject qua constructor, thời gian Instant now truyền qua tham số. Method requireUsable dài 11 dòng, 3 nhánh. Không có testability smell."
+}

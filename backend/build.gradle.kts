@@ -28,6 +28,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.flywaydb:flyway-core")
     implementation("org.flywaydb:flyway-database-postgresql")
@@ -110,8 +111,8 @@ val coverageBranchMin = (findProperty("coverageBranchMin") as String? ?: "0.85")
  * Bổ sung vào danh sách này mỗi khi một lớp luật lõi mới được merge.
  */
 val coreRuleClasses = listOf(
-    "com.pela.gamification.domain.StarRating",
-    "com.pela.gamification.domain.StarRating.*",
+    "com.pela.gamification.domain.StarRatingPolicy",
+    "com.pela.gamification.domain.StarRatingPolicy.*",
     "com.pela.gamification.domain.StreakPolicy",
     "com.pela.*.domain.Sm2*",
     "com.pela.*.domain.ReviewCard*",

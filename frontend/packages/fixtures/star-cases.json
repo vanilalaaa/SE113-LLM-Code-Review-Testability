@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "rule": "BR-16, BR-17, BR-18, BR-36",
+  "notes": "Bảng quy đổi tham chiếu cho PER-8: Star rating phải khớp 100% bộ này. Không làm tròn tỉ lệ đúng — so sánh correct_count * 100 với threshold * total_count, nên 11/15 = 73,3% nằm dưới mốc 80%. BR-16: 100% → 5, >= 80 → 4, >= 60 → 3, >= 40 → 2, >= 20 → 1, còn lại 0. BR-17: như BR-16 cộng 1 sao thưởng khi đúng 100% (tối đa 6). BR-18: điểm 0-100, >= 90 → 5, >= 75 → 4, >= 60 → 3, >= 40 → 2, >= 20 → 1, còn lại 0. BR-36: làm lại chỉ cộng phần tăng so với kết quả tốt nhất.",
+  "accuracy_cases": [
+    { "id": "acc-100-of-100", "description": "Đúng hết trên 100 câu", "correct_count": 100, "total_count": 100, "expected_stars": 5 },
+    { "id": "acc-99-of-100", "description": "Biên trên của mốc 5 sao: 99% chưa phải 100%", "correct_count": 99, "total_count": 100, "expected_stars": 4 },
+    { "id": "acc-80-of-100", "description": "Biên dưới mốc 4 sao", "correct_count": 80, "total_count": 100, "expected_stars": 4 },
+    { "id": "acc-79-of-100", "description": "Ngay dưới mốc 4 sao", "correct_count": 79, "total_count": 100, "expected_stars": 3 },
+    { "id": "acc-60-of-100", "description": "Biên dưới mốc 3 sao", "correct_count": 60, "total_count": 100, "expected_stars": 3 },
+    { "id": "acc-59-of-100", "description": "Ngay dưới mốc 3 sao", "correct_count": 59, "total_count": 100, "expected_stars": 2 },
+    { "id": "acc-40-of-100", "description": "Biên dưới mốc 2 sao", "correct_count": 40, "total_count": 100, "expected_stars": 2 },
+    { "id": "acc-39-of-100", "description": "Ngay dưới mốc 2 sao", "correct_count": 39, "total_count": 100, "expected_stars": 1 },
+    { "id": "acc-20-of-100", "description": "Biên dưới mốc 1 sao", "correct_count": 20, "total_count": 100, "expected_stars": 1 },
+    { "id": "acc-19-of-100", "description": "Ngay dưới mốc 1 sao", "correct_count": 19, "total_count": 100, "expected_stars": 0 },
+    { "id": "acc-0-of-100", "description": "Sai hết", "correct_count": 0, "total_count": 100, "expected_stars": 0 },
+    { "id": "acc-15-of-15", "description": "Daily Challenge 15 câu đúng hết", "correct_count": 15, "total_count": 15, "expected_stars": 5 },
+    { "id": "acc-12-of-15", "description": "12/15 = đúng 80%, không làm tròn", "correct_count": 12, "total_count": 15, "expected_stars": 4 },
+    { "id": "acc-11-of-15", "description": "11/15 = 73,3% nằm dưới mốc 80%, không làm tròn lên", "correct_count": 11, "total_count": 15, "expected_stars": 3 },
+    { "id": "acc-9-of-15", "description": "9/15 = đúng 60%", "correct_count": 9, "total_count": 15, "expected_stars": 3 },
+    { "id": "acc-8-of-15", "description": "8/15 = 53,3% nằm dưới mốc 60%", "correct_count": 8, "total_count": 15, "expected_stars": 2 },
+    { "id": "acc-3-of-15", "description": "3/15 = đúng 20%", "correct_count": 3, "total_count": 15, "expected_stars": 1 },
+    { "id": "acc-2-of-15", "description": "2/15 = 13,3% nằm dưới mốc 20%", "correct_count": 2, "total_count": 15, "expected_stars": 0 },
+    { "id": "acc-10-of-10", "description": "Daily Challenge 10 câu đúng hết", "correct_count": 10, "total_count": 10, "expected_stars": 5 },
+    { "id": "acc-1-of-1", "description": "Bài nghe một câu, đúng", "correct_count": 1, "total_count": 1, "expected_stars": 5 },
+    { "id": "acc-0-of-1", "description": "Bài nghe một câu, sai", "correct_count": 0, "total_count": 1, "expected_stars": 0 }
+  ],
+  "weekly_cases": [
+    { "id": "wk-40-of-40", "description": "Weekly Challenge đúng hết: 5 sao cộng 1 sao thưởng", "correct_count": 40, "total_count": 40, "expected_stars": 6 },
+    { "id": "wk-39-of-40", "description": "97,5% vẫn chỉ 4 sao, không có sao thưởng", "correct_count": 39, "total_count": 40, "expected_stars": 4 },
+    { "id": "wk-32-of-40", "description": "Đúng 80%", "correct_count": 32, "total_count": 40, "expected_stars": 4 },
+    { "id": "wk-31-of-40", "description": "77,5% nằm dưới mốc 80%", "correct_count": 31, "total_count": 40, "expected_stars": 3 },
+    { "id": "wk-25-of-40", "description": "62,5%", "correct_count": 25, "total_count": 40, "expected_stars": 3 },
+    { "id": "wk-8-of-40", "description": "Đúng 20%", "correct_count": 8, "total_count": 40, "expected_stars": 1 },
+    { "id": "wk-7-of-40", "description": "17,5% nằm dưới mốc 20%", "correct_count": 7, "total_count": 40, "expected_stars": 0 },
+    { "id": "wk-25-of-25", "description": "Bộ nhỏ nhất 25 câu, đúng hết", "correct_count": 25, "total_count": 25, "expected_stars": 6 }
+  ],
+  "writing_cases": [
+    { "id": "wr-100", "description": "Điểm tối đa", "score": 100, "expected_stars": 5 },
+    { "id": "wr-90", "description": "Biên dưới mốc 5 sao", "score": 90, "expected_stars": 5 },
+    { "id": "wr-89", "description": "Ngay dưới mốc 5 sao", "score": 89, "expected_stars": 4 },
+    { "id": "wr-75", "description": "Biên dưới mốc 4 sao", "score": 75, "expected_stars": 4 },
+    { "id": "wr-74", "description": "Ngay dưới mốc 4 sao", "score": 74, "expected_stars": 3 },
+    { "id": "wr-60", "description": "Biên dưới mốc 3 sao", "score": 60, "expected_stars": 3 },
+    { "id": "wr-59", "description": "Ngay dưới mốc 3 sao", "score": 59, "expected_stars": 2 },
+    { "id": "wr-40", "description": "Biên dưới mốc 2 sao", "score": 40, "expected_stars": 2 },
+    { "id": "wr-39", "description": "Ngay dưới mốc 2 sao", "score": 39, "expected_stars": 1 },
+    { "id": "wr-20", "description": "Biên dưới mốc 1 sao", "score": 20, "expected_stars": 1 },
+    { "id": "wr-19", "description": "Ngay dưới mốc 1 sao", "score": 19, "expected_stars": 0 },
+    { "id": "wr-0", "description": "Điểm 0", "score": 0, "expected_stars": 0 }
+  ],
+  "replay_cases": [
+    { "id": "rp-improve-3-to-5", "description": "Làm lại được 5 sao sau khi tốt nhất là 3: cộng 2", "previous_best": 3, "current": 5, "expected_award": 2 },
+    { "id": "rp-equal", "description": "Làm lại ngang kết quả tốt nhất: cộng 0", "previous_best": 3, "current": 3, "expected_award": 0 },
+    { "id": "rp-worse", "description": "Làm lại kém hơn: cộng 0, không trừ", "previous_best": 5, "current": 2, "expected_award": 0 },
+    { "id": "rp-first-time", "description": "Lần đầu, chưa có kết quả tốt nhất: cộng toàn bộ", "previous_best": 0, "current": 4, "expected_award": 4 },
+    { "id": "rp-zero-zero", "description": "Chưa có gì và làm lại cũng 0 sao", "previous_best": 0, "current": 0, "expected_award": 0 },
+    { "id": "rp-improve-to-max", "description": "Từ 4 lên 5 sao: cộng 1", "previous_best": 4, "current": 5, "expected_award": 1 }
+  ]
+}

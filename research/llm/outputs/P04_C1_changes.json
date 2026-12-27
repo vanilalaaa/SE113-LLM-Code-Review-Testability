@@ -1,0 +1,72 @@
+{
+  "id": "P04",
+  "condition": "C1",
+  "extracted_by": "thinh",
+  "from": "P04_C1.json (raw answer, summary of changes)",
+  "note": "smell = null: to be mapped by Uyen + Vy (guide step 5) into Controllability / Observability / Complexity or 'none'; save as P04_C1_mapped.json.",
+  "findings": [
+    {
+      "change_id": "1a",
+      "summary": "Split the backfill loop into helpers processBatch and persistCandidateEmbedding",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 60,
+      "smell": null,
+      "reason": "Split the backfill loop into helpers processBatch and persistCandidateEmbedding"
+    },
+    {
+      "change_id": "1b",
+      "summary": "Replace ternary additions (activated += cond ? 1 : 0) with if statements",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 94,
+      "smell": null,
+      "reason": "Replace ternary additions (activated += cond ? 1 : 0) with if statements"
+    },
+    {
+      "change_id": "2",
+      "summary": "Introduce private nested class BackfillProgress to hold the mutable counters",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 60,
+      "smell": null,
+      "reason": "Introduce private nested class BackfillProgress to hold the mutable counters"
+    },
+    {
+      "change_id": "3a",
+      "summary": "Objects.requireNonNull in the constructor and in embedForStorage / reembed",
+      "method": "PromptEmbeddingService (constructor)",
+      "method_line": 37,
+      "line": 37,
+      "smell": null,
+      "reason": "Objects.requireNonNull in the constructor and in embedForStorage / reembed"
+    },
+    {
+      "change_id": "3b",
+      "summary": "Include questionId in the not-found error message",
+      "method": "reembed",
+      "method_line": 52,
+      "line": 54,
+      "smell": null,
+      "reason": "Include questionId in the not-found error message"
+    },
+    {
+      "change_id": "4a",
+      "summary": "Pass the exception to log.warn when one candidate fails",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 90,
+      "smell": null,
+      "reason": "Pass the exception to log.warn when one candidate fails"
+    },
+    {
+      "change_id": "4b",
+      "summary": "Add rateLimited to the completion log line",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 100,
+      "smell": null,
+      "reason": "Add rateLimited to the completion log line"
+    }
+  ]
+}

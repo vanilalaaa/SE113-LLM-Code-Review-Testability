@@ -1,0 +1,26 @@
+{
+  "id": "P01",
+  "annotator": "uyen",
+  "commit": "2a4aba3",
+  "smells": [
+    {
+      "code": "CTL-1",
+      "line": 27,
+      "reason": "new LoginState chỉ khởi tạo value object/record trả về trực tiếp, không phải dependency service hay repository",
+      "is_smell": false
+    },
+    {
+      "code": "CTL-1",
+      "line": 29,
+      "reason": "new LoginState chỉ khởi tạo value object/record trả về trực tiếp, không phải dependency service hay repository",
+      "is_smell": false
+    },
+    {
+      "code": "CTL-4",
+      "line": 33,
+      "reason": "LoginState.CLEAN là hằng số static bất biến, không phải trạng thái toàn cục thay đổi được",
+      "is_smell": false
+    }
+  ],
+  "note": "Không tìm thấy smell nào theo rubric; các lệnh new LoginState và truy cập LoginState.CLEAN đã được xét và loại."
+}

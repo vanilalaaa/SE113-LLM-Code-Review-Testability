@@ -1,0 +1,34 @@
+sequenceDiagram
+    actor L as Learner
+    participant App as Mobile App (UI)
+    participant LDB as Local DB (WatermelonDB + outbox)
+    participant SM as Sync Engine
+    participant API as Backend API
+    participant DB as Supabase (PostgreSQL)
+    Note over App,LDB: Device is offline
+    L->>App: Complete Daily Challenge / Lesson / Listening exercise
+    App->>LDB: Update local data + insert outbox record (client-generated id) in one transaction
+    LDB-->>App: Saved locally, provisional Stars shown as "syncing"
+    Note over LDB,DB: Network connection restored (or app foreground / every 5 minutes)
+    SM->>SM: Detect connectivity change
+    SM->>LDB: Read pending outbox records
+    LDB-->>SM: Batch of up to 50 records
+    SM->>API: POST /v1/sync/push {deviceId, hasMore, records[]}
+    API->>API: Recompute Lesson/Challenge/Listening results, Stars, streak and SM-2 from raw answers (BR-23, anti-fraud)
+    API->>DB: Persist records (unique client ids make retries idempotent)
+    DB-->>API: Stored
+    API-->>SM: 200 OK {results[id, status, outcome], canonical Stars/streak}
+    alt status = accepted, duplicate or conflict
+        SM->>LDB: Delete record from outbox (BR-13), overwrite provisional values
+        Note over SM,API: conflict = saved, the losing version is kept 30 days (Offline.Sync.Conflict)
+    else status = rejected, retryable
+        SM->>LDB: Keep record, send again later
+    else status = rejected, not retryable
+        SM->>LDB: Remove from outbox, tell the learner the reason
+    end
+    SM->>API: GET /v1/sync/pull?since=cursor
+    API->>DB: Read changes since the cursor
+    API-->>SM: changes{created, updated, deleted}, new cursor, hasMore
+    SM->>LDB: Apply changes (content, SM-2 state)
+    LDB-->>App: Observables emit, screens refresh
+    App-->>L: Show "All progress synced" indicator

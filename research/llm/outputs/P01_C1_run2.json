@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "id": "P01",
+    "condition": "C1",
+    "run": 2,
+    "model": "gemini-3.8-flash",
+    "temperature": 0.0,
+    "numbered_lines": false,
+    "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+    "source_sha256": "a84edbafbb6c9a368c3c8cbc8b88ec89a50970628bd9da009579b190c18fd80d",
+    "prompt_sha256": "8ac183e82004203863532de29e42bd9c3985db32ecb34f83c98f796ea05f98ff",
+    "csv_row": {
+      "id": "P01",
+      "source": "PELA",
+      "project": "pela-backend",
+      "class_fqn": "com.pela.identity.domain.LockoutPolicy",
+      "file_path": "backend/src/main/java/com/pela/identity/domain/LockoutPolicy.java",
+      "loc": "35",
+      "has_tests": "yes",
+      "note": "run=v1; control; test: LockoutPolicyTest"
+    },
+    "started_at": "2026-12-22T05:47:47.746208+00:00",
+    "attempts": [
+      {
+        "attempt": 1,
+        "result": "ok"
+      }
+    ],
+    "tokens": {
+      "prompt": 397,
+      "output": 837
+    },
+    "latency_s": 95.21
+  },
+  "raw": "Here is the refactored `LockoutPolicy` record, followed by a summary of the improvements made.\n\n### Refactored Code\n\n```java\npackage com.pela.identity.domain;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.Objects;\n\n/**\n * Defines login lockout behavior (SEC-5).\n * <p>\n * Reaching {@code maxAttempts} consecutive failures within a rolling {@code window}\n * locks the account for {@code lockDuration}. A successful login clears the failure state.\n */\npublic record LockoutPolicy(int maxAttempts, Duration window, Duration lockDuration) {\n\n    public LockoutPolicy {\n        if (maxAttempts < 1) {\n            throw new IllegalArgumentException(\"maxAttempts must be at least 1, got: \" + maxAttempts);\n        }\n        Objects.requireNonNull(window, \"window must not be null\");\n        if (window.isNegative() || window.isZero()) {\n            throw new IllegalArgumentException(\"window must be a positive duration\");\n        }\n        Objects.requireNonNull(lockDuration, \"lockDuration must not be null\");\n        if (lockDuration.isNegative() || lockDuration.isZero()) {\n            throw new IllegalArgumentException(\"lockDuration must be a positive duration\");\n        }\n    }\n\n    /**\n     * Computes the new login state after a failed authentication attempt.\n     *\n     * @param current the current login state before the attempt\n     * @param now     the timestamp when the failure occurred\n     * @return the updated login state\n     */\n    public LoginState onFailure(LoginState current, Instant now) {\n        Objects.requireNonNull(current, \"current login state must not be null\");\n        Objects.requireNonNull(now, \"now must not be null\");\n\n        if (current.isLockedAt(now)) {\n            return current;\n        }\n\n        boolean withinWindow = isWithinWindow(current.windowStartedAt(), now);\n        int newFailureCount = withinWindow ? current.failedCount() + 1 : 1;\n        Instant windowStart = withinWindow ? current.windowStartedAt() : now;\n\n        if (newFailureCount >= maxAttempts) {\n            return new LoginState(0, null, now.plus(lockDuration));\n        }\n\n        return new LoginState(newFailureCount, windowStart, null);\n    }\n\n    /**\n     * Returns the reset state representing a successful login.\n     *\n     * @return clean login state\n     */\n    public LoginState onSuccess() {\n        return LoginState.CLEAN;\n    }\n\n    private boolean isWithinWindow(Instant windowStartedAt, Instant now) {\n        return windowStartedAt != null && now.isBefore(windowStartedAt.plus(window));\n    }\n}\n```\n\n---\n\n### Summary of Changes\n\n1. **Explicit Null Validation**: \n   - Added `Objects.requireNonNull(...)` on constructor parameters (`window`, `lockDuration`) to prevent unhelpful `NullPointerException`s when calling methods like `.isNegative()`.\n   - Added defensive null checks for `current` and `now` in `onFailure()`.\n\n2. **Descriptive Exception Messages**: \n   - Replaced the generic `\"Invalid lockout policy\"` exception message with field-specific messages indicating exactly which requirement failed.\n\n3. **Readability & Extraction**:\n   - Extracted `isWithinWindow(Instant, Instant)` into a private helper method to simplify the flow and improve readability in `onFailure()`.\n   - Renamed `windowOpen` to `withinWindow` and `failures` to `newFailureCount` to clarify state intent.\n\n4. **Documentation**:\n   - Standardized and enriched Javadoc with `@param` and `@return` tags while maintaining the original requirements reference (SEC-5).",
+  "parsed": null,
+  "errors": [],
+  "status": "OK"
+}

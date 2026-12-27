@@ -1,0 +1,67 @@
+{
+  "id": "P04",
+  "condition": "C1",
+  "run": 3,
+  "extracted_by": "thinh",
+  "from": "P04_C1_run3.json (raw answer, summary of changes)",
+  "line_reference": "original class (backend source)",
+  "note": "AI-drafted mapping following research/llm/mapping_draft/quy_uoc_cu.md (same granularity as run 1; line and change_id unchanged). Not an independent human mapping.",
+  "mapped_by": "Claude (AI draft)",
+  "review_status": "reviewed by vy (2026-12-23), no changes",
+  "findings": [
+    {
+      "change_id": "1",
+      "summary": "Extract processCandidate(...) and persistEmbedding(...) from backfill, flatten the nested loop",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 60,
+      "smell": "Complexity",
+      "reason": "Extract processCandidate(...) and persistEmbedding(...) from backfill, flatten the nested loop"
+    },
+    {
+      "change_id": "2",
+      "summary": "Introduce class BackfillStats for the counters and the result (stats.toResult())",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 60,
+      "smell": "Complexity",
+      "reason": "Introduce class BackfillStats for the counters and the result (stats.toResult())"
+    },
+    {
+      "change_id": "3a",
+      "summary": "Objects.requireNonNull in the constructor",
+      "method": "PromptEmbeddingService (constructor)",
+      "method_line": 37,
+      "line": 37,
+      "smell": "none",
+      "reason": "Objects.requireNonNull in the constructor"
+    },
+    {
+      "change_id": "3b",
+      "summary": "Non-null checks on promptText and questionId",
+      "method": "embedForStorage",
+      "method_line": 46,
+      "line": 46,
+      "smell": "none",
+      "reason": "Non-null checks on promptText and questionId"
+    },
+    {
+      "change_id": "4a",
+      "summary": "Pass the exception to log.warn when one candidate fails",
+      "method": "backfill",
+      "method_line": 60,
+      "line": 90,
+      "smell": "Observability",
+      "reason": "Pass the exception to log.warn when one candidate fails"
+    },
+    {
+      "change_id": "4b",
+      "summary": "Include questionId in the NotFoundException message",
+      "method": "reembed",
+      "method_line": 52,
+      "line": 54,
+      "smell": "none",
+      "reason": "Include questionId in the NotFoundException message"
+    }
+  ]
+}
