@@ -1,7 +1,5 @@
 # PELA — Personalized English Learning Application
 
-Đồ án SE121 (Đồ án 1) — UIT: **"Xây dựng ứng dụng học tiếng Anh cá nhân hoá tích hợp thuật toán Spaced Repetition và kỹ thuật RAG"**.
-
 PELA là ứng dụng di động giúp người học tiếng Anh đi theo lộ trình CEFR được cá nhân hoá, ôn từ vựng bằng thuật toán SM-2 và luyện Writing được AI chấm điểm. Ứng dụng học được khi mất mạng và đồng bộ lại khi có kết nối; quản trị viên quản lý nội dung qua cổng web riêng.
 
 ## Tính năng chính
@@ -116,12 +114,3 @@ pnpm --filter admin-web dev
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, quy ước code, test, Definition of Done
 - [AGENTS.md](AGENTS.md) — quy tắc cho AI agent làm việc trong repo
 
-## Nhóm thực hiện
-
-| Họ tên | MSSV |
-|---|---|
-| Huỳnh Tịnh Văn | 24521978 |
-| Hoàng Thị Thảo Uyên | 24521965 |
-
-Giảng viên hướng dẫn: **ThS. Trần Thị Hồng Yến** — Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
-Hạn nộp: 26/12/2026.
