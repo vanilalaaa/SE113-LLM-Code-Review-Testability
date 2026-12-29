@@ -109,19 +109,3 @@ pnpm --filter mobile android
 cd frontend
 pnpm --filter admin-web dev
 ```
-
-## Tài liệu
-
-- [docs/](docs/README.md) — SRS, kiến trúc, sơ đồ, OpenAPI, ADR
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, quy ước code, test, Definition of Done
-- [AGENTS.md](AGENTS.md) — quy tắc cho AI agent làm việc trong repo
-
-## Nhóm thực hiện
-
-| Họ tên | MSSV |
-|---|---|
-| Huỳnh Tịnh Văn | 24521978 |
-| Hoàng Thị Thảo Uyên | 24521965 |
-
-Giảng viên hướng dẫn: **ThS. Trần Thị Hồng Yến** — Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
-Hạn nộp: 26/12/2026.
